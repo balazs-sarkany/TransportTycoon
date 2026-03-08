@@ -1,0 +1,87 @@
+{
+    "Map/SizeTest": {
+        "height": 4300,
+        "width": 2
+    },
+    "activeFile": "mainmap.tmx",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "exportAsImage.drawObjectLabels": true,
+    "exportAsImage.drawTileGrid": true,
+    "exportAsImage.includeBackgroundColor": true,
+    "fileStates": {
+        "": {
+            "scaleInDock": 2,
+            "scaleInEditor": 3
+        },
+        "#Combined-extruded": {
+            "scaleInEditor": 1
+        },
+        "Furnace-extruded.tsx": {
+            "scaleInDock": 2,
+            "scaleInEditor": 3
+        },
+        "Oak_Tree_Small-extruded.tsx": {
+            "scaleInDock": 2,
+            "scaleInEditor": 3
+        },
+        "Wall_Variations-extruded.tsx": {
+            "scaleInDock": 1,
+            "scaleInEditor": 1
+        },
+        "animals-extruded.tsx": {
+            "scaleInDock": 2,
+            "scaleInEditor": 3
+        },
+        "base.tsx": {
+            "scaleInDock": 1.5,
+            "scaleInEditor": 3
+        },
+        "bsics.tsx": {
+            "scaleInDock": 2,
+            "scaleInEditor": 3
+        },
+        "mainmap.tmx": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 830,
+                "y": 742
+            }
+        },
+        "mainmap.tmx#Combined-extruded": {
+            "scaleInDock": 2
+        }
+    },
+    "last.imagePath": "/Users/angyalmirus/Downloads",
+    "map.height": 70,
+    "map.lastUsedFormat": "tmx",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 100,
+    "openFiles": [
+        "mainmap.tmx",
+        "bsics.tsx",
+        "Oak_Tree_Small-extruded.tsx",
+        "Furnace-extruded.tsx"
+    ],
+    "project": "untitled.tiled-project",
+    "property.type": "int",
+    "recentFiles": [
+        "Furnace-extruded.tsx",
+        "Oak_Tree_Small-extruded.tsx",
+        "bsics.tsx",
+        "mainmap.tmx",
+        "animals-extruded.tsx",
+        "Wall_Variations-extruded.tsx",
+        "base.tsx"
+    ],
+    "tileset.lastUsedFormat": "tsx",
+    "tileset.margin": 4,
+    "tileset.spacing": 8,
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
+}
