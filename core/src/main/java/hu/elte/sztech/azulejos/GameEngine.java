@@ -14,7 +14,7 @@ public class GameEngine extends Game {
 
     private Player player;
     private Timer timer;
-    private MenuScreen menuScreen;
+    private FirstScreen firstScreen;
     private Database database;
     private Map map;
     private boolean isGameOver;
