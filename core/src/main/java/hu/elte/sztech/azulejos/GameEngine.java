@@ -7,6 +7,9 @@ import java.util.Timer;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class GameEngine extends Game {
+    public static final int TILE_SIZE = 16;
+    public static final int treeRemoveCost = 2;
+
     @Override
     public void create() {
         setScreen(new FirstScreen());

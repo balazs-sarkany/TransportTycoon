@@ -9,8 +9,8 @@ public class Tile extends Sprite {
     private TileLayer[] layers;
     private Sprite occupant;
 
-    public Tile(int x, int y, int w, int h, Image img) {
-        super(x, y, w, h, img);
+    public Tile(int x, int y, int w, int h) {
+        super(x, y, w, h);
     }
 
     public void addLayer(TileLayer layer) {
