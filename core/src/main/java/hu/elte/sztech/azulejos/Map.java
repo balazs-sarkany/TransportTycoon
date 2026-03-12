@@ -100,7 +100,9 @@ public class Map
 
         for (MapObject obj : objectLayer.getObjects()) {
             MapProperties props = obj.getProperties();
-            String objClass = props.get("class", String.class);
+            String objClass = props.get("type", String.class);
+
+            if (objClass == null) continue;
 
             int x = (int)(props.get("x", Float.class) / GameEngine.TILE_SIZE);
             int y = (int)(props.get("y", Float.class) / GameEngine.TILE_SIZE);
