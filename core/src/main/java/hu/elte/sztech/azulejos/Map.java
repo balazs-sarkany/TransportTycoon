@@ -71,13 +71,15 @@ public class Map
     public TiledMap getTiledMap() {
         return tiledMap;
     }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
 
     private void initTiles() {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 tiles[x][y] = new Tile(x, y, width, height);
 
-                // isWater property kiolvasása
+                // isWater PROPERTY READING
                 TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);
                 if (cell != null) {
                     MapProperties props = cell.getTile().getProperties();
@@ -113,25 +115,41 @@ public class Map
                 case "City":
                     City city = new City(x, y, w, h);
                     cities.add(city);
-                    tiles[x][y].setOccupant(city);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(city);
+                        }
+                    }
                     break;
 
                 case "Farm":
                     Farm farm = new Farm(x, y, w, h);
                     facilities.add(farm);
-                    tiles[x][y].setOccupant(farm);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(farm);
+                        }
+                    }
                     break;
 
                 case "Mine":
                     Mine mine = new Mine(x, y, w, h);
                     facilities.add(mine);
-                    tiles[x][y].setOccupant(mine);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(mine);
+                        }
+                    }
                     break;
 
                 case "Factory":
                     Factory factory = new Factory(x, y, w, h );
                     facilities.add(factory);
-                    tiles[x][y].setOccupant(factory);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(factory);
+                        }
+                    }
                     break;
 
                 case "Forest":
@@ -141,10 +159,9 @@ public class Map
 
                     Forest forest = new Forest(x, y, w, h);
                     forest.isRemovable = isRemovable;
-                    forest.treeCount = (int)(fw * fh); // területből számolt
+                    forest.treeCount = (int)(fw * fh); // FROM T
                     forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
 
-                    // összes tile eltárolása
                     for (int tx = x; tx < x + (int)fw; tx++) {
                         for (int ty = y; ty < y + (int)fh; ty++) {
                             tiles[tx][ty].setOccupant(forest);
