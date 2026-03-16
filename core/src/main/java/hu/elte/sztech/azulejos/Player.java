@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Player
 {
-    private int stock;
+    private static int stock;
     private List<Vehicle> vehicles;
 
     public Player()
@@ -43,5 +43,9 @@ public class Player
     public void buildBusStop(BusStop busStop)
     {
         // TODO
+    }
+
+    public static void addMoney(int amount) {
+        stock += amount;
     }
 }
