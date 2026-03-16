@@ -5,18 +5,26 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
 public class GameScreen implements Screen
 {
-    private int WINDOW_WIDTH;
-    private int WINDOW_HEIGHT;
     private OrthogonalTiledMapRenderer mapRenderer;
 
     private OrthographicCamera camera;
     private SpriteBatch batch;
+    private ShapeRenderer shapeRenderer;
     private Map map;
+
+    // MINIMAP NECESSITIES
+    private Texture minimapTexture;
+    private static final int MINIMAP_X = 10;
+    private static final int MINIMAP_Y = 10;
+    private int MINIMAP_W ;
+    private int MINIMAP_H;
 
     public GameScreen(Map map) {
         this.map = map;
@@ -31,6 +39,13 @@ public class GameScreen implements Screen
         );
         mapRenderer = new OrthogonalTiledMapRenderer(map.getTiledMap());
         batch = new SpriteBatch();
+        shapeRenderer = new ShapeRenderer();
+
+        // MINIMAP
+        minimapTexture = new Texture("assets/mainmap.png");
+        float minimapRatio = (float) minimapTexture.getWidth() / minimapTexture.getHeight();
+        MINIMAP_W = 200;
+        MINIMAP_H = (int)(MINIMAP_W / minimapRatio);
     }
 
     @Override
@@ -71,6 +86,27 @@ public class GameScreen implements Screen
         );
         camera.zoom = Math.max(camera.zoom, 0.5f);
 
+
+        // MINIMAP CLICK
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mouseX = Gdx.input.getX();
+            int mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            if (mouseX >= MINIMAP_X && mouseX <= MINIMAP_X + MINIMAP_W
+                && mouseY >= MINIMAP_Y && mouseY <= MINIMAP_Y + MINIMAP_H) {
+
+                float relX = (mouseX - MINIMAP_X) / (float) MINIMAP_W;
+                float relY = (mouseY - MINIMAP_Y) / (float) MINIMAP_H;
+
+                camera.position.set(
+                    relX * mapPixelWidth,
+                    relY * mapPixelHeight,
+                    0
+                );
+            }
+        }
+
+
         // DRAWING
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -78,8 +114,26 @@ public class GameScreen implements Screen
         mapRenderer.setView(camera);
         mapRenderer.render();
 
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.begin();
+        batch.draw(minimapTexture, MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
         batch.end();
+
+        // MINIMAP CAMERA AND FRAME
+        float scaleX = MINIMAP_W / mapPixelWidth;
+        float scaleY = MINIMAP_H / mapPixelHeight;
+        float camW = camera.viewportWidth * camera.zoom * scaleX;
+        float camH = camera.viewportHeight * camera.zoom * scaleY;
+        float camX = MINIMAP_X + (camera.position.x - camera.viewportWidth * camera.zoom / 2f) * scaleX;
+        float camY = MINIMAP_Y + (camera.position.y - camera.viewportHeight * camera.zoom / 2f) * scaleY;
+
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(1f, 1f, 1f, 1f);
+        shapeRenderer.rect(MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
+        shapeRenderer.rect(camX, camY, camW, camH);
+        shapeRenderer.end();
     }
 
     @Override
@@ -107,6 +161,8 @@ public class GameScreen implements Screen
 
     @Override
     public void dispose() {
-
+        minimapTexture.dispose();
+        mapRenderer.dispose();
+        batch.dispose();
     }
 }
