@@ -9,8 +9,8 @@ public class Forest extends Sprite {
     public boolean isRemovable;
     public int removeCost;
 
-    public Forest(int x, int y, int w, int h, Image img) {
-        super(x, y, w, h, img);
+    public Forest(int x, int y, int w, int h) {
+        super(x, y, w, h);
     }
 
     public void grow() {

@@ -13,7 +13,7 @@ public class Sprite {
     protected int TILE_SIZE;
     protected Tile[] occupiedTiles;
 
-    public Sprite(int x, int y, int w, int h, Image img) {
+    public Sprite(int x, int y, int w, int h) {
     }
 
     public void draw(Graphics g) {

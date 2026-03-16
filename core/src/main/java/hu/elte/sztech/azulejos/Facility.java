@@ -10,8 +10,8 @@ public abstract class Facility extends Sprite {
     public int capacity;
     public int currentLoad;
 
-    public Facility(int x, int y, int w, int h, Image img) {
-        super(x, y, w, h, img);
+    public Facility(int x, int y, int w, int h) {
+        super(x, y, w, h);
     }
 
     public void removeProductCount(int sum) {

@@ -7,9 +7,15 @@ import java.util.Timer;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class GameEngine extends Game {
+    public static final int TILE_SIZE = 16;
+    public static final int treeRemoveCost = 2;
+
     @Override
     public void create() {
-        setScreen(new FirstScreen());
+        map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
+        map.load();
+        gameScreen = new GameScreen(map);
+        setScreen(gameScreen);
     }
 
     private Player player;

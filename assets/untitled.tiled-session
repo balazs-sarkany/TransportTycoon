@@ -44,10 +44,10 @@
         },
         "mainmap.tmx": {
             "scale": 0.5,
-            "selectedLayer": 0,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 830,
-                "y": 742
+                "x": 810,
+                "y": 454
             }
         },
         "mainmap.tmx#Combined-extruded": {
