@@ -14,8 +14,7 @@ public class GameEngine extends Game {
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
         map.load();
-        gameScreen = new GameScreen(map);
-        setScreen(gameScreen);
+        setScreen(new FirstScreen(this));
     }
 
     private Player player;

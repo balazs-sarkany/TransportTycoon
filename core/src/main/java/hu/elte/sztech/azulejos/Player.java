@@ -5,8 +5,8 @@ import java.util.List;
 
 public class Player
 {
-    private int stock;
-    private List<Vehicle> vehicles;
+    protected int stock;
+    protected List<Vehicle> vehicles;
 
     public Player()
     {
