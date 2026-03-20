@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+
 
 public class GameScreen implements Screen
 {
@@ -25,6 +27,10 @@ public class GameScreen implements Screen
     private static final int MINIMAP_Y = 10;
     private int MINIMAP_W ;
     private int MINIMAP_H;
+
+    private BitmapFont font;
+    private Texture roadTexture;
+
 
     public GameScreen(Map map) {
         this.map = map;
@@ -46,6 +52,10 @@ public class GameScreen implements Screen
         float minimapRatio = (float) minimapTexture.getWidth() / minimapTexture.getHeight();
         MINIMAP_W = 200;
         MINIMAP_H = (int)(MINIMAP_W / minimapRatio);
+
+        font = new BitmapFont();
+        roadTexture = new Texture(Gdx.files.internal("road.png"));
+
     }
 
     @Override
@@ -119,6 +129,28 @@ public class GameScreen implements Screen
         batch.draw(minimapTexture, MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
         batch.end();
 
+        // + GameEngine.player.getFunds() TO BE DONE
+        batch.begin();
+        font.draw(batch, "FUNDS :", 10, Gdx.graphics.getHeight() - 10);
+        //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
+        batch.end();
+
+        // BUTTON
+        int btnX = Gdx.graphics.getWidth() - 48 - 10;
+        int btnY = 10;
+        batch.begin();
+        batch.draw(roadTexture, btnX, btnY, 48, 48);
+        batch.end();
+
+        // BUTTON LISTENER SKELETON - TO DO LOGIC @szabi
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
+                System.out.println("Click!");
+            }
+        }
+
         // MINIMAP CAMERA AND FRAME
         float scaleX = MINIMAP_W / mapPixelWidth;
         float scaleY = MINIMAP_H / mapPixelHeight;
@@ -163,6 +195,8 @@ public class GameScreen implements Screen
     public void dispose() {
         minimapTexture.dispose();
         mapRenderer.dispose();
+        font.dispose();
+        roadTexture.dispose();
         batch.dispose();
     }
 }
