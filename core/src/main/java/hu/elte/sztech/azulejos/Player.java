@@ -14,6 +14,10 @@ public class Player
         this.vehicles = new ArrayList<>();
     }
 
+    public int getFunds(){
+        return stock;
+    }
+
     public void sellVehicle(Vehicle vehicle)
     {
         // TODO
