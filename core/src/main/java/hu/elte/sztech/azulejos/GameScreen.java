@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -58,7 +59,15 @@ public class GameScreen implements Screen
         MINIMAP_W = 200;
         MINIMAP_H = (int)(MINIMAP_W / minimapRatio);
 
-        font = new BitmapFont();
+        // FONT
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
+            Gdx.files.internal("PressStart2P-Regular.ttf")
+        );
+        FreeTypeFontGenerator.FreeTypeFontParameter param = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        param.size = 10;
+        font = generator.generateFont(param);
+        generator.dispose();
+
         roadTexture = new Texture(Gdx.files.internal("road.png"));
 
     }
@@ -142,7 +151,7 @@ public class GameScreen implements Screen
         //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
         batch.end();
 
-        // BUTTON
+        // ROAD BUTTON
         int btnX = Gdx.graphics.getWidth() - 48 - 10;
         int btnY = 10;
         batch.begin();
@@ -158,30 +167,41 @@ public class GameScreen implements Screen
             Gdx.graphics.getWidth() - 2 * (btnW + 5) - 10,
             Gdx.graphics.getWidth() - 1 * (btnW + 5) - 10
         };
-        String[] speedLabels = { "  | |", "  1x", " 2x", " 4x" };
+        String[] speedLabels = { "  P", "  1x", " 2x", " 4x" };
         TimeStat[] speedStats = { TimeStat.PAUSED, TimeStat.NORMAL, TimeStat.FAST_2X, TimeStat.FAST_4X };
 
         int panelX = speedBtnX[0] - 8;
         int panelY = speedBtnY - 8;
         int panelW = 4 * (btnW + 5) + 16;
         int panelH = btnH + 25 + 5 + 8 + 16;
-
         int timerBgY = speedBtnY + btnH + 5;
 
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-
-        shapeRenderer.setColor(0.15f, 0.15f, 0.18f, 1f);
+        shapeRenderer.setColor(0.1f, 0.1f, 0.15f, 0.5f);
         shapeRenderer.rect(panelX, panelY, panelW, panelH);
-
         for (int i = 0; i < 4; i++) {
             TimeStat current = gameEngine.getGameTimer().getStatus();
-            if (current == speedStats[i]) shapeRenderer.setColor(0.4f, 0.4f, 0.8f, 1f);
-            else shapeRenderer.setColor(0.28f, 0.28f, 0.35f, 1f);
+            if (current == speedStats[i]) shapeRenderer.setColor(0.4f, 0.4f, 0.9f, 0.9f);
+            else shapeRenderer.setColor(0.2f, 0.2f, 0.28f, 0.7f);
             shapeRenderer.rect(speedBtnX[i], speedBtnY, btnW, btnH);
         }
         shapeRenderer.end();
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(0.7f, 0.7f, 1.0f, 1f);
+        shapeRenderer.rect(panelX, panelY, panelW, panelH);
+        for (int i = 0; i < 4; i++) {
+            shapeRenderer.rect(speedBtnX[i], speedBtnY, btnW, btnH);
+        }
+        shapeRenderer.end();
+
+        Gdx.gl.glDisable(GL20.GL_BLEND);
 
         batch.begin();
         font.setColor(0.9f, 0.9f, 1f, 1f);

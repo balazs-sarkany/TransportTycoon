@@ -50,15 +50,15 @@ public class FirstScreen implements Screen {
 
     @Override
     public void show() {
-        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("Roboto-Regular.ttf"));
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("PressStart2P-Regular.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        parameter.size = 20;
+        parameter.size = 14;
         font = generator.generateFont(parameter);
         generator.dispose();
 
-        FreeTypeFontGenerator boldGenerator = new FreeTypeFontGenerator(Gdx.files.internal("Roboto-Bold.ttf"));
+        FreeTypeFontGenerator boldGenerator = new FreeTypeFontGenerator(Gdx.files.internal("PressStart2P-Regular.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter boldParameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-        boldParameter.size = 34;
+        boldParameter.size = 20;
         boldFont = boldGenerator.generateFont(boldParameter);
         boldGenerator.dispose();
 
