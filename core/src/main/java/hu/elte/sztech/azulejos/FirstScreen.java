@@ -21,7 +21,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 public class FirstScreen implements Screen {
 
-    private final GameEngine game;
+    private final GameEngine gameEngine;
     private Stage stage;
     private BitmapFont font;
     private BitmapFont boldFont;
@@ -35,8 +35,8 @@ public class FirstScreen implements Screen {
     private Table newGameTable;
     private TextField nameField;
 
-    public FirstScreen(GameEngine game) {
-        this.game = game;
+    public FirstScreen(GameEngine gameEngine) {
+        this.gameEngine = gameEngine;
     }
 
     private Texture colorTexture(float r, float g, float b, float a) {
@@ -146,7 +146,9 @@ public class FirstScreen implements Screen {
                 if (name.isEmpty()) return;
                 Map map = new Map(100 * GameEngine.TILE_SIZE, 70 * GameEngine.TILE_SIZE);
                 map.load();
-                game.setScreen(new GameScreen(map));
+                gameEngine.getGameTimer().reset();
+                gameEngine.getGameTimer().setStatus(TimeStat.NORMAL);
+                gameEngine.setScreen(new GameScreen(map, gameEngine));
             }
         });
 

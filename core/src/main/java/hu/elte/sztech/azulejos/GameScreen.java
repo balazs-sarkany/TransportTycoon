@@ -33,9 +33,12 @@ public class GameScreen implements Screen
     private BitmapFont font;
     private Texture roadTexture;
 
+    private final GameEngine gameEngine;
 
-    public GameScreen(Map map) {
+
+    public GameScreen(Map map, GameEngine gameEngine) {
         this.map = map;
+        this.gameEngine = gameEngine;
         // CAMERA CREATION
         camera = new OrthographicCamera();
         camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -67,6 +70,8 @@ public class GameScreen implements Screen
 
     @Override
     public void render(float v) {
+        gameEngine.getGameTimer().update(v);
+
         // KEYDOWN / WASD
         float speed = 500f * v;
         if (Gdx.input.isKeyPressed(Input.Keys.W)) camera.translate(0, speed);
@@ -143,6 +148,60 @@ public class GameScreen implements Screen
         batch.begin();
         batch.draw(roadTexture, btnX, btnY, 48, 48);
         batch.end();
+
+        // TIMER
+        int btnW = 48, btnH = 30;
+        int speedBtnY = Gdx.graphics.getHeight() - btnH - 45;
+        int[] speedBtnX = {
+            Gdx.graphics.getWidth() - 4 * (btnW + 5) - 10,
+            Gdx.graphics.getWidth() - 3 * (btnW + 5) - 10,
+            Gdx.graphics.getWidth() - 2 * (btnW + 5) - 10,
+            Gdx.graphics.getWidth() - 1 * (btnW + 5) - 10
+        };
+        String[] speedLabels = { "  | |", "  1x", " 2x", " 4x" };
+        TimeStat[] speedStats = { TimeStat.PAUSED, TimeStat.NORMAL, TimeStat.FAST_2X, TimeStat.FAST_4X };
+
+        int panelX = speedBtnX[0] - 8;
+        int panelY = speedBtnY - 8;
+        int panelW = 4 * (btnW + 5) + 16;
+        int panelH = btnH + 25 + 5 + 8 + 16;
+
+        int timerBgY = speedBtnY + btnH + 5;
+
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        shapeRenderer.setColor(0.15f, 0.15f, 0.18f, 1f);
+        shapeRenderer.rect(panelX, panelY, panelW, panelH);
+
+        for (int i = 0; i < 4; i++) {
+            TimeStat current = gameEngine.getGameTimer().getStatus();
+            if (current == speedStats[i]) shapeRenderer.setColor(0.4f, 0.4f, 0.8f, 1f);
+            else shapeRenderer.setColor(0.28f, 0.28f, 0.35f, 1f);
+            shapeRenderer.rect(speedBtnX[i], speedBtnY, btnW, btnH);
+        }
+        shapeRenderer.end();
+
+        batch.begin();
+        font.setColor(0.9f, 0.9f, 1f, 1f);
+        font.draw(batch, gameEngine.getGameTimer().getFormattedTime(), panelX + panelW/2 - 15, timerBgY + 18);
+        for (int i = 0; i < 4; i++) {
+            font.draw(batch, speedLabels[i], speedBtnX[i] + 10, speedBtnY + 20);
+        }
+        font.setColor(1f, 1f, 1f, 1f);
+        batch.end();
+
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            for (int i = 0; i < 4; i++) {
+                if (mx >= speedBtnX[i] && mx <= speedBtnX[i] + btnW
+                    && my >= speedBtnY && my <= speedBtnY + btnH) {
+                    gameEngine.getGameTimer().setStatus(speedStats[i]);
+                }
+            }
+        }
 
         // BUTTON LISTENER SKELETON - TO DO LOGIC @szabi
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
