@@ -79,6 +79,12 @@ public class Player
                 return false;
             }
 
+            for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
+                for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
+                    map.removeForestVisual(tx, ty);
+                }
+            }
+
             System.out.println("Removing forest...");
             tile.setOccupant(null);
             map.getForests().remove(f);
@@ -104,6 +110,18 @@ public class Player
         TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
         cell.setTile(map.getRoadTile());
         roadLayer.setCell(x, y, cell);
+
+        tile.addLayer(new Road());
+
+        TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
+        forestLayer.setCell(x, y, null);
+
+        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
+        graphicsLayer.setCell(x, y, null);
+
+        TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
+        terrainLayer.setCell(x, y, null);
+
 
         System.out.println("Road placed successfully!");
         return true;

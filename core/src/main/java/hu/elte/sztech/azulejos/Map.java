@@ -42,6 +42,12 @@ public class Map
         initTiles();
         loadObjects();
 
+        System.out.println("=== LAYERS ===");
+        for (MapLayer layer : tiledMap.getLayers()) {
+            System.out.println(layer.getName() + " (" + layer.getClass().getSimpleName() + ")");
+        }
+
+
     }
     public Map(int width, int height)
     {
@@ -217,5 +223,7 @@ public class Map
         return roadTile;
     }
 
-
+    public void removeForestVisual(int x, int y) {
+        forestVisualLayer.setCell(x, y, null);
+    }
 }
