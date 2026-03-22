@@ -144,6 +144,7 @@ public class FirstScreen implements Screen {
             @Override public void clicked(InputEvent event, float x, float y) {
                 String name = nameField.getText().trim();
                 if (name.isEmpty()) return;
+                Gdx.input.setInputProcessor(null);
                 Map map = new Map(100 * GameEngine.TILE_SIZE, 70 * GameEngine.TILE_SIZE);
                 map.load();
                 gameEngine.getGameTimer().reset();

@@ -135,10 +135,10 @@ public class Map
 
             if (objClass == null) continue;
 
-            int x = (int)(props.get("x", Float.class) / GameEngine.TILE_SIZE);
-            int y = (int)(props.get("y", Float.class) / GameEngine.TILE_SIZE);
-            int w = (int)(props.get("width", Float.class) / GameEngine.TILE_SIZE);
-            int h = (int)(props.get("height", Float.class) / GameEngine.TILE_SIZE);
+            int x = Math.round(props.get("x", Float.class) / GameEngine.TILE_SIZE);
+            int y = Math.round(props.get("y", Float.class) / GameEngine.TILE_SIZE);
+            int w = Math.round(props.get("width", Float.class) / GameEngine.TILE_SIZE);
+            int h = Math.round(props.get("height", Float.class) / GameEngine.TILE_SIZE);
 
             switch (objClass) {
                 case "City":
@@ -183,16 +183,14 @@ public class Map
 
                 case "Forest":
                     boolean isRemovable = props.get("isRemovable", true, Boolean.class);
-                    float fw = props.get("width", Float.class) / GameEngine.TILE_SIZE;
-                    float fh = props.get("height", Float.class) / GameEngine.TILE_SIZE;
 
                     Forest forest = new Forest(x, y, w, h);
                     forest.isRemovable = isRemovable;
-                    forest.treeCount = (int)(fw * fh); // FROM T
+                    forest.treeCount = w * h;
                     forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
 
-                    for (int tx = x; tx < x + (int)fw; tx++) {
-                        for (int ty = y; ty < y + (int)fh; ty++) {
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
                             tiles[tx][ty].setOccupant(forest);
                         }
                     }

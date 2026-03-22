@@ -81,12 +81,25 @@ public class Player
 
             for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
                 for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
+                    Tile t = map.getTile(tx, ty);
+                    if (t != null) t.setOccupant(null); // ← minden tile-t töröl
                     map.removeForestVisual(tx, ty);
                 }
             }
+            //debug
+            System.out.println("Forest x=" + f.getX() + " y=" + f.getY() +
+                " w=" + f.getWidth() + " h=" + f.getHeight());
 
+            for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
+                for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
+                    System.out.println("Removing tile " + tx + "," + ty);
+                    Tile t = map.getTile(tx, ty);
+                    if (t != null) t.setOccupant(null);
+                    map.removeForestVisual(tx, ty);
+                }
+            }
             System.out.println("Removing forest...");
-            tile.setOccupant(null);
+            // tile.setOccupant(null);
             map.getForests().remove(f);
         } else {
             System.out.println("Tile is NOT occupied");

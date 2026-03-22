@@ -13,7 +13,7 @@ public class GameEngine extends Game {
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
-        map.load();
+        //map.load();
         player = new Player();
         setScreen(new FirstScreen(this));
     }
