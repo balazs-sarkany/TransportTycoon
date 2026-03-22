@@ -22,7 +22,7 @@ public class Forest extends Sprite {
         if (tile == null) return;
 
         if (tile.buildable && tile.getOccupant() == null) {
-            Forest newForest = new Forest(tile.getX(), tile.getY(), 1, 1, image); //IMAGE TODO!!!
+            Forest newForest = new Forest(tile.getX(), tile.getY(), 1, 1);
             tile.setOccupant(newForest);
         }
     }
