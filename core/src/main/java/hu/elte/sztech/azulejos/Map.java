@@ -32,8 +32,8 @@ public class Map
         forestVisualLayer = (TiledMapTileLayer) tiledMap.getLayers().get("FOREST");
         roadStaticLayer = (TiledMapTileLayer) tiledMap.getLayers().get("ROAD_STATIC");
 
-//        TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet("TERRAIN");
-//        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
+        TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
+        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
 
         width = terrainLayer.getWidth();
         height = terrainLayer.getHeight();
@@ -94,7 +94,7 @@ public class Map
     private void initTiles() {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                tiles[x][y] = new Tile(x, y, width, height);
+                tiles[x][y] = new Tile(x, y, 16, 16);
 
                 // isWater PROPERTY READING
                 TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);

@@ -100,10 +100,10 @@ public class Player
         Road road = new Road();
         tile.addLayer(road);
 
-//        TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
-//        TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-//        cell.setTile(map.getRoadTile());
-//        roadLayer.setCell(x, y, cell);
+        TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
+        TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+        cell.setTile(map.getRoadTile());
+        roadLayer.setCell(x, y, cell);
 
         System.out.println("Road placed successfully!");
         return true;

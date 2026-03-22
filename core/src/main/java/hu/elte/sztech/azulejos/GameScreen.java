@@ -172,7 +172,7 @@ public class GameScreen implements Screen
             Gdx.graphics.getWidth() - 2 * (btnW + 5) - 10,
             Gdx.graphics.getWidth() - 1 * (btnW + 5) - 10
         };
-        String[] speedLabels = { "  P", "  1x", " 2x", " 4x" };
+        String[] speedLabels = { " P", " 1x", " 2x", " 4x" };
         TimeStat[] speedStats = { TimeStat.PAUSED, TimeStat.NORMAL, TimeStat.FAST_2X, TimeStat.FAST_4X };
 
         int panelX = speedBtnX[0] - 8;
@@ -241,7 +241,7 @@ public class GameScreen implements Screen
         if (roadMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
 
             int mx = Gdx.input.getX();
-            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            int my = Gdx.input.getY();
 
             // Ne reagáljon UI elemekre
             if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
