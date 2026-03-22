@@ -573,9 +573,9 @@
 </data>
  </layer>
  <objectgroup id="7" name="OBJECTS">
-  <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="556.667" height="414"/>
+  <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="500.667" height="300"/>
   <object id="6" x="324.667" y="756.667"/>
-  <object id="7" name="Pueblito" type="City" x="1232.67" y="0.666667" width="367.333" height="192"/>
+  <object id="7" name="Pueblito" type="City" x="1232.67" y="0.666667" width="200.333" height="150"/>
   <object id="8" name="Forest1" type="Forest" x="1440.67" y="674" width="158.667" height="94.6667">
    <properties>
     <property name="isRemovable" type="bool" value="false"/>

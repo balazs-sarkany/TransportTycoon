@@ -1,15 +1,17 @@
 package hu.elte.sztech.azulejos;
 
-import java.awt.*;
-
 public class Road extends TileLayer {
 
-    public int direction;
-    public int cost;
-    public boolean isRemovable;
+    public int direction = 0;   // később: 0=straight, 1=turn, stb.
+    public int cost = 1;        // alap költség (később Player kezeli)
+    public boolean isRemovable = true;
+
+    public Road() {
+        this.layerType = LayerType.ROAD;
+    }
 
     @Override
-    public void draw(Graphics g) {
+    public void draw(java.awt.Graphics g) {
 
     }
 }

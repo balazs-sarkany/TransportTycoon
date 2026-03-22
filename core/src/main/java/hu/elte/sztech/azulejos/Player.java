@@ -1,5 +1,7 @@
 package hu.elte.sztech.azulejos;
 
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,10 +41,75 @@ public class Player
         // TODO
     }
 
-    public void buildRoad(Road road)
-    {
-        // TODO
+    public boolean buildRoad(Map map, int x, int y) {
+        System.out.println("roadTile = " + map.getRoadTile());
+        System.out.println("tiledMap = " + map.getTiledMap());
+        System.out.println("roadLayer = " + map.getTiledMap().getLayers().get("ROAD"));
+
+        System.out.println("---- buildRoad(" + x + ", " + y + ") ----");
+
+        Tile tile = map.getTile(x, y);
+        if (tile == null) {
+            System.out.println("Tile is null");
+            return false;
+        }
+        System.out.println("Tile OK");
+
+        if (tile.hasLayer(LayerType.ROAD)) {
+            System.out.println("Already has road");
+            return false;
+        }
+
+        // 1) Foglaltság ellenőrzése
+        if (tile.isOccupied()) {
+            System.out.println("Tile is occupied by: " + tile.getOccupant().getClass().getSimpleName());
+
+            Sprite occ = tile.getOccupant();
+
+            if (!(occ instanceof Forest)) {
+                System.out.println("Occupant is NOT Forest → cannot build");
+                return false;
+            }
+
+            Forest f = (Forest) occ;
+            System.out.println("Forest removable = " + f.isRemovable);
+
+            if (!f.isRemovable) {
+                System.out.println("Forest NOT removable → cannot build");
+                return false;
+            }
+
+            System.out.println("Removing forest...");
+            tile.setOccupant(null);
+            map.getForests().remove(f);
+        } else {
+            System.out.println("Tile is NOT occupied");
+        }
+
+        // 2) Szomszédos út ellenőrzése
+        boolean hasRoad = map.hasNeighborRoad(tile);
+        System.out.println("Has neighbor road = " + hasRoad);
+
+        if (!hasRoad) {
+            System.out.println("No neighbor road → cannot build");
+            return false;
+        }
+
+        // 3) Lerakjuk az utat
+        System.out.println("Placing road...");
+        Road road = new Road();
+        tile.addLayer(road);
+
+//        TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
+//        TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+//        cell.setTile(map.getRoadTile());
+//        roadLayer.setCell(x, y, cell);
+
+        System.out.println("Road placed successfully!");
+        return true;
     }
+
+
 
     public void buildBusStop(BusStop busStop)
     {

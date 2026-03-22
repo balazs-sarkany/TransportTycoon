@@ -3,9 +3,7 @@ package hu.elte.sztech.azulejos;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.MapProperties;
-import com.badlogic.gdx.maps.tiled.TiledMap;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
-import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.maps.tiled.*;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
 import java.util.ArrayList;
@@ -24,6 +22,7 @@ public class Map
     private TiledMapTileLayer terrainLayer;
     private TiledMapTileLayer forestVisualLayer;
     private TiledMapTileLayer roadStaticLayer;
+    private TiledMapTile roadTile;
 
 
     public void load() {
@@ -32,6 +31,9 @@ public class Map
         terrainLayer = (TiledMapTileLayer) tiledMap.getLayers().get("TERRAIN");
         forestVisualLayer = (TiledMapTileLayer) tiledMap.getLayers().get("FOREST");
         roadStaticLayer = (TiledMapTileLayer) tiledMap.getLayers().get("ROAD_STATIC");
+
+//        TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet("TERRAIN");
+//        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
 
         width = terrainLayer.getWidth();
         height = terrainLayer.getHeight();
@@ -46,6 +48,8 @@ public class Map
         this.width = width;
         this.height = height;
         tiles = new Tile[width][height];
+
+
     }
 
     public Tile getTile(int x, int y)
@@ -57,11 +61,24 @@ public class Map
         return null;
     }
 
-    public List<Tile> getNeighbors(Tile tile)
-    {
-        // TODO
-        return new ArrayList<>();
+    public List<Tile> getNeighbors(Tile tile) {
+        List<Tile> result = new ArrayList<>();
+        int x = tile.getX();
+        int y = tile.getY();
+
+        Tile up    = getTile(x, y + 1);
+        Tile down  = getTile(x, y - 1);
+        Tile left  = getTile(x - 1, y);
+        Tile right = getTile(x + 1, y);
+
+        if (up != null)    result.add(up);
+        if (down != null)  result.add(down);
+        if (left != null)  result.add(left);
+        if (right != null) result.add(right);
+
+        return result;
     }
+
 
     public List<Tile> findShortestPath(BusStop from, BusStop to)
     {
@@ -88,11 +105,17 @@ public class Map
                 }
 
                 // ROAD_STATIC
-                if (roadStaticLayer.getCell(x, y) != null) {
+                TiledMapTileLayer.Cell roadCell = roadStaticLayer.getCell(x, y);
+
+                if (roadCell != null) {
+                    System.out.println("ROAD_STATIC tile detected at " + x + "," + y +
+                        " tileId=" + roadCell.getTile().getId());
+
                     Road road = new Road();
                     road.isRemovable = false;
                     tiles[x][y].addLayer(road);
                 }
+
             }
         }
     }
@@ -172,4 +195,27 @@ public class Map
             }
         }
     }
+
+    protected boolean hasNeighborRoad(Tile tile) {
+        if (tile == null) return false;
+
+        for (Tile n : getNeighbors(tile)) {
+            System.out.println("Neighbor " + n.getX() + "," + n.getY() +
+                " has ROAD = " + n.hasLayer(LayerType.ROAD));
+            if (n != null && n.hasLayer(LayerType.ROAD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<Forest> getForests() {
+        return forests;
+    }
+
+    public TiledMapTile getRoadTile() {
+        return roadTile;
+    }
+
+
 }
