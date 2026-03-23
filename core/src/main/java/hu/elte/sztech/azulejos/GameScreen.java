@@ -88,8 +88,10 @@ public class GameScreen implements Screen
         gameEngine.getGameTimer().update(v);
 
         // FOREST UPDATE
-        for (Forest f : map.getForests()) {
-            f.update(v, map);
+        if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+            for (Forest f : map.getForests()) {
+                f.update(v, map);
+            }
         }
 
         // KEYDOWN / WASD
