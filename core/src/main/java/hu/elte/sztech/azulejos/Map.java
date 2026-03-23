@@ -24,6 +24,8 @@ public class Map
     private TiledMapTileLayer roadStaticLayer;
     private TiledMapTile roadTile;
 
+    private TiledMapTileSet forestTileSet;
+
 
     public void load() {
         tiledMap = new TmxMapLoader().load("mainmap.tmx");
@@ -34,6 +36,9 @@ public class Map
 
         TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
         roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
+
+        forestTileSet = tileset;
+
 
         width = terrainLayer.getWidth();
         height = terrainLayer.getHeight();
@@ -224,4 +229,23 @@ public class Map
     public void removeForestVisual(int x, int y) {
         forestVisualLayer.setCell(x, y, null);
     }
+
+    public void placeForestVisual(int x, int y) {
+        // 2×3-as blokk
+        int[][] ids = {
+            {75, 76},
+            {81, 82},
+            {87, 88}
+        };
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 2; col++) {
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(forestTileSet.getTile(ids[row][col]));
+                forestVisualLayer.setCell(x + col, y + row, cell);
+            }
+        }
+    }
+
+
 }

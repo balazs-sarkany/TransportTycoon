@@ -9,6 +9,9 @@ public class Forest extends Sprite {
     public boolean isRemovable;
     public int removeCost;
 
+    private float spreadTimer = 0f;
+    private static final float SPREAD_INTERVAL = 15f; // 15 másodperc
+
     public Forest(int x, int y, int w, int h) {
         super(x, y, w, h);
     }
@@ -26,6 +29,64 @@ public class Forest extends Sprite {
             tile.setOccupant(newForest);
         }
     }
+
+    public void update(float delta, Map map) {
+        spreadTimer += delta;
+
+        if (spreadTimer < SPREAD_INTERVAL) return;
+        spreadTimer = 0;
+
+        // 1/3 esély
+        if (Math.random() > (1.0 / 3.0)) return;
+
+        trySpread(map);
+    }
+
+    private void trySpread(Map map) {
+        int[][] dirs = {
+            {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+        };
+
+        int[] d = dirs[(int)(Math.random() * dirs.length)];
+
+        int nx = this.getX() + d[0] * this.getWidth();
+        int ny = this.getY() + d[1] * this.getHeight();
+
+        int w = this.getWidth();
+        int h = this.getHeight();
+
+        if (!canSpreadTo(map, nx, ny, w, h)) return;
+
+        // Új Forest objektum
+        Forest nf = new Forest(nx, ny, w, h);
+        map.getForests().add(nf);
+
+        // Occupant beállítása
+        for (int tx = nx; tx < nx + w; tx++) {
+            for (int ty = ny; ty < ny + h; ty++) {
+                map.getTile(tx, ty).setOccupant(nf);
+            }
+        }
+
+        // Vizuális tile-ok lerakása
+        map.placeForestVisual(nx, ny);
+    }
+
+    private boolean canSpreadTo(Map map, int nx, int ny, int w, int h) {
+        for (int tx = nx; tx < nx + w; tx++) {
+            for (int ty = ny; ty < ny + h; ty++) {
+                Tile t = map.getTile(tx, ty);
+                if (t == null) return false;
+                if (t.isOccupied()) return false;
+                if (t.hasLayer(LayerType.ROAD)) return false;
+                // később: folyó, város, épület stb.
+            }
+        }
+        return true;
+    }
+
+
+
 
     //To be continued
     //MAX_TREES
