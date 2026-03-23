@@ -84,7 +84,15 @@ public class GameScreen implements Screen
 
     @Override
     public void render(float v) {
+        // TIMER
         gameEngine.getGameTimer().update(v);
+
+        // FOREST UPDATE
+        if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+            for (Forest f : map.getForests()) {
+                f.update(v, map);
+            }
+        }
 
         // KEYDOWN / WASD
         float speed = 500f * v;
