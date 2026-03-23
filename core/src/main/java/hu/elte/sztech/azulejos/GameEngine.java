@@ -13,7 +13,8 @@ public class GameEngine extends Game {
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
-        map.load();
+        //map.load();
+        player = new Player();
         setScreen(new FirstScreen(this));
     }
 
@@ -43,4 +44,9 @@ public class GameEngine extends Game {
     public void changeSpeed(){}
 
     public Timer getGameTimer() { return gameTimer; }
+
+    public Player getPlayer() {
+        return player;
+    }
+
 }

@@ -573,9 +573,9 @@
 </data>
  </layer>
  <objectgroup id="7" name="OBJECTS">
-  <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="556.667" height="414"/>
+  <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="500.667" height="300"/>
   <object id="6" x="324.667" y="756.667"/>
-  <object id="7" name="Pueblito" type="City" x="1232.67" y="0.666667" width="367.333" height="192"/>
+  <object id="7" name="Pueblito" type="City" x="1232.67" y="0.666667" width="200.333" height="150"/>
   <object id="8" name="Forest1" type="Forest" x="1440.67" y="674" width="158.667" height="94.6667">
    <properties>
     <property name="isRemovable" type="bool" value="false"/>
@@ -586,47 +586,47 @@
     <property name="isRemovable" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="10" name="BabyF1" type="Forest" x="673.5" y="433" width="29.5" height="31">
+  <object id="10" name="BabyF1" type="Forest" x="673.5" y="433" width="29.5" height="46">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="11" name="BabyF2" type="Forest" x="673" y="512.5" width="30.5" height="32.5">
+  <object id="11" name="BabyF2" type="Forest" x="673" y="512.5" width="30.5" height="47.5">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="12" name="BabyF3" type="Forest" x="737" y="560" width="31" height="32.5">
+  <object id="12" name="BabyF3" type="Forest" x="737" y="560" width="31" height="47">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="13" name="BabyF4" type="Forest" x="705.5" y="720" width="30.5" height="32.5">
+  <object id="13" name="BabyF4" type="Forest" x="705.5" y="720" width="30.25" height="48">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="14" name="BabyF5" type="Forest" x="865" y="800.5" width="31" height="32">
+  <object id="14" name="BabyF5" type="Forest" x="865" y="800.5" width="30.6667" height="47.1667">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="15" name="BabyF6" type="Forest" x="993" y="673" width="31" height="31.5">
+  <object id="15" name="BabyF6" type="Forest" x="993" y="673" width="31" height="46">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="16" name="BabyF7" type="Forest" x="833" y="496.5" width="31" height="31.5">
+  <object id="16" name="BabyF7" type="Forest" x="833" y="496.5" width="31" height="47.5">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="18" name="BabyF8" type="Forest" x="960.5" y="512.5" width="32" height="31.5">
+  <object id="18" name="BabyF8" type="Forest" x="960.5" y="512.5" width="32" height="47.5">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="19" name="BabyF9" type="Forest" x="897" y="288.5" width="30" height="31.5">
+  <object id="19" name="BabyF9" type="Forest" x="897" y="288.5" width="30" height="47">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
@@ -636,17 +636,17 @@
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="21" name="BabyF11" type="Forest" x="833" y="192" width="30.5" height="32">
+  <object id="21" name="BabyF11" type="Forest" x="833" y="192" width="30.5" height="48">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="22" name="BabyF12" type="Forest" x="993" y="161.5" width="31" height="31">
+  <object id="22" name="BabyF12" type="Forest" x="993" y="161.5" width="31" height="45">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>
   </object>
-  <object id="23" name="BabyF13" type="Forest" x="1009" y="65" width="30.5" height="31">
+  <object id="23" name="BabyF13" type="Forest" x="1009" y="65" width="30.5" height="46">
    <properties>
     <property name="isRemovable" type="bool" value="true"/>
    </properties>

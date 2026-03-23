@@ -11,6 +11,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Vector3;
+
 
 
 import java.awt.*;
@@ -35,6 +37,9 @@ public class GameScreen implements Screen
     private Texture roadTexture;
 
     private final GameEngine gameEngine;
+
+    private boolean roadMode = false;
+
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -167,7 +172,7 @@ public class GameScreen implements Screen
             Gdx.graphics.getWidth() - 2 * (btnW + 5) - 10,
             Gdx.graphics.getWidth() - 1 * (btnW + 5) - 10
         };
-        String[] speedLabels = { "  P", "  1x", " 2x", " 4x" };
+        String[] speedLabels = { " P", " 1x", " 2x", " 4x" };
         TimeStat[] speedStats = { TimeStat.PAUSED, TimeStat.NORMAL, TimeStat.FAST_2X, TimeStat.FAST_4X };
 
         int panelX = speedBtnX[0] - 8;
@@ -223,12 +228,43 @@ public class GameScreen implements Screen
             }
         }
 
-        // BUTTON LISTENER SKELETON - TO DO LOGIC @szabi
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
             if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
-                System.out.println("Click!");
+                roadMode = !roadMode;
+                System.out.println("ROAD MODE = " + roadMode);
+            }
+
+        }
+
+        if (roadMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+
+            // Ne reagáljon UI elemekre
+            if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
+                // road gomb — már kezeltük
+            }
+            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
+                // minimap — ne építsen utat
+            }
+            else {
+                // Világkoordináta
+                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY);
+
+                if (success) {
+                    System.out.println("Road placed at " + tileX + ", " + tileY);
+                } else {
+                    System.out.println("Cannot place road here.");
+                }
             }
         }
 
