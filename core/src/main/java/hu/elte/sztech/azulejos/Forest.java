@@ -59,6 +59,7 @@ public class Forest extends Sprite {
 
         // Új Forest objektum
         Forest nf = new Forest(nx, ny, w, h);
+        nf.isRemovable = true;
         map.getForests().add(nf);
 
         // Occupant beállítása

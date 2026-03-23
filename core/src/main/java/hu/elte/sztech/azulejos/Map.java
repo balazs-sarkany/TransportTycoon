@@ -8,6 +8,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Map
 {
@@ -15,7 +16,7 @@ public class Map
     private int width, height;
     private List<City> cities = new ArrayList<>();
     private List<Facility> facilities = new ArrayList<>();
-    private List<Forest> forests = new ArrayList<>();
+    private List<Forest> forests = new CopyOnWriteArrayList<>();
     private List<Vehicle> vehicles = new ArrayList<>();
 
     private TiledMap tiledMap;
@@ -37,7 +38,7 @@ public class Map
         TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
         roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
 
-        forestTileSet = tileset;
+        forestTileSet = tiledMap.getTileSets().getTileSet(1);;
 
 
         width = terrainLayer.getWidth();
@@ -233,15 +234,17 @@ public class Map
     public void placeForestVisual(int x, int y) {
         // 2×3-as blokk
         int[][] ids = {
-            {75, 76},
+            {87, 88},
             {81, 82},
-            {87, 88}
+            {75, 76}
         };
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 2; col++) {
+                TiledMapTile tile = tiledMap.getTileSets().getTile(ids[row][col]);
+                if (tile == null) continue;
                 TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-                cell.setTile(forestTileSet.getTile(ids[row][col]));
+                cell.setTile(tile);
                 forestVisualLayer.setCell(x + col, y + row, cell);
             }
         }
