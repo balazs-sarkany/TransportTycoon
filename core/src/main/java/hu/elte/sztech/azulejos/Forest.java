@@ -18,7 +18,7 @@ public class Forest extends Sprite {
 
     public void grow() {
         treeCount++;
-        production++;
+        production++; // EZ MIERT??
     }
 
     public void spread(Tile tile) {
@@ -36,6 +36,7 @@ public class Forest extends Sprite {
         if (spreadTimer < SPREAD_INTERVAL) return;
         spreadTimer = 0;
 
+        // ITT - nem az kellene, hogy ha 3/4 a treecount akkor keletkezik  masik, es lenullazodik a treecount
         // 1/3 esély
         if (Math.random() > (1.0 / 3.0)) return;
 
