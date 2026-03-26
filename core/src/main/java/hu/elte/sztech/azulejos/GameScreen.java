@@ -35,6 +35,8 @@ public class GameScreen implements Screen
 
     private BitmapFont font;
     private Texture roadTexture;
+    private Texture garageTextrue;
+    private Texture busStopTexture;
 
     private final GameEngine gameEngine;
 
@@ -74,6 +76,8 @@ public class GameScreen implements Screen
         generator.dispose();
 
         roadTexture = new Texture(Gdx.files.internal("road.png"));
+        garageTextrue = new Texture(Gdx.files.internal("garage.png"));
+        busStopTexture = new Texture(Gdx.files.internal("busstop.png"));
 
     }
 
@@ -94,7 +98,7 @@ public class GameScreen implements Screen
             }
         }
 
-        // KEYDOWN / WASD
+        // ------ KEYDOWN / WASD----------
         float speed = 500f * v;
         if (Gdx.input.isKeyPressed(Input.Keys.W)) camera.translate(0, speed);
         if (Gdx.input.isKeyPressed(Input.Keys.S)) camera.translate(0, -speed);
@@ -109,11 +113,11 @@ public class GameScreen implements Screen
         float camHalfW = camera.viewportWidth * camera.zoom / 2f;
         float camHalfH = camera.viewportHeight * camera.zoom / 2f;
 
-        // CAMERA POSITION /
+        // CAMERA POSITION
         camera.position.x = Math.max(camHalfW, Math.min(mapPixelWidth - camHalfW, camera.position.x));
         camera.position.y = Math.max(camHalfH, Math.min(mapPixelHeight - camHalfH, camera.position.y));
 
-        // ZOOM / MAX / MIN
+        // ----- ZOOM / MAX / MIN---------
         if (Gdx.input.isKeyPressed(Input.Keys.Q)) camera.zoom += 0.02f;
         if (Gdx.input.isKeyPressed(Input.Keys.E)) camera.zoom -= 0.02f;
 
@@ -126,7 +130,7 @@ public class GameScreen implements Screen
         camera.zoom = Math.max(camera.zoom, 0.5f);
 
 
-        // MINIMAP CLICK
+        // ----------------- MINIMAP CLICK ------------------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mouseX = Gdx.input.getX();
             int mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
@@ -158,20 +162,34 @@ public class GameScreen implements Screen
         batch.draw(minimapTexture, MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
         batch.end();
 
-        // + GameEngine.player.getFunds() TO BE DONE
+        // UPPER LEFT CORNER
         batch.begin();
         font.draw(batch, "FUNDS :" + GameEngine.player.getFunds(), 10, Gdx.graphics.getHeight() - 10);
         //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
         batch.end();
 
-        // ROAD BUTTON
+        // ------------- ROAD BUTTON ------------------------
         int btnX = Gdx.graphics.getWidth() - 48 - 10;
         int btnY = 10;
         batch.begin();
         batch.draw(roadTexture, btnX, btnY, 48, 48);
         batch.end();
 
-        // TIMER
+        // GARAGE BUTTON - BUTTON PRESSSED TO DO
+        int btnGX = Gdx.graphics.getWidth() - 48 - 10 - 80;
+        int btnGY = 10;
+        batch.begin();
+        batch.draw(garageTextrue, btnGX, btnGY, 60, 60);
+        batch.end();
+
+        // BUS STOP BUTTON
+        int btnBX = Gdx.graphics.getWidth() - 48 - 10;
+        int btnBY = 10 + 48 + 10;
+        batch.begin();
+        batch.draw(busStopTexture, btnBX, btnBY, 48, 48);
+        batch.end();
+
+        // ------------------ TIMER --------------------------
         int btnW = 48, btnH = 30;
         int speedBtnY = Gdx.graphics.getHeight() - btnH - 45;
         int[] speedBtnX = {
@@ -236,6 +254,7 @@ public class GameScreen implements Screen
             }
         }
 
+        // ----------- ROAD MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
@@ -251,16 +270,13 @@ public class GameScreen implements Screen
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
 
-            // Ne reagáljon UI elemekre
             if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
                 // road gomb — már kezeltük
             }
             else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
                 my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
-                // minimap — ne építsen utat
             }
             else {
-                // Világkoordináta
                 Vector3 world = camera.unproject(new Vector3(mx, my, 0));
 
                 int tileX = (int)(world.x / GameEngine.TILE_SIZE);
@@ -276,7 +292,7 @@ public class GameScreen implements Screen
             }
         }
 
-        // MINIMAP CAMERA AND FRAME
+        // ---------- MINIMAP CAMERA AND FRAME --------------------
         float scaleX = MINIMAP_W / mapPixelWidth;
         float scaleY = MINIMAP_H / mapPixelHeight;
         float camW = camera.viewportWidth * camera.zoom * scaleX;
