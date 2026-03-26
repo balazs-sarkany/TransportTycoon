@@ -160,7 +160,7 @@ public class GameScreen implements Screen
 
         // + GameEngine.player.getFunds() TO BE DONE
         batch.begin();
-        font.draw(batch, "FUNDS :", 10, Gdx.graphics.getHeight() - 10);
+        font.draw(batch, "FUNDS :" + GameEngine.player.getFunds(), 10, Gdx.graphics.getHeight() - 10);
         //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
         batch.end();
 

@@ -12,7 +12,7 @@ public class Player
 
     public Player()
     {
-        this.stock = 0;
+        this.stock = 10000;
         this.vehicles = new ArrayList<>();
     }
 
@@ -38,6 +38,7 @@ public class Player
 
     public void buildRepairShop(RepairShop rs)
     {
+        stock -= 3000;
         // TODO
     }
 
@@ -61,6 +62,7 @@ public class Player
         }
 
         // 1) Foglaltság ellenőrzése
+        int ftreecount = 0;
         if (tile.isOccupied()) {
             System.out.println("Tile is occupied by: " + tile.getOccupant().getClass().getSimpleName());
 
@@ -78,6 +80,7 @@ public class Player
                 System.out.println("Forest NOT removable → cannot build");
                 return false;
             }
+            ftreecount = f.treeCount;
 
             for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
                 for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
@@ -137,6 +140,7 @@ public class Player
 
 
         System.out.println("Road placed successfully!");
+        stock -= (50 + ftreecount * 10);
         return true;
     }
 
@@ -144,6 +148,7 @@ public class Player
 
     public void buildBusStop(BusStop busStop)
     {
+        stock -= 150;
         // TODO
     }
 
