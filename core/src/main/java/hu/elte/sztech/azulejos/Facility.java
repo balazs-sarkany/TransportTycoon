@@ -4,16 +4,36 @@ import java.awt.*;
 
 public abstract class Facility extends Sprite {
 
-    public int price;
-    public int productionValue;
-    private boolean connectedToCity;
-    public int capacity;
-    public int currentLoad;
+    // protected int price;
+    protected int productionAmount;
+    protected boolean connectedToCity;
+    protected int capacity;
+    protected int currentLoad;
 
-    public Facility(int x, int y, int w, int h) {
+    protected float productionCounter = 0f; // ido a termeles ota
+    protected float productionInterval = 1f; // milyen gyakran termel
+
+    public Facility(int x, int y, int w, int h)
+    {
         super(x, y, w, h);
+        this.connectedToCity = false;
+        this.currentLoad = 0;
     }
 
-    public void removeProductCount(int sum) {
+    public void produce(float delta, Timer timer) {
+        if (timer.getStatus() == TimeStat.PAUSED) return;
+
+        float speedMultiplier = 1.0f;
+        if (timer.getStatus() == TimeStat.FAST_2X) speedMultiplier = 2.0f;
+        else if (timer.getStatus() == TimeStat.FAST_4X) speedMultiplier = 4.0f;
+
+        productionCounter += delta * speedMultiplier;
+
+        if (productionCounter >= productionInterval)
+        {
+            currentLoad += productionAmount;
+            if (currentLoad > capacity) currentLoad = capacity;
+            productionCounter = 0;
+        }
     }
 }

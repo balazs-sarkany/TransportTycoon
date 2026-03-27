@@ -1,19 +1,65 @@
 package hu.elte.sztech.azulejos;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RepairShop extends Facility {
 
-    public Vehicle[] vehicles;
+    private List<Vehicle> vehicles;
+    private Map map;
+    private final float DEFAULT_REPAIR_TIME = 5.0f;
 
-    public RepairShop(int x, int y, int w, int h) {
+    public RepairShop(int x, int y, int w, int h, Map map)
+    {
         super(x, y, w, h);
+        vehicles = new ArrayList<>();
+        this.map = map;
     }
 
-    public void repairVehicle(Vehicle v) {
+    // MERGELVE A VEHICLES BRANCHEL NINCS ERROR
+    /*public void entersRepairShop(Vehicle v)
+    {
+        if (v != null)
+        {
+            vehicles.add(v);
+            v.inRepair = true;
+            v.remainingRepairTime = DEFAULT_REPAIR_TIME;
+        }
     }
 
-    public Vehicle buyVehicle(String type) {
-        return null;
+    public void update(float delta)
+    {
+        for(Vehicle v : vehicles)
+        {
+            if (v.inRepair)
+            {
+                float remaining = v.remainingRepairTime - delta;
+                if (remaining <= 0)
+                {
+                    remaining = 0;
+                    v.inRepair = false;
+                }
+                v.remainingRepairTime = remaining;
+            }
+        }
+    }*/
+
+    public void repairVehicle(Vehicle v)
+    {
+        if (v == null) return;
+        v.inRepair = false;
+        v.repairCount++;
+        vehicles.remove(v);
+    }
+
+    public void buyVehicle(Vehicle v)
+    {
+        if (v == null) return;
+        this.vehicles.add(v);
+        if (map != null)
+        {
+            vehicles.add(v);
+        }
     }
 }
