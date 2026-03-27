@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Taxi extends Vehicle
 {
-    protected static final float DEFAULT_SPEED = 2.0f;
+    protected static final float DEFAULT_SPEED = 8.5f;
     protected static final int DEFAULT_CAPACITY = 4;
     protected static final int DEFAULT_MAINTENANCECOST = 8;
 

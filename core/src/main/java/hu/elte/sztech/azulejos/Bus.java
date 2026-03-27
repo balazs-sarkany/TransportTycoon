@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Bus extends Vehicle
 {
-    protected static final float DEFAULT_SPEED = 1.0f;
+    protected static final float DEFAULT_SPEED = 5.5f;
     protected static final int DEFAULT_CAPACITY = 40;
     protected static final int DEFAULT_MAINTENANCECOST = 10;
 

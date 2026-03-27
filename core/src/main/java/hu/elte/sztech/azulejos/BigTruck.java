@@ -2,7 +2,7 @@ package hu.elte.sztech.azulejos;
 
 public class BigTruck extends Vehicle
 {
-    protected static final float DEFAULT_SPEED = 0.8f;
+    protected static final float DEFAULT_SPEED = 4f;
     protected static final int DEFAULT_CAPACITY = 30;
     protected static final int DEFAULT_MAINTENANCECOST = 15;
 

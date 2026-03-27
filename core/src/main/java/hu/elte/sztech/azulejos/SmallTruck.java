@@ -2,7 +2,7 @@ package hu.elte.sztech.azulejos;
 
 public class SmallTruck extends Vehicle
 {
-    protected static final float DEFAULT_SPEED = 1.5f;
+    protected static final float DEFAULT_SPEED = 7f;
     protected static final int DEFAULT_CAPACITY = 15;
     protected static final int DEFAULT_MAINTENANCECOST = 8;
 
@@ -10,9 +10,9 @@ public class SmallTruck extends Vehicle
     protected Facility a;
     protected Facility b;
 
-    public SmallTruck(int gridX, int gridY, Material material, Facility from, Facility to)
+    public SmallTruck(Material material, Facility from, Facility to)
     {
-        super(gridX, gridY);
+        super(from.getX(), from.getY());
         this.material = material;
         this.a = from;
         this.b = to;
