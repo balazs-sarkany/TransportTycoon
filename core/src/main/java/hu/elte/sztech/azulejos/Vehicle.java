@@ -37,9 +37,13 @@ public abstract class Vehicle
         this.gridY = gridY;
     }
 
-    public void move(float delta)
+    public void move(float delta, Map map)
     {
-        gridX += speed * delta;
+        int nextTileX = (int)(gridX + speed * delta + 2);
+        if (map.getTile(nextTileX, (int)gridY) != null &&
+            map.getTile(nextTileX, (int)gridY).hasLayer(LayerType.ROAD)) {
+            gridX += speed * delta;
+        }
     }
     public void updateStatus()
     {

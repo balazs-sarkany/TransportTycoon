@@ -163,7 +163,7 @@ public class GameScreen implements Screen
 
         // VEHICLES
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
-            vehicle.move(v);
+            vehicle.move(v, map);
         }
 
 
