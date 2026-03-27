@@ -10,9 +10,9 @@ public class BigTruck extends Vehicle
     protected Facility a;
     protected City b;
 
-    public BigTruck(int gridX, int gridY, Material material, Facility from, City to)
+    public BigTruck(Material material, Facility from, City to)
     {
-        super(gridX, gridY);
+        super(from.getX(), from.getY());
         this.material = material;
         this.a = from;
         this.b = to;

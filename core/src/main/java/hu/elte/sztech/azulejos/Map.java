@@ -149,6 +149,16 @@ public class Map
             switch (objClass) {
                 case "City":
                     City city = new City(x, y, w, h);
+
+                    // VEHICLE SPAWN POINT
+                    Integer spawnX = props.get("spawnX", Integer.class);
+                    Integer spawnY = props.get("spawnY", Integer.class);
+                    if (spawnX != null && spawnY != null) {
+                        city.spawnX = spawnX;
+                        city.spawnY = spawnY;
+                    }
+
+
                     cities.add(city);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -226,6 +236,17 @@ public class Map
     public TiledMapTile getRoadTile() {
         return roadTile;
     }
+
+    public List<Facility> getFacilities()
+    {
+        return facilities;
+    }
+
+    public List<City> getCities()
+    {
+        return cities;
+    }
+
 
     public void removeForestVisual(int x, int y) {
         forestVisualLayer.setCell(x, y, null);
