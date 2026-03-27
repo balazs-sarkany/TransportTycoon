@@ -1,5 +1,8 @@
 package hu.elte.sztech.azulejos;
 
+
+import java.util.List;
+
 public abstract class Vehicle
 {
     protected int gridX;
@@ -8,27 +11,30 @@ public abstract class Vehicle
     protected int directionX;
     protected int directionY;
 
-    protected int status;
+    protected List<Tile> path;
+
+    protected int currentLoad;
+
+    protected VehicleStatus status;
 
     protected int price;
-    protected boolean inRepair;
+    protected boolean inRepair = false;
+    protected float remainingRepairTime = 0;
 
-    protected int speed;
+    protected float speed;
     protected int maintenanceCost;
 
     protected int capacity;
-    protected int minimumAmount;
+    // protected int minimumAmount;
 
-    protected int age;
-    protected int repairCount;
+    protected int age = 0;
+    protected int repairCount = 0;
 
 
-    public Vehicle(int gridX, int gridY, int speed, int capacity)
+    public Vehicle(int gridX, int gridY)
     {
         this.gridX = gridX;
         this.gridY = gridY;
-        this.speed = speed;
-        this.capacity = capacity;
     }
 
     public void move()
