@@ -5,8 +5,8 @@ import java.util.List;
 
 public abstract class Vehicle
 {
-    protected int gridX;
-    protected int gridY;
+    protected float gridX;
+    protected float gridY;
 
     protected int directionX;
     protected int directionY;
@@ -37,9 +37,9 @@ public abstract class Vehicle
         this.gridY = gridY;
     }
 
-    public void move()
+    public void move(float delta)
     {
-        // TODO
+        gridX += speed * delta;
     }
     public void updateStatus()
     {

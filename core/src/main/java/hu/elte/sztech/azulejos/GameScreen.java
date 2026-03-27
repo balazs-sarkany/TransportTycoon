@@ -162,6 +162,11 @@ public class GameScreen implements Screen
 
 
         // VEHICLES
+        for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            vehicle.move(v);
+        }
+
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
@@ -171,6 +176,8 @@ public class GameScreen implements Screen
                 -GameEngine.TILE_SIZE * 2, GameEngine.TILE_SIZE);
         }
         batch.end();
+
+
 
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.begin();
