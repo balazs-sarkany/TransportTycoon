@@ -6,13 +6,13 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
-
 
 
 import java.awt.*;
@@ -40,6 +40,9 @@ public class GameScreen implements Screen
 
     private boolean roadMode = false;
 
+    // VEHICLES
+    Texture spriteSheet;
+    TextureRegion carRegion;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -74,6 +77,10 @@ public class GameScreen implements Screen
         generator.dispose();
 
         roadTexture = new Texture(Gdx.files.internal("road.png"));
+
+        // VEHICLES
+        spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
+        carRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
 
     }
 
@@ -152,6 +159,14 @@ public class GameScreen implements Screen
         camera.update();
         mapRenderer.setView(camera);
         mapRenderer.render();
+
+
+        // VEHICLES
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        batch.draw(carRegion, 50 * GameEngine.TILE_SIZE, 35 * GameEngine.TILE_SIZE,
+            GameEngine.TILE_SIZE * 2, GameEngine.TILE_SIZE);
+        batch.end();
 
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.begin();
