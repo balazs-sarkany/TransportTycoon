@@ -8,6 +8,9 @@ public abstract class Vehicle
     protected float gridX;
     protected float gridY;
 
+    protected Tile startTile;
+    protected Tile endTile;
+
     protected int directionX = 0;
     protected int directionY = 0;
 
@@ -40,7 +43,15 @@ public abstract class Vehicle
 
     public void move(float delta, Map map)
     {
-        if (path == null || path.isEmpty()) return;
+        if (path == null || path.isEmpty()) {
+            if (startTile != null && endTile != null) {
+                Tile temp = startTile;
+                startTile = endTile;
+                endTile = temp;
+                path = map.findShortestPath(startTile, endTile);
+            }
+            return;
+        }
 
         Tile target = path.get(0);
 

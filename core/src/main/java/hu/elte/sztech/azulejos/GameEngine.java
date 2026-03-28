@@ -31,9 +31,10 @@ public class GameEngine extends Game {
             truck.gridY = firstCity.spawnY;
             truck.directionX = firstCity.spawnDirX;
             truck.directionY = firstCity.spawnDirY;
+            truck.startTile = map.getTile(firstCity.spawnX, firstCity.spawnY);
+            truck.endTile = map.getTile(facility.getX(), facility.getY());
             player.vehicles.add(truck);
         }
-
 
         setScreen(new FirstScreen(this));
     }

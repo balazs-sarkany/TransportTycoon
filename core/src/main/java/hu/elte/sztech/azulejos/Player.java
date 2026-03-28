@@ -153,6 +153,8 @@ public class Player
 
             if (!newPath.isEmpty()) {
                 v.path = newPath;
+                v.startTile = fromTile;
+                v.endTile = toTile;
             }
         }
 
