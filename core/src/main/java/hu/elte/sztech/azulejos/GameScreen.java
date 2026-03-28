@@ -163,17 +163,31 @@ public class GameScreen implements Screen
 
         // VEHICLES
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
-            vehicle.move(v, map);
+            if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+                float speedMultiplier = 1f;
+                if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_2X) speedMultiplier = 2f;
+                else if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_4X) speedMultiplier = 4f;
+                vehicle.move(v * speedMultiplier, map);
+            }
         }
 
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
-            batch.draw(carRegion,
-                vehicle.gridX * GameEngine.TILE_SIZE,
-                vehicle.gridY * GameEngine.TILE_SIZE,
-                -GameEngine.TILE_SIZE * 2, GameEngine.TILE_SIZE);
+            float drawX = vehicle.gridX * GameEngine.TILE_SIZE;
+            float drawY = vehicle.gridY * GameEngine.TILE_SIZE;
+            float drawW = -GameEngine.TILE_SIZE * 2;
+            float drawH = GameEngine.TILE_SIZE;
+
+            if (vehicle.directionY != 0) {
+                drawX = vehicle.gridX * GameEngine.TILE_SIZE;
+                drawY = vehicle.gridY * GameEngine.TILE_SIZE;
+                drawW = GameEngine.TILE_SIZE;
+                drawH = GameEngine.TILE_SIZE * 2;
+            }
+
+            batch.draw(carRegion, drawX, drawY, drawW, drawH);
         }
         batch.end();
 
