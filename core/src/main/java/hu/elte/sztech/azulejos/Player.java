@@ -142,7 +142,7 @@ public class Player
 
             Tile fromTile = map.getTile((int)v.gridX, (int)v.gridY);
             System.out.println("fromTile has road: " + (fromTile != null && fromTile.hasLayer(LayerType.ROAD)));
-            Tile toTile = map.getTile(47, 4);
+            Tile toTile = map.getTile(49, 4);
             System.out.println("toTile has road: " + (toTile != null && toTile.hasLayer(LayerType.ROAD)));
 
             if (fromTile == null || toTile == null) continue;
