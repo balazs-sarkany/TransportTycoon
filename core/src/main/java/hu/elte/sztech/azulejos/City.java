@@ -14,6 +14,9 @@ public class City extends Sprite {
     protected int spawnX = -1;
     protected int spawnY = -1;
 
+    protected int spawnDirX = 1;
+    protected int spawnDirY = 0;
+
 
 
     private int happyPassengers;

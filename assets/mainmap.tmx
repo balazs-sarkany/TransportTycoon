@@ -575,6 +575,8 @@
  <objectgroup id="7" name="OBJECTS">
   <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="540.667" height="416">
    <properties>
+    <property name="spawnDirX" type="int" value="1"/>
+    <property name="spawnDirY" type="int" value="0"/>
     <property name="spawnX" type="int" value="36"/>
     <property name="spawnY" type="int" value="13"/>
    </properties>

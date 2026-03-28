@@ -51,6 +51,14 @@ public abstract class Vehicle
         float dy = targetY - gridY;
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
 
+        if (dx > 0) directionX = 1;
+        else if (dx < 0) directionX = -1;
+        else directionX = 0;
+
+        if (dy > 0) directionY = 1;
+        else if (dy < 0) directionY = -1;
+        else directionY = 0;
+
         if (dist < speed * delta) {
             gridX = targetX;
             gridY = targetY;

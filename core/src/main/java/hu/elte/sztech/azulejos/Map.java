@@ -207,9 +207,17 @@ public class Map
                     // VEHICLE SPAWN POINT
                     Integer spawnX = props.get("spawnX", Integer.class);
                     Integer spawnY = props.get("spawnY", Integer.class);
+                    Integer spawnDirX = props.get("spawnDirX", Integer.class);
+                    Integer spawnDirY = props.get("spawnDirY", Integer.class);
+
                     if (spawnX != null && spawnY != null) {
                         city.spawnX = spawnX;
                         city.spawnY = spawnY;
+                    }
+
+                    if (spawnDirX != null && spawnDirY != null) {
+                        city.spawnDirX = spawnDirX;
+                        city.spawnDirY = spawnDirY;
                     }
 
 

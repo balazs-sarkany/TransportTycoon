@@ -29,6 +29,8 @@ public class GameEngine extends Game {
             BigTruck truck = new BigTruck(null, facility, firstCity);
             truck.gridX = firstCity.spawnX;
             truck.gridY = firstCity.spawnY;
+            truck.directionX = firstCity.spawnDirX;
+            truck.directionY = firstCity.spawnDirY;
             player.vehicles.add(truck);
         }
 
