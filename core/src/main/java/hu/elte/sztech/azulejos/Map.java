@@ -10,6 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+
+import java.util.HashMap;
+import java.util.PriorityQueue;
+import java.util.Comparator;
+
 public class Map
 {
     private Tile[][] tiles;
@@ -92,11 +97,60 @@ public class Map
     }
 
 
-    public List<Tile> findShortestPath(BusStop from, BusStop to)
+    // VEHICLES SHORTEST PATH BETWEEN FACILITIES AND CITIES
+    public List<Tile> findShortestPath(Tile from, Tile to)
     {
-        // TODO
+        java.util.Map<Tile, Tile> cameFrom = new HashMap<>();
+        java.util.Map<Tile, Float> gScore = new HashMap<>();
+        PriorityQueue<Tile> open = new PriorityQueue<>(
+            Comparator.comparingDouble(t -> gScore.getOrDefault(t, Float.MAX_VALUE) + heuristic(t, to))
+        );
+
+        gScore.put(from, 0f);
+        open.add(from);
+
+        while (!open.isEmpty()) {
+            Tile current = open.poll();
+
+            if (current == to) {
+                return reconstructPath(cameFrom, current);
+            }
+
+            for (Tile neighbor : getNeighbors(current)) {
+                if (!neighbor.hasLayer(LayerType.ROAD)) continue;
+
+                float tentative = gScore.getOrDefault(current, Float.MAX_VALUE) + 1;
+
+                if (tentative < gScore.getOrDefault(neighbor, Float.MAX_VALUE)) {
+                    cameFrom.put(neighbor, current);
+                    gScore.put(neighbor, tentative);
+                    open.add(neighbor);
+                }
+            }
+        }
+
         return new ArrayList<>();
     }
+
+    private List<Tile> reconstructPath(java.util.Map<Tile, Tile> cameFrom, Tile current) {
+        List<Tile> path = new ArrayList<>();
+        while (cameFrom.containsKey(current)) {
+            path.add(0, current);
+            current = cameFrom.get(current);
+        }
+        path.add(0, current);
+        return path;
+    }
+
+    private float heuristic(Tile a, Tile b) {
+        return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
+    }
+
+
+
+
+
+
     public TiledMap getTiledMap() {
         return tiledMap;
     }

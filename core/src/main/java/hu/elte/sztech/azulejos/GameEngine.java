@@ -24,12 +24,9 @@ public class GameEngine extends Game {
             }
         }
 
-        if (firstCity != null) {
-            System.out.println("City spawn: " + firstCity.spawnX + ", " + firstCity.spawnY);
-        }
-
         if (firstCity != null && !map.getFacilities().isEmpty()) {
-            BigTruck truck = new BigTruck(null, map.getFacilities().get(0), firstCity);
+            Facility facility = map.getFacilities().get(0);
+            BigTruck truck = new BigTruck(null, facility, firstCity);
             truck.gridX = firstCity.spawnX;
             truck.gridY = firstCity.spawnY;
             player.vehicles.add(truck);

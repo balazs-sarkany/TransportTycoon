@@ -171,7 +171,7 @@ public class GameScreen implements Screen
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
             batch.draw(carRegion,
-                vehicle.gridX * GameEngine.TILE_SIZE + GameEngine.TILE_SIZE * 2,
+                vehicle.gridX * GameEngine.TILE_SIZE,
                 vehicle.gridY * GameEngine.TILE_SIZE,
                 -GameEngine.TILE_SIZE * 2, GameEngine.TILE_SIZE);
         }
@@ -292,7 +292,7 @@ public class GameScreen implements Screen
                 int tileX = (int)(world.x / GameEngine.TILE_SIZE);
                 int tileY = (int)(world.y / GameEngine.TILE_SIZE);
 
-                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY);
+                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles);
 
                 if (success) {
                     System.out.println("Road placed at " + tileX + ", " + tileY);

@@ -8,8 +8,10 @@ public abstract class Vehicle
     protected float gridX;
     protected float gridY;
 
-    protected int directionX;
-    protected int directionY;
+    protected int directionX = 0;
+    protected int directionY = 0;
+
+    protected boolean firstMove = true;
 
     protected List<Tile> path;
 
@@ -25,7 +27,6 @@ public abstract class Vehicle
     protected int maintenanceCost;
 
     protected int capacity;
-    // protected int minimumAmount;
 
     protected int age = 0;
     protected int repairCount = 0;
@@ -39,12 +40,27 @@ public abstract class Vehicle
 
     public void move(float delta, Map map)
     {
-        int nextTileX = (int)(gridX + speed * delta + 2);
-        if (map.getTile(nextTileX, (int)gridY) != null &&
-            map.getTile(nextTileX, (int)gridY).hasLayer(LayerType.ROAD)) {
-            gridX += speed * delta;
+        if (path == null || path.isEmpty()) return;
+
+        Tile target = path.get(0);
+
+        float targetX = target.getX();
+        float targetY = target.getY();
+
+        float dx = targetX - gridX;
+        float dy = targetY - gridY;
+        float dist = (float) Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < speed * delta) {
+            gridX = targetX;
+            gridY = targetY;
+            path.remove(0);
+        } else {
+            gridX += (dx / dist) * speed * delta;
+            gridY += (dy / dist) * speed * delta;
         }
     }
+
     public void updateStatus()
     {
         // TODO
