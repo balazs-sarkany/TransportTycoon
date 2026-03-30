@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Player
 {
-    protected int stock;
+    protected static int stock;
     protected List<Vehicle> vehicles;
 
     public Player()
@@ -152,7 +152,7 @@ public class Player
         // TODO
     }
 
-    public void addMoney(int amount) {
+    public static void addMoney(int amount) {
         stock += amount;
     }
 }
