@@ -2,6 +2,27 @@ package hu.elte.sztech.azulejos;
 
 public class Passenger {
 
-    private BusStop onBoard;
+    private BusStop currentStop;
     private BusStop target;
+
+    public Passenger(BusStop currentStop, BusStop target) {
+        this.currentStop = currentStop;
+        this.target = target;
+    }
+
+    public BusStop getCurrentStop() {
+        return currentStop;
+    }
+
+    public BusStop getTarget() {
+        return target;
+    }
+
+    public void setCurrentStop(BusStop stop) {
+        this.currentStop = stop;
+    }
+
+    public boolean reachedDestination(BusStop stop) {
+        return stop == target;
+    }
 }
