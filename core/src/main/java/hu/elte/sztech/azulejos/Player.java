@@ -147,7 +147,7 @@ public class Player
         // TODO
     }
 
-    public static void addMoney(int amount) {
+    public void addMoney(int amount) {
         stock += amount;
     }
 }
