@@ -17,8 +17,22 @@ public class City extends Sprite {
     }
 
     private void receiveProduct(Material material, int sum) {
+        switch(material.getType()) {
+
+            case PAPER:
+                paperStock += sum;
+                break;
+            case VEHICLE_PARTS:
+                vehiclePartsStock += sum;
+                break;
+            default:
+                throw new IllegalStateException("Unexpected value: " + material.getType());
+        }
+
+        pay(sum * productionValue);
     }
 
     private void pay(int sum) {
+        Player.addMoney(sum);
     }
 }
