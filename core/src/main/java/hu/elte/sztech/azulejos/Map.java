@@ -6,8 +6,7 @@ import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.tiled.*;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Map
@@ -26,10 +25,12 @@ public class Map
     private TiledMapTile roadTile;
 
     private TiledMapTileSet forestTileSet;
+    private Set<Integer> waterTileIds = new HashSet<>();
 
 
     public void load() {
         tiledMap = new TmxMapLoader().load("mainmap.tmx");
+        loadWaterTileIds();
 
         terrainLayer = (TiledMapTileLayer) tiledMap.getLayers().get("TERRAIN");
         forestVisualLayer = (TiledMapTileLayer) tiledMap.getLayers().get("FOREST");
@@ -111,8 +112,7 @@ public class Map
                 // isWater PROPERTY READING
                 TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);
                 if (cell != null) {
-                    MapProperties props = cell.getTile().getProperties();
-                    boolean isWater = props.get("isWater", false, Boolean.class);
+                    boolean isWater = waterTileIds.contains(cell.getTile().getId());
                     tiles[x][y].buildable = !isWater;
                 }
 
@@ -247,6 +247,33 @@ public class Map
                 cell.setTile(tile);
                 forestVisualLayer.setCell(x + col, y + row, cell);
             }
+        }
+    }
+
+    private void loadWaterTileIds() {
+        try {
+            com.badlogic.gdx.files.FileHandle file = com.badlogic.gdx.Gdx.files.internal("mainmap.tmx");
+            javax.xml.parsers.DocumentBuilder db =
+                javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            org.w3c.dom.Document doc = db.parse(file.read());
+
+            org.w3c.dom.NodeList wangTiles = doc.getElementsByTagName("wangtile");
+            for (int i = 0; i < wangTiles.getLength(); i++) {
+                org.w3c.dom.Element el = (org.w3c.dom.Element) wangTiles.item(i);
+                String wangId = el.getAttribute("wangid");
+                int tileId = Integer.parseInt(el.getAttribute("tileid"));
+
+
+                boolean isWater = Arrays.stream(wangId.split(","))
+                    .mapToInt(Integer::parseInt)
+                    .anyMatch(v -> v == 1);
+
+                if (isWater) {
+                    waterTileIds.add(tileId + 1);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Wang water tile parse error: " + e.getMessage());
         }
     }
 
