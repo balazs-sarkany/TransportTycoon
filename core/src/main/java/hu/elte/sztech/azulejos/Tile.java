@@ -1,40 +1,55 @@
 package hu.elte.sztech.azulejos;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Tile extends Sprite {
 
     public boolean buildable;
 
-    private TileLayer[] layers;
+    private List<TileLayer> layers;
     private Sprite occupant;
 
-    public Tile(int x, int y, int w, int h, Image img) {
-        super(x, y, w, h, img);
+    public Tile(int x, int y, int w, int h) {
+        super(x, y, w, h);
+        layers = new ArrayList<>();
     }
 
     public void addLayer(TileLayer layer) {
+        if (layer == null) return;
+
+        if (hasLayer(layer.getLayerType())) return;
+
+        layers.add(layer);
     }
 
     public void removeLayer(TileLayer layer) {
+        layers.remove(layer);
     }
 
     public TileLayer getLayer(LayerType type) {
+        for (TileLayer layer : layers) {
+            if (layer.getLayerType() == type) {
+                return layer;
+            }
+        }
         return null;
     }
 
     public boolean hasLayer(LayerType type) {
-        return false;
+        return getLayer(type) != null;
     }
 
     public Sprite getOccupant() {
-        return null;
+        return occupant;
     }
 
     public void setOccupant(Sprite o) {
+        this.occupant = o;
     }
 
     public boolean isOccupied() {
-        return false;
+        return occupant != null;
     }
 }

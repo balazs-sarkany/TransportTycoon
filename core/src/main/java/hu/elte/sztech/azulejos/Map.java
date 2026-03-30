@@ -1,28 +1,67 @@
 package hu.elte.sztech.azulejos;
 
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapProperties;
+import com.badlogic.gdx.maps.tiled.*;
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Map
 {
     private Tile[][] tiles;
-    private int width;
-    private int height;
-    private List<City> cities;
-    private List<Facility> facilities;
-    private List<Forest> forests;
-    private List<Vehicle> vehicles;
+    private int width, height;
+    private List<City> cities = new ArrayList<>();
+    private List<Facility> facilities = new ArrayList<>();
+    private List<Forest> forests = new CopyOnWriteArrayList<>();
+    private List<Vehicle> vehicles = new ArrayList<>();
 
+    private TiledMap tiledMap;
+    private TiledMapTileLayer terrainLayer;
+    private TiledMapTileLayer forestVisualLayer;
+    private TiledMapTileLayer roadStaticLayer;
+    private TiledMapTile roadTile;
+
+    private TiledMapTileSet forestTileSet;
+
+
+    public void load() {
+        tiledMap = new TmxMapLoader().load("mainmap.tmx");
+
+        terrainLayer = (TiledMapTileLayer) tiledMap.getLayers().get("TERRAIN");
+        forestVisualLayer = (TiledMapTileLayer) tiledMap.getLayers().get("FOREST");
+        roadStaticLayer = (TiledMapTileLayer) tiledMap.getLayers().get("ROAD_STATIC");
+
+        TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
+        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
+
+        forestTileSet = tiledMap.getTileSets().getTileSet(1);;
+
+
+        width = terrainLayer.getWidth();
+        height = terrainLayer.getHeight();
+        tiles = new Tile[width][height];
+
+        initTiles();
+        loadObjects();
+
+        System.out.println("=== LAYERS ===");
+        for (MapLayer layer : tiledMap.getLayers()) {
+            System.out.println(layer.getName() + " (" + layer.getClass().getSimpleName() + ")");
+        }
+
+
+    }
     public Map(int width, int height)
     {
         this.width = width;
         this.height = height;
         tiles = new Tile[width][height];
 
-        cities = new ArrayList<>();
-        facilities = new ArrayList<>();
-        forests = new ArrayList<>();
-        vehicles = new ArrayList<>();
+
     }
 
     public Tile getTile(int x, int y)
@@ -34,15 +73,182 @@ public class Map
         return null;
     }
 
-    public List<Tile> getNeighbors(Tile tile)
-    {
-        // TODO
-        return new ArrayList<>();
+    public List<Tile> getNeighbors(Tile tile) {
+        List<Tile> result = new ArrayList<>();
+        int x = tile.getX();
+        int y = tile.getY();
+
+        Tile up    = getTile(x, y + 1);
+        Tile down  = getTile(x, y - 1);
+        Tile left  = getTile(x - 1, y);
+        Tile right = getTile(x + 1, y);
+
+        if (up != null)    result.add(up);
+        if (down != null)  result.add(down);
+        if (left != null)  result.add(left);
+        if (right != null) result.add(right);
+
+        return result;
     }
+
 
     public List<Tile> findShortestPath(BusStop from, BusStop to)
     {
         // TODO
         return new ArrayList<>();
     }
+    public TiledMap getTiledMap() {
+        return tiledMap;
+    }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+
+    private void initTiles() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                tiles[x][y] = new Tile(x, y, 16, 16);
+
+                // isWater PROPERTY READING
+                TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);
+                if (cell != null) {
+                    MapProperties props = cell.getTile().getProperties();
+                    boolean isWater = props.get("isWater", false, Boolean.class);
+                    tiles[x][y].buildable = !isWater;
+                }
+
+                // ROAD_STATIC
+                TiledMapTileLayer.Cell roadCell = roadStaticLayer.getCell(x, y);
+
+                if (roadCell != null) {
+                    System.out.println("ROAD_STATIC tile detected at " + x + "," + y +
+                        " tileId=" + roadCell.getTile().getId());
+
+                    Road road = new Road();
+                    road.isRemovable = false;
+                    tiles[x][y].addLayer(road);
+                }
+
+            }
+        }
+    }
+
+    private void loadObjects() {
+        MapLayer objectLayer = tiledMap.getLayers().get("OBJECTS");
+
+        for (MapObject obj : objectLayer.getObjects()) {
+            MapProperties props = obj.getProperties();
+            String objClass = props.get("type", String.class);
+
+            if (objClass == null) continue;
+
+            int x = Math.round(props.get("x", Float.class) / GameEngine.TILE_SIZE);
+            int y = Math.round(props.get("y", Float.class) / GameEngine.TILE_SIZE);
+            int w = Math.round(props.get("width", Float.class) / GameEngine.TILE_SIZE);
+            int h = Math.round(props.get("height", Float.class) / GameEngine.TILE_SIZE);
+
+            switch (objClass) {
+                case "City":
+                    City city = new City(x, y, w, h);
+                    cities.add(city);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(city);
+                        }
+                    }
+                    break;
+
+                case "Farm":
+                    Farm farm = new Farm(x, y, w, h);
+                    facilities.add(farm);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(farm);
+                        }
+                    }
+                    break;
+
+                case "Mine":
+                    Mine mine = new Mine(x, y, w, h);
+                    facilities.add(mine);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(mine);
+                        }
+                    }
+                    break;
+
+                case "Factory":
+                    Factory factory = new Factory(x, y, w, h );
+                    facilities.add(factory);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(factory);
+                        }
+                    }
+                    break;
+
+                case "Forest":
+                    boolean isRemovable = props.get("isRemovable", true, Boolean.class);
+
+                    Forest forest = new Forest(x, y, w, h);
+                    forest.isRemovable = isRemovable;
+                    forest.treeCount = w * h;
+                    forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
+
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(forest);
+                        }
+                    }
+                    forests.add(forest);
+                    break;
+            }
+        }
+    }
+
+    protected boolean hasNeighborRoad(Tile tile) {
+        if (tile == null) return false;
+
+        for (Tile n : getNeighbors(tile)) {
+            System.out.println("Neighbor " + n.getX() + "," + n.getY() +
+                " has ROAD = " + n.hasLayer(LayerType.ROAD));
+            if (n != null && n.hasLayer(LayerType.ROAD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<Forest> getForests() {
+        return forests;
+    }
+
+    public TiledMapTile getRoadTile() {
+        return roadTile;
+    }
+
+    public void removeForestVisual(int x, int y) {
+        forestVisualLayer.setCell(x, y, null);
+    }
+
+    public void placeForestVisual(int x, int y) {
+        // 2×3-as blokk
+        int[][] ids = {
+            {87, 88},
+            {81, 82},
+            {75, 76}
+        };
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 2; col++) {
+                TiledMapTile tile = tiledMap.getTileSets().getTile(ids[row][col]);
+                if (tile == null) continue;
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(tile);
+                forestVisualLayer.setCell(x + col, y + row, cell);
+            }
+        }
+    }
+
+
 }

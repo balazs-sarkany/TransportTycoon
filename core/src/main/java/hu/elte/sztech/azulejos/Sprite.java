@@ -13,49 +13,58 @@ public class Sprite {
     protected int TILE_SIZE;
     protected Tile[] occupiedTiles;
 
-    public Sprite(int x, int y, int w, int h, Image img) {
+    public Sprite(int x, int y, int w, int h) {
+        this.x = x;
+        this.y = y;
+        this.width = w;
+        this.height = h;
     }
 
     public void draw(Graphics g) {
+        // majd később
     }
 
     public boolean collides(Sprite other) {
-        return false;
+        return false; // majd később
     }
 
     public int getX() {
-        return 0;
+        return x;
     }
 
     public int getY() {
-        return 0;
+        return y;
     }
 
     public void setX(int x) {
+        this.x = x;
     }
 
     public void setY(int y) {
+        this.y = y;
     }
 
     public int getWidth() {
-        return 0;
+        return width;
     }
 
     public int getHeight() {
-        return 0;
+        return height;
     }
 
-    public void setWidth() {
+    public void setWidth(int w) {
+        this.width = w;
     }
 
-    public void setHeight() {
+    public void setHeight(int h) {
+        this.height = h;
     }
 
     public Tile[] getOccupiedTiles() {
-        return null;
+        return occupiedTiles;
     }
 
     public boolean occupies(Tile tile) {
-        return false;
+        return false; // majd később
     }
 }

@@ -12,8 +12,8 @@ public class City extends Sprite {
 
     private int happyPassengers;
 
-    public City(int x, int y, int w, int h, Image img) {
-        super(x, y, w, h, img);
+    public City(int x, int y, int w, int h) {
+        super(x, y, w, h);
     }
 
     private void receiveProduct(Material material, int sum) {
