@@ -118,6 +118,7 @@ public class Player
         }
 
         // 3) Lerakjuk az utat
+        // ITT VAN VALAMI GEBASZ AMI MIATT FELE RAKJA A GRAPHICS LAYERNEK
         System.out.println("Placing road...");
         Road road = new Road();
         tile.addLayer(road);
