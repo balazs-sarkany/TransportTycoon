@@ -167,7 +167,7 @@ public class GameScreen implements Screen
         // UPPER LEFT CORNER
         batch.begin();
         font.draw(batch, "FUNDS :" + GameEngine.player.getFunds(), 10, Gdx.graphics.getHeight() - 10);
-        //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
+        font.draw(batch, "NUMBER OF GARAGES OWNED : " + GameEngine.player.countRepairShops(), 10, Gdx.graphics.getHeight() - 30);
         batch.end();
 
         // ------------- ROAD BUTTON ------------------------

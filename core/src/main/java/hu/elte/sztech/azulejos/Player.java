@@ -5,33 +5,30 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Player
-{
+public class Player {
     protected static int stock;
     protected List<Vehicle> vehicles;
+    protected List<RepairShop> repairShops;
 
-    public Player()
-    {
+    public Player() {
         this.stock = 10000;
         this.vehicles = new ArrayList<>();
+        this.repairShops = new ArrayList<>();
     }
 
-    public int getFunds(){
+    public int getFunds() {
         return stock;
     }
 
-    public void sellVehicle(Vehicle vehicle)
-    {
+    public void sellVehicle(Vehicle vehicle) {
         // TODO
     }
 
-    public void buyVehicle(Vehicle vehicle)
-    {
+    public void buyVehicle(Vehicle vehicle) {
         // TODO
     }
 
-    public void buildBridge(Bridge bridge)
-    {
+    public void buildBridge(Bridge bridge) {
         // TODO, build hova?
 
     }
@@ -85,11 +82,14 @@ public class Player
                 graphicsLayer.setCell(x + col, y + row, cell);
             }
         }
-
+        RepairShop repsh = new RepairShop(x, y, garageW, garageH);
+        repairShops.add(repsh);
         // 4) Tile-ok foglalása
         for (int tx = x; tx < x + garageW; tx++) {
             for (int ty = y; ty < y + garageH; ty++) {
-                map.getTile(tx, ty).setOccupant(/* garage */ null); // Garage osztály ha lesz
+                Tile tile = map.getTile(tx, ty);
+                tile.setOccupant(repsh);
+                tile.buildable = false;
             }
         }
 
@@ -202,14 +202,20 @@ public class Player
     }
 
 
-
-    public void buildBusStop(BusStop busStop)
-    {
+    public void buildBusStop(BusStop busStop) {
         stock -= 150;
         // TODO
     }
 
     public static void addMoney(int amount) {
         stock += amount;
+    }
+
+    public int countRepairShops() {
+        if (repairShops != null) {
+            return repairShops.size();
+        } else {
+            return 0;
+        }
     }
 }
