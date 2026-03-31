@@ -307,16 +307,15 @@ public class GameScreen implements Screen
 
         if (garageMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
-            int my = Gdx.input.getY();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
 
             boolean onGarageBtn = mx >= btnGX && mx <= btnGX + 60
-                && (Gdx.graphics.getHeight() - my) >= btnGY
-                && (Gdx.graphics.getHeight() - my) <= btnGY + 60;
+                && my >= btnGY && my <= btnGY + 60;
             boolean onMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W
                 && my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
 
             if (!onGarageBtn && !onMinimap) {
-                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                Vector3 world = camera.unproject(new Vector3(mx, Gdx.input.getY(), 0));
                 int tileX = (int)(world.x / GameEngine.TILE_SIZE);
                 int tileY = (int)(world.y / GameEngine.TILE_SIZE);
 
