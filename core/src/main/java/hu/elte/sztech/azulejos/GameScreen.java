@@ -41,6 +41,8 @@ public class GameScreen implements Screen
     private final GameEngine gameEngine;
 
     private boolean roadMode = false;
+    private boolean garageMode = false;
+
 
 
 
@@ -288,6 +290,41 @@ public class GameScreen implements Screen
                     System.out.println("Road placed at " + tileX + ", " + tileY);
                 } else {
                     System.out.println("Cannot place road here.");
+                }
+            }
+        }
+
+        // ----------- GARAGE MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            if (mx >= btnGX && mx <= btnGX + 60 && my >= btnGY && my <= btnGY + 60) {
+                garageMode = !garageMode;
+                roadMode = false;
+                System.out.println("GARAGE MODE = " + garageMode);
+            }
+        }
+
+        if (garageMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+
+            boolean onGarageBtn = mx >= btnGX && mx <= btnGX + 60
+                && (Gdx.graphics.getHeight() - my) >= btnGY
+                && (Gdx.graphics.getHeight() - my) <= btnGY + 60;
+            boolean onMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W
+                && my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
+
+            if (!onGarageBtn && !onMinimap) {
+                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildRepairShop(map, tileX, tileY);
+                if (success) {
+                    garageMode = false;
+                } else {
+                    System.out.println("Cannot place garage here.");
                 }
             }
         }

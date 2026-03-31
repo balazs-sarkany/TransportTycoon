@@ -36,10 +36,66 @@ public class Player
 
     }
 
-    public void buildRepairShop(RepairShop rs)
-    {
-        stock -= 3000;
-        // TODO
+    public boolean buildRepairShop(Map map, int x, int y) {
+        System.out.println("---- buildGarage(" + x + ", " + y + ") ----");
+
+        int garageW = 6;
+        int garageH = 5;
+        int garageCost = 3000;
+
+        // 1) Minden tile buildható és szabad legyen
+        for (int tx = x; tx < x + garageW; tx++) {
+            for (int ty = y; ty < y + garageH; ty++) {
+                Tile tile = map.getTile(tx, ty);
+                if (tile == null) {
+                    System.out.println("Tile null at " + tx + "," + ty);
+                    return false;
+                }
+                if (!tile.buildable) {
+                    System.out.println("Not buildable at " + tx + "," + ty);
+                    return false;
+                }
+                if (tile.isOccupied()) {
+                    System.out.println("Occupied at " + tx + "," + ty);
+                    return false;
+                }
+            }
+        }
+
+        // 2) Pénz ellenőrzése
+        if (stock < garageCost) {
+            System.out.println("Not enough funds");
+            return false;
+        }
+
+        // 3) Vizuális elhelyezés — 6x5, alsó sort (row 5) kihagyjuk
+        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer)
+            map.getTiledMap().getLayers().get("GRAPHICS");
+
+        int firstGid = map.getGarageFirstGid();
+
+        for (int row = 0; row < garageH; row++) {
+            for (int col = 0; col < garageW; col++) {
+                int tileId = firstGid + (garageH - 1 - row) * 6 + col;
+                com.badlogic.gdx.maps.tiled.TiledMapTile t =
+                    map.getTiledMap().getTileSets().getTile(tileId);
+                if (t == null) continue;
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(t);
+                graphicsLayer.setCell(x + col, y + row, cell);
+            }
+        }
+
+        // 4) Tile-ok foglalása
+        for (int tx = x; tx < x + garageW; tx++) {
+            for (int ty = y; ty < y + garageH; ty++) {
+                map.getTile(tx, ty).setOccupant(/* garage */ null); // Garage osztály ha lesz
+            }
+        }
+
+        stock -= garageCost;
+        System.out.println("Garage placed at " + x + "," + y);
+        return true;
     }
 
     public boolean buildRoad(Map map, int x, int y) {
