@@ -173,6 +173,10 @@ public class Player {
             return false;
         }
 
+        if (stock < 50) {
+            // TODO GAME OVER
+            return false;
+        }
         // 3) Lerakjuk az utat
         // ITT VAN VALAMI GEBASZ AMI MIATT FELE RAKJA A GRAPHICS LAYERNEK
         System.out.println("Placing road...");
