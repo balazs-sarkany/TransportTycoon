@@ -277,5 +277,16 @@ public class Map
         }
     }
 
+    public int getGarageFirstGid() {
+        com.badlogic.gdx.maps.tiled.TiledMapTileSet smithySet =
+            tiledMap.getTileSets().getTileSet("Smithy-TD-extruded");
+
+        if (smithySet == null) {
+            System.err.println("Smithy tileset NOT FOUND!");
+            return -1;
+        }
+
+        return smithySet.getProperties().get("firstgid", Integer.class);
+    }
 
 }

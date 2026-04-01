@@ -41,6 +41,8 @@ public class GameScreen implements Screen
     private final GameEngine gameEngine;
 
     private boolean roadMode = false;
+    private boolean garageMode = false;
+
 
 
 
@@ -165,7 +167,7 @@ public class GameScreen implements Screen
         // UPPER LEFT CORNER
         batch.begin();
         font.draw(batch, "FUNDS :" + GameEngine.player.getFunds(), 10, Gdx.graphics.getHeight() - 10);
-        //font.draw(batch, "I DONT KNOW YET", 10, Gdx.graphics.getHeight() - 30);
+        font.draw(batch, "NUMBER OF GARAGES OWNED : " + GameEngine.player.countRepairShops(), 10, Gdx.graphics.getHeight() - 30);
         batch.end();
 
         // ------------- ROAD BUTTON ------------------------
@@ -288,6 +290,40 @@ public class GameScreen implements Screen
                     System.out.println("Road placed at " + tileX + ", " + tileY);
                 } else {
                     System.out.println("Cannot place road here.");
+                }
+            }
+        }
+
+        // ----------- GARAGE MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            if (mx >= btnGX && mx <= btnGX + 60 && my >= btnGY && my <= btnGY + 60) {
+                garageMode = !garageMode;
+                roadMode = false;
+                System.out.println("GARAGE MODE = " + garageMode);
+            }
+        }
+
+        if (garageMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            boolean onGarageBtn = mx >= btnGX && mx <= btnGX + 60
+                && my >= btnGY && my <= btnGY + 60;
+            boolean onMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W
+                && my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
+
+            if (!onGarageBtn && !onMinimap) {
+                Vector3 world = camera.unproject(new Vector3(mx, Gdx.input.getY(), 0));
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildRepairShop(map, tileX, tileY);
+                if (success) {
+                    garageMode = false;
+                } else {
+                    System.out.println("Cannot place garage here.");
                 }
             }
         }

@@ -5,41 +5,97 @@ import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Player
-{
+public class Player {
     protected static int stock;
     protected List<Vehicle> vehicles;
+    protected List<RepairShop> repairShops;
 
-    public Player()
-    {
+    public Player() {
         this.stock = 10000;
         this.vehicles = new ArrayList<>();
+        this.repairShops = new ArrayList<>();
     }
 
-    public int getFunds(){
+    public int getFunds() {
         return stock;
     }
 
-    public void sellVehicle(Vehicle vehicle)
-    {
+    public void sellVehicle(Vehicle vehicle) {
         // TODO
     }
 
-    public void buyVehicle(Vehicle vehicle)
-    {
+    public void buyVehicle(Vehicle vehicle) {
         // TODO
     }
 
-    public void buildBridge(Bridge bridge)
-    {
+    public void buildBridge(Bridge bridge) {
         // TODO, build hova?
 
     }
 
-    public void buildRepairShop(RepairShop rs)
-    {
-        stock -= 3000;
-        // TODO
+    public boolean buildRepairShop(Map map, int x, int y) {
+        System.out.println("---- buildGarage(" + x + ", " + y + ") ----");
+
+        int garageW = 6;
+        int garageH = 5;
+        int garageCost = 3000;
+
+        // 1) Minden tile buildható és szabad legyen
+        for (int tx = x; tx < x + garageW; tx++) {
+            for (int ty = y; ty < y + garageH; ty++) {
+                Tile tile = map.getTile(tx, ty);
+                if (tile == null) {
+                    System.out.println("Tile null at " + tx + "," + ty);
+                    return false;
+                }
+                if (!tile.buildable) {
+                    System.out.println("Not buildable at " + tx + "," + ty);
+                    return false;
+                }
+                if (tile.isOccupied()) {
+                    System.out.println("Occupied at " + tx + "," + ty);
+                    return false;
+                }
+            }
+        }
+
+        // 2) Pénz ellenőrzése
+        if (stock < garageCost) {
+            System.out.println("Not enough funds");
+            return false;
+        }
+
+        // 3) Vizuális elhelyezés — 6x5, alsó sort (row 5) kihagyjuk
+        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer)
+            map.getTiledMap().getLayers().get("GRAPHICS");
+
+        int firstGid = map.getGarageFirstGid();
+
+        for (int row = 0; row < garageH; row++) {
+            for (int col = 0; col < garageW; col++) {
+                int tileId = firstGid + (garageH - 1 - row) * 6 + col;
+                com.badlogic.gdx.maps.tiled.TiledMapTile t =
+                    map.getTiledMap().getTileSets().getTile(tileId);
+                if (t == null) continue;
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(t);
+                graphicsLayer.setCell(x + col, y + row, cell);
+            }
+        }
+        RepairShop repsh = new RepairShop(x, y, garageW, garageH);
+        repairShops.add(repsh);
+        // 4) Tile-ok foglalása
+        for (int tx = x; tx < x + garageW; tx++) {
+            for (int ty = y; ty < y + garageH; ty++) {
+                Tile tile = map.getTile(tx, ty);
+                tile.setOccupant(repsh);
+                tile.buildable = false;
+            }
+        }
+
+        stock -= garageCost;
+        System.out.println("Garage placed at " + x + "," + y);
+        return true;
     }
 
     public boolean buildRoad(Map map, int x, int y) {
@@ -117,6 +173,10 @@ public class Player
             return false;
         }
 
+        if (stock < 50) {
+            // TODO GAME OVER
+            return false;
+        }
         // 3) Lerakjuk az utat
         // ITT VAN VALAMI GEBASZ AMI MIATT FELE RAKJA A GRAPHICS LAYERNEK
         System.out.println("Placing road...");
@@ -146,14 +206,20 @@ public class Player
     }
 
 
-
-    public void buildBusStop(BusStop busStop)
-    {
+    public void buildBusStop(BusStop busStop) {
         stock -= 150;
         // TODO
     }
 
     public static void addMoney(int amount) {
         stock += amount;
+    }
+
+    public int countRepairShops() {
+        if (repairShops != null) {
+            return repairShops.size();
+        } else {
+            return 0;
+        }
     }
 }
