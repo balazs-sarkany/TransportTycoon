@@ -42,8 +42,9 @@ public class GameScreen implements Screen
 
     private boolean roadMode = false;
     private boolean garageMode = false;
+    private boolean busStopMode = false;
 
-
+    private int uniqueID = 0;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -177,7 +178,7 @@ public class GameScreen implements Screen
         batch.draw(roadTexture, btnX, btnY, 48, 48);
         batch.end();
 
-        // GARAGE BUTTON - BUTTON PRESSSED TO DO
+        // GARAGE BUTTON
         int btnGX = Gdx.graphics.getWidth() - 48 - 10 - 80;
         int btnGY = 10;
         batch.begin();
@@ -324,6 +325,40 @@ public class GameScreen implements Screen
                     garageMode = false;
                 } else {
                     System.out.println("Cannot place garage here.");
+                }
+            }
+        }
+
+        // ----------- BUS STOP MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            if (mx >= btnBX && mx <= btnBX + 48 && my >= btnBY && my <= btnBY + 48) {
+                busStopMode = !busStopMode;
+                roadMode = false;
+                garageMode = false;
+                System.out.println("BUS STOP MODE = " + busStopMode);
+            }
+        }
+        if (busStopMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            boolean onBSBtn = mx >= btnBX && mx <= btnBX + 48
+                && my >= btnBY && my <= btnBY + 48;
+            boolean onMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W
+                && my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
+
+            if (!onBSBtn && !onMinimap) {
+                Vector3 world = camera.unproject(new Vector3(mx, Gdx.input.getY(), 0));
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildBusStop(map, tileX, tileY, new BusStop(uniqueID, 150));                uniqueID ++;
+                if (success) {
+                    busStopMode = false;
+                } else {
+                    System.out.println("Cannot place Bus Stop here.");
                 }
             }
         }

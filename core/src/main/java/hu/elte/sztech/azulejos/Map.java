@@ -289,4 +289,20 @@ public class Map
         return smithySet.getProperties().get("firstgid", Integer.class);
     }
 
+    public int getBusStopFirstGid() {
+        com.badlogic.gdx.maps.tiled.TiledMapTileSet bsicsSet =
+            tiledMap.getTileSets().getTileSet(2);
+
+
+        if (bsicsSet == null) {
+            System.err.println("bsics tileset NOT FOUND!");
+            return -1;
+        }
+
+        return bsicsSet.getProperties().get("firstgid", Integer.class);
+    }
+
+    public TiledMapTileLayer getGraphicsLayer() {
+        return (TiledMapTileLayer) tiledMap.getLayers().get("GRAPHICS");
+    }
 }
