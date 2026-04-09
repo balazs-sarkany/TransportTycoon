@@ -40,6 +40,8 @@ public class GameScreen implements Screen
 
     private boolean roadMode = false;
 
+    private int uniqueID = 0;
+
     // VEHICLES
     Texture spriteSheet;
     TextureRegion carRegion;
