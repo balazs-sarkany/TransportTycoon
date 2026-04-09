@@ -82,7 +82,7 @@ public class Player {
                 graphicsLayer.setCell(x + col, y + row, cell);
             }
         }
-        RepairShop repsh = new RepairShop(x, y, garageW, garageH);
+        RepairShop repsh = new RepairShop(x, y, garageW, garageH, map);
         repairShops.add(repsh);
         // 4) Tile-ok foglalása
         for (int tx = x; tx < x + garageW; tx++) {
