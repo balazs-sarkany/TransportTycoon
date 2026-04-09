@@ -39,7 +39,7 @@ public class GameEngine extends Game {
         setScreen(new FirstScreen(this));
     }
 
-    private Player player;
+    protected static Player player;
     private Timer gameTimer = new Timer();
     private FirstScreen firstScreen;
     private Database database;
