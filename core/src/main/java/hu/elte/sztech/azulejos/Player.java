@@ -181,6 +181,7 @@ public class Player {
         // ITT VAN VALAMI GEBASZ AMI MIATT FELE RAKJA A GRAPHICS LAYERNEK
         System.out.println("Placing road...");
         Road road = new Road();
+        road.layerType = LayerType.valueOf("ROAD");
         tile.addLayer(road);
 
         TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
@@ -206,9 +207,93 @@ public class Player {
     }
 
 
-    public void buildBusStop(BusStop busStop) {
+    public boolean buildBusStop(Map map, int x, int y, BusStop busStop) {
+        System.out.println("---- buildBusStop(" + x + ", " + y + ") ----");
+
+        Tile tile = map.getTile(x, y);
+        if (tile == null) {
+            System.out.println("Tile is null");
+            return false;
+        }
+
+        if (!tile.hasLayer(LayerType.ROAD)) {
+            System.out.println("No road on this tile → cannot place bus stop");
+            return false;
+        }
+
+        if (tile.isOccupied() && tile.getOccupant() instanceof BusStop) {
+            System.out.println("BusStop already placed here");
+            return false;
+        }
+
+        if (stock < 150) {
+            System.out.println("Not enough funds for bus stop");
+            return false;
+        }
+
+        boolean roadBelow = hasRoadNeighbor(map, x, y - 1);
+        boolean roadAbove = hasRoadNeighbor(map, x, y + 1);
+        boolean roadRight = hasRoadNeighbor(map, x + 1, y);
+        boolean roadLeft  = hasRoadNeighbor(map, x - 1, y);
+
+        int vx2, vy2;
+        if (roadBelow) {
+            vx2 = x;     vy2 = y + 1;
+        } else if (roadAbove) {
+            vx2 = x;     vy2 = y - 1;
+        } else if (roadRight) {
+            vx2 = x - 1; vy2 = y;
+        } else if (roadLeft) {
+            vx2 = x + 1; vy2 = y;
+        } else {
+            vx2 = x;     vy2 = y + 1;
+        }
+
+        int firstGid = map.getBusStopFirstGid();
+        if (firstGid == -1) {
+            System.err.println("bsics tileset not found, cannot place visual");
+            return false;
+        }
+
+        int columns     = 64;
+        int col         = 26;
+        int rowBottom   = 29;
+        int rowTop      = 30;
+
+        int localIdBottom = rowBottom * columns + col;
+        int localIdTop    = rowTop    * columns + col;
+
+        com.badlogic.gdx.maps.tiled.TiledMapTile visualBottom =
+            map.getTiledMap().getTileSets().getTile(firstGid + localIdBottom);
+        com.badlogic.gdx.maps.tiled.TiledMapTile visualTop =
+            map.getTiledMap().getTileSets().getTile(firstGid + localIdTop);
+
+        // TODO DEBUG - ne torolje alola ki a masik layer grafikat, hanem ra tegye, illetve, megebszelni a sracokkal
+        // TODO - hogy hogy nezzen ki ha alulra rakjuk azt a fost
+        TiledMapTileLayer graphicsLayer = map.getGraphicsLayer();
+
+        if (visualBottom != null) {
+            TiledMapTileLayer.Cell cellBot = new TiledMapTileLayer.Cell();
+            cellBot.setTile(visualBottom);
+            graphicsLayer.setCell(vx2, vy2 + 1, cellBot);
+        } else {
+            System.err.println("BusStop bottom tile not found (gid=" + (firstGid + localIdBottom) + ")");
+        }
+
+        if (visualTop != null) {
+            TiledMapTileLayer.Cell cellTop = new TiledMapTileLayer.Cell();
+            cellTop.setTile(visualTop);
+            graphicsLayer.setCell(vx2, vy2, cellTop);
+        } else {
+            System.err.println("BusStop top tile not found (gid=" + (firstGid + localIdTop) + ")");
+        }
+
+        busStop.setPosition(x, y);
+        tile.setOccupant(busStop);
+        Tile tileAbove = map.getTile(x, y + 1);
+        if (tileAbove != null) tileAbove.setOccupant(busStop);
         stock -= 150;
-        // TODO
+        return true;
     }
 
     public static void addMoney(int amount) {
@@ -221,5 +306,10 @@ public class Player {
         } else {
             return 0;
         }
+    }
+
+    private boolean hasRoadNeighbor(Map map, int x, int y) {
+        Tile t = map.getTile(x, y);
+        return t != null && t.hasLayer(LayerType.ROAD);
     }
 }

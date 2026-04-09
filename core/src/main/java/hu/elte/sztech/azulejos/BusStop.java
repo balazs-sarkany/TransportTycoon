@@ -4,7 +4,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BusStop extends TileLayer {
+public class BusStop extends Sprite {
 
     public int id;
     public int cost;
@@ -12,9 +12,15 @@ public class BusStop extends TileLayer {
     private List<Passenger> passengersWaiting;
 
     public BusStop(int id, int cost) {
+        super(0, 0, 1, 2);
         this.id = id;
         this.cost = cost;
         passengersWaiting = new ArrayList<>();
+    }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
 
     private void passengersLeaving(Passenger[] passengers) {
