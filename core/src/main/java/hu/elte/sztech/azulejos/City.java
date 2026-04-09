@@ -10,6 +10,15 @@ public class City extends Sprite {
     public int vehiclePartsStock;
     public Passenger[] passengers;
 
+    // VEHICLE SPAWN
+    protected int spawnX = -1;
+    protected int spawnY = -1;
+
+    protected int spawnDirX = 1;
+    protected int spawnDirY = 0;
+
+
+
     private int happyPassengers;
 
     public City(int x, int y, int w, int h) {

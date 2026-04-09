@@ -98,7 +98,7 @@ public class Player {
         return true;
     }
 
-    public boolean buildRoad(Map map, int x, int y) {
+    public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles) {
         System.out.println("roadTile = " + map.getRoadTile());
         System.out.println("tiledMap = " + map.getTiledMap());
         System.out.println("roadLayer = " + map.getTiledMap().getLayers().get("ROAD"));
@@ -199,6 +199,29 @@ public class Player {
 
         TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
         terrainLayer.setCell(x, y, null);
+
+
+        // VEHICLE shortest path finding after placing a road
+        for (Vehicle v : vehicles) {
+            if (v.path != null && !v.path.isEmpty()) continue;
+
+            Tile fromTile = map.getTile((int)v.gridX, (int)v.gridY);
+            System.out.println("fromTile has road: " + (fromTile != null && fromTile.hasLayer(LayerType.ROAD)));
+            Tile toTile = map.getTile(49, 4);
+            System.out.println("toTile has road: " + (toTile != null && toTile.hasLayer(LayerType.ROAD)));
+
+            if (fromTile == null || toTile == null) continue;
+
+            System.out.println("Trying to find path from: " + (int)v.gridX + ", " + (int)v.gridY + " to: 50, 30");
+            List<Tile> newPath = map.findShortestPath(fromTile, toTile);
+            System.out.println("Path length: " + newPath.size());
+
+            if (!newPath.isEmpty()) {
+                v.path = newPath;
+                v.startTile = fromTile;
+                v.endTile = toTile;
+            }
+        }
 
 
         System.out.println("Road placed successfully!");

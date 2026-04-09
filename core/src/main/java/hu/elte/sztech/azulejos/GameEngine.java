@@ -13,8 +13,29 @@ public class GameEngine extends Game {
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
-        //map.load();
+        map.load();
         player = new Player();
+
+        City firstCity = null;
+        for (City c : map.getCities()) {
+            if (c.spawnX != -1 && c.spawnY != -1) {
+                firstCity = c;
+                break;
+            }
+        }
+
+        if (firstCity != null && !map.getFacilities().isEmpty()) {
+            Facility facility = map.getFacilities().get(0);
+            BigTruck truck = new BigTruck(null, facility, firstCity);
+            truck.gridX = firstCity.spawnX;
+            truck.gridY = firstCity.spawnY;
+            truck.directionX = firstCity.spawnDirX;
+            truck.directionY = firstCity.spawnDirY;
+            truck.startTile = map.getTile(firstCity.spawnX, firstCity.spawnY);
+            truck.endTile = map.getTile(facility.getX(), facility.getY());
+            player.vehicles.add(truck);
+        }
+
         setScreen(new FirstScreen(this));
     }
 

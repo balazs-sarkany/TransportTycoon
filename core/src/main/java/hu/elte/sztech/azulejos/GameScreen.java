@@ -6,13 +6,13 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
-
 
 
 import java.awt.*;
@@ -45,6 +45,10 @@ public class GameScreen implements Screen
     private boolean busStopMode = false;
 
     private int uniqueID = 0;
+
+    // VEHICLES
+    Texture spriteSheet;
+    TextureRegion carRegion;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -81,6 +85,10 @@ public class GameScreen implements Screen
         roadTexture = new Texture(Gdx.files.internal("road.png"));
         garageTextrue = new Texture(Gdx.files.internal("garage.png"));
         busStopTexture = new Texture(Gdx.files.internal("busstop.png"));
+
+        // VEHICLES
+        spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
+        carRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
 
     }
 
@@ -159,6 +167,52 @@ public class GameScreen implements Screen
         camera.update();
         mapRenderer.setView(camera);
         mapRenderer.render();
+
+
+        // VEHICLES
+        for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+                float speedMultiplier = 1f;
+                if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_2X) speedMultiplier = 2f;
+                else if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_4X) speedMultiplier = 4f;
+                vehicle.move(v * speedMultiplier, map);
+            }
+        }
+
+
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            float drawX = vehicle.gridX * GameEngine.TILE_SIZE;
+            float drawY = vehicle.gridY * GameEngine.TILE_SIZE;
+            float rotation = 0f;
+            float drawW = GameEngine.TILE_SIZE * 2;
+            float drawH = GameEngine.TILE_SIZE;
+
+            if (vehicle.directionX > 0) {
+                drawX = vehicle.gridX * GameEngine.TILE_SIZE + GameEngine.TILE_SIZE * 2;
+                drawW = -GameEngine.TILE_SIZE * 2;
+            } else if (vehicle.directionX < 0) {
+                drawW = GameEngine.TILE_SIZE * 2;
+            } else if (vehicle.directionY > 0) {
+                rotation = 270f;
+            } else if (vehicle.directionY < 0) {
+                rotation = 90f;
+            }
+
+            batch.draw(carRegion,
+                drawX, drawY,
+                GameEngine.TILE_SIZE / 2f, GameEngine.TILE_SIZE / 2f,
+                drawW, drawH,
+                1f, 1f,
+                rotation);
+        }
+        batch.end();
+
+
+
+
+
 
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.begin();
@@ -285,7 +339,7 @@ public class GameScreen implements Screen
                 int tileX = (int)(world.x / GameEngine.TILE_SIZE);
                 int tileY = (int)(world.y / GameEngine.TILE_SIZE);
 
-                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY);
+                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles);
 
                 if (success) {
                     System.out.println("Road placed at " + tileX + ", " + tileY);
