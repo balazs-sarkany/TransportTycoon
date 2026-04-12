@@ -249,6 +249,21 @@ public class GameScreen implements Screen
         batch.draw(busStopTexture, btnBX, btnBY, 48, 48);
         batch.end();
 
+        // ----------- ACTIVE MODE HIGHLIGHT BORDERS -----------
+        if (roadMode || garageMode || busStopMode) {
+            shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+            Gdx.gl.glEnable(GL20.GL_BLEND);
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(1f, 1f, 1f, 1f);
+            int border = 3;
+            if (roadMode)    shapeRenderer.rect(btnX  - border, btnY  - border, 48 + border * 2, 48 + border * 2);
+            if (garageMode)  shapeRenderer.rect(btnGX - border, btnGY - border, 60 + border * 2, 60 + border * 2);
+            if (busStopMode) shapeRenderer.rect(btnBX - border, btnBY - border, 48 + border * 2, 48 + border * 2);
+            shapeRenderer.end();
+            Gdx.gl.glDisable(GL20.GL_BLEND);
+        }
+
         // ------------------ TIMER --------------------------
         int btnW = 48, btnH = 30;
         int speedBtnY = Gdx.graphics.getHeight() - btnH - 45;
@@ -320,6 +335,8 @@ public class GameScreen implements Screen
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
             if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
                 roadMode = !roadMode;
+                garageMode = false;
+                busStopMode = false;
                 System.out.println("ROAD MODE = " + roadMode);
             }
 
@@ -359,6 +376,7 @@ public class GameScreen implements Screen
             if (mx >= btnGX && mx <= btnGX + 60 && my >= btnGY && my <= btnGY + 60) {
                 garageMode = !garageMode;
                 roadMode = false;
+                busStopMode = false;
                 System.out.println("GARAGE MODE = " + garageMode);
             }
         }
