@@ -36,6 +36,8 @@ public class Map
 
     private TiledMapTileSet forestTileSet;
     private Set<Integer> waterTileIds = new HashSet<>();
+    private Set<Integer> transitionTileIds = new HashSet<>();
+
 
 
     public void load() {
@@ -172,7 +174,8 @@ public class Map
                 TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);
                 if (cell != null) {
                     boolean isWater = waterTileIds.contains(cell.getTile().getId());
-                    tiles[x][y].buildable = !isWater;
+                    boolean isTransition = transitionTileIds.contains(cell.getTile().getId());
+                    tiles[x][y].buildable = !isWater && !isTransition;
                 }
 
                 // ROAD_STATIC
@@ -273,7 +276,7 @@ public class Map
                     forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
 
                     for (int tx = x; tx < x + w; tx++) {
-                        for (int ty = y; ty < y + h; ty++) {
+                        for (int ty = y; ty < y + h+ 1; ty++) {
                             tiles[tx][ty].setOccupant(forest);
                         }
                     }
@@ -351,20 +354,28 @@ public class Map
                 String wangId = el.getAttribute("wangid");
                 int tileId = Integer.parseInt(el.getAttribute("tileid"));
 
-
-                boolean isWater = Arrays.stream(wangId.split(","))
+                int[] values = Arrays.stream(wangId.split(","))
                     .mapToInt(Integer::parseInt)
-                    .anyMatch(v -> v == 1);
+                    .toArray();
 
-                if (isWater) {
+                boolean hasWater = false;
+                boolean hasOther = false;
+
+                for (int v : values) {
+                    if (v == 1) hasWater = true;
+                    if (v == 2 || v == 3) hasOther = true;
+                }
+
+                if (hasWater && !hasOther) {
                     waterTileIds.add(tileId + 1);
+                } else if (hasWater && hasOther) {
+                    transitionTileIds.add(tileId + 1);
                 }
             }
         } catch (Exception e) {
             System.err.println("Wang water tile parse error: " + e.getMessage());
         }
     }
-
     public int getGarageFirstGid() {
         com.badlogic.gdx.maps.tiled.TiledMapTileSet smithySet =
             tiledMap.getTileSets().getTileSet("Smithy-TD-extruded");

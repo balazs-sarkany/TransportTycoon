@@ -42,33 +42,34 @@ public class Forest extends Sprite {
     }
 
     private void trySpread(Map map) {
-        int[][] dirs = {
-            {1, 0}, {-1, 0}, {0, 1}, {0, -1}
-        };
-
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
         int[] d = dirs[(int)(Math.random() * dirs.length)];
 
         int nx = this.getX() + d[0] * this.getWidth();
         int ny = this.getY() + d[1] * this.getHeight();
-
         int w = this.getWidth();
         int h = this.getHeight();
 
         if (!canSpreadTo(map, nx, ny, w, h)) return;
-
-        // Új Forest objektum
+        synchronized (map) {
+            for (int tx = nx; tx < nx + w; tx++) {
+                for (int ty = ny; ty < ny + h; ty++) {
+                    Tile t = map.getTile(tx, ty);
+                    if (t == null || t.isOccupied() || !t.buildable) return;
+                }
+            }
+        }
         Forest nf = new Forest(nx, ny, w, h);
         nf.isRemovable = true;
         map.getForests().add(nf);
 
-        // Occupant beállítása
         for (int tx = nx; tx < nx + w; tx++) {
-            for (int ty = ny; ty < ny + h; ty++) {
-                map.getTile(tx, ty).setOccupant(nf);
+            for (int ty = ny; ty < ny + h + 1; ty++) {
+                Tile t = map.getTile(tx, ty);
+                if (t != null) t.setOccupant(nf);
             }
         }
 
-        // Vizuális tile-ok lerakása
         map.placeForestVisual(nx, ny);
     }
 
@@ -77,6 +78,7 @@ public class Forest extends Sprite {
             for (int ty = ny; ty < ny + h; ty++) {
                 Tile t = map.getTile(tx, ty);
                 if (t == null) return false;
+                if (!t.buildable) return false;
                 if (t.isOccupied()) return false;
                 if (t.hasLayer(LayerType.ROAD)) return false;
                 // később: folyó, város, épület stb.
