@@ -2,7 +2,7 @@ package hu.elte.sztech.azulejos.lwjgl3;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import hu.elte.sztech.azulejos.GameEngine;
+import hu.elte.sztech.azulejos.core.GameEngine;
 
 /** Launches the desktop (LWJGL3) application. */
 public class Lwjgl3Launcher {

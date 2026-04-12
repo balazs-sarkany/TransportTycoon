@@ -1,0 +1,396 @@
+package hu.elte.sztech.azulejos.worldmap;
+
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapProperties;
+import com.badlogic.gdx.maps.tiled.*;
+import hu.elte.sztech.azulejos.worldmap.facilities.Mine;
+import hu.elte.sztech.azulejos.vehicles.Vehicle;
+import hu.elte.sztech.azulejos.core.GameEngine;
+import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
+import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
+import hu.elte.sztech.azulejos.worldmap.facilities.Farm;
+
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+
+import java.util.HashMap;
+import java.util.PriorityQueue;
+import java.util.Comparator;
+
+public class Map
+{
+    private Tile[][] tiles;
+    private int width, height;
+    private List<City> cities = new ArrayList<>();
+    private List<Facility> facilities = new ArrayList<>();
+    private List<Forest> forests = new CopyOnWriteArrayList<>();
+    private List<Vehicle> vehicles = new ArrayList<>();
+
+    private TiledMap tiledMap;
+    private TiledMapTileLayer terrainLayer;
+    private TiledMapTileLayer forestVisualLayer;
+    private TiledMapTileLayer roadStaticLayer;
+    private TiledMapTile roadTile;
+
+    private TiledMapTileSet forestTileSet;
+    private Set<Integer> waterTileIds = new HashSet<>();
+
+
+    public void load() {
+        tiledMap = new TmxMapLoader().load("mainmap.tmx");
+        loadWaterTileIds();
+
+        terrainLayer = (TiledMapTileLayer) tiledMap.getLayers().get("TERRAIN");
+        forestVisualLayer = (TiledMapTileLayer) tiledMap.getLayers().get("FOREST");
+        roadStaticLayer = (TiledMapTileLayer) tiledMap.getLayers().get("ROAD_STATIC");
+
+        TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
+        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
+
+        forestTileSet = tiledMap.getTileSets().getTileSet(1);;
+
+
+        width = terrainLayer.getWidth();
+        height = terrainLayer.getHeight();
+        tiles = new Tile[width][height];
+
+        initTiles();
+        loadObjects();
+
+        System.out.println("=== LAYERS ===");
+        for (MapLayer layer : tiledMap.getLayers()) {
+            System.out.println(layer.getName() + " (" + layer.getClass().getSimpleName() + ")");
+        }
+
+
+    }
+    public Map(int width, int height)
+    {
+        this.width = width;
+        this.height = height;
+        tiles = new Tile[width][height];
+
+
+    }
+
+    public Tile getTile(int x, int y)
+    {
+        if (x >= 0 && x < width && y >= 0 && y < height)
+        {
+            return tiles[x][y];
+        }
+        return null;
+    }
+
+    public List<Tile> getNeighbors(Tile tile) {
+        List<Tile> result = new ArrayList<>();
+        int x = tile.getX();
+        int y = tile.getY();
+
+        Tile up    = getTile(x, y + 1);
+        Tile down  = getTile(x, y - 1);
+        Tile left  = getTile(x - 1, y);
+        Tile right = getTile(x + 1, y);
+
+        if (up != null)    result.add(up);
+        if (down != null)  result.add(down);
+        if (left != null)  result.add(left);
+        if (right != null) result.add(right);
+
+        return result;
+    }
+
+
+    // VEHICLES SHORTEST PATH BETWEEN FACILITIES AND CITIES
+    public List<Tile> findShortestPath(Tile from, Tile to)
+    {
+        java.util.Map<Tile, Tile> cameFrom = new HashMap<>();
+        java.util.Map<Tile, Float> gScore = new HashMap<>();
+        PriorityQueue<Tile> open = new PriorityQueue<>(
+            Comparator.comparingDouble(t -> gScore.getOrDefault(t, Float.MAX_VALUE) + heuristic(t, to))
+        );
+
+        gScore.put(from, 0f);
+        open.add(from);
+
+        while (!open.isEmpty()) {
+            Tile current = open.poll();
+
+            if (current == to) {
+                return reconstructPath(cameFrom, current);
+            }
+
+            for (Tile neighbor : getNeighbors(current)) {
+                if (!neighbor.hasLayer(LayerType.ROAD)) continue;
+
+                float tentative = gScore.getOrDefault(current, Float.MAX_VALUE) + 1;
+
+                if (tentative < gScore.getOrDefault(neighbor, Float.MAX_VALUE)) {
+                    cameFrom.put(neighbor, current);
+                    gScore.put(neighbor, tentative);
+                    open.add(neighbor);
+                }
+            }
+        }
+
+        return new ArrayList<>();
+    }
+
+    private List<Tile> reconstructPath(java.util.Map<Tile, Tile> cameFrom, Tile current) {
+        List<Tile> path = new ArrayList<>();
+        while (cameFrom.containsKey(current)) {
+            path.add(0, current);
+            current = cameFrom.get(current);
+        }
+        path.add(0, current);
+        return path;
+    }
+
+    private float heuristic(Tile a, Tile b) {
+        return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
+    }
+
+
+
+
+
+
+    public TiledMap getTiledMap() {
+        return tiledMap;
+    }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+
+    private void initTiles() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                tiles[x][y] = new Tile(x, y, 16, 16);
+
+                // isWater PROPERTY READING
+                TiledMapTileLayer.Cell cell = terrainLayer.getCell(x, y);
+                if (cell != null) {
+                    boolean isWater = waterTileIds.contains(cell.getTile().getId());
+                    tiles[x][y].buildable = !isWater;
+                }
+
+                // ROAD_STATIC
+                TiledMapTileLayer.Cell roadCell = roadStaticLayer.getCell(x, y);
+
+                if (roadCell != null) {
+                    System.out.println("ROAD_STATIC tile detected at " + x + "," + y +
+                        " tileId=" + roadCell.getTile().getId());
+
+                    Road road = new Road();
+                    road.isRemovable = false;
+                    tiles[x][y].addLayer(road);
+                }
+
+            }
+        }
+    }
+
+    private void loadObjects() {
+        MapLayer objectLayer = tiledMap.getLayers().get("OBJECTS");
+
+        for (MapObject obj : objectLayer.getObjects()) {
+            MapProperties props = obj.getProperties();
+            String objClass = props.get("type", String.class);
+
+            if (objClass == null) continue;
+
+            int x = Math.round(props.get("x", Float.class) / GameEngine.TILE_SIZE);
+            int y = Math.round(props.get("y", Float.class) / GameEngine.TILE_SIZE);
+            int w = Math.round(props.get("width", Float.class) / GameEngine.TILE_SIZE);
+            int h = Math.round(props.get("height", Float.class) / GameEngine.TILE_SIZE);
+
+            switch (objClass) {
+                case "City":
+                    City city = new City(x, y, w, h);
+
+                    // VEHICLE SPAWN POINT
+                    Integer spawnX = props.get("spawnX", Integer.class);
+                    Integer spawnY = props.get("spawnY", Integer.class);
+                    Integer spawnDirX = props.get("spawnDirX", Integer.class);
+                    Integer spawnDirY = props.get("spawnDirY", Integer.class);
+
+                    if (spawnX != null && spawnY != null) {
+                        city.spawnX = spawnX;
+                        city.spawnY = spawnY;
+                    }
+
+                    if (spawnDirX != null && spawnDirY != null) {
+                        city.spawnDirX = spawnDirX;
+                        city.spawnDirY = spawnDirY;
+                    }
+
+
+                    cities.add(city);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(city);
+                        }
+                    }
+                    break;
+
+                case "Farm":
+                    Farm farm = new Farm(x, y, w, h);
+                    facilities.add(farm);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(farm);
+                        }
+                    }
+                    break;
+
+                case "Mine":
+                    Mine mine = new Mine(x, y, w, h);
+                    facilities.add(mine);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(mine);
+                        }
+                    }
+                    break;
+
+                case "Factory":
+                    Factory factory = new Factory(x, y, w, h );
+                    facilities.add(factory);
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(factory);
+                        }
+                    }
+                    break;
+
+                case "Forest":
+                    boolean isRemovable = props.get("isRemovable", true, Boolean.class);
+
+                    Forest forest = new Forest(x, y, w, h);
+                    forest.isRemovable = isRemovable;
+                    forest.treeCount = w * h;
+                    forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
+
+                    for (int tx = x; tx < x + w; tx++) {
+                        for (int ty = y; ty < y + h; ty++) {
+                            tiles[tx][ty].setOccupant(forest);
+                        }
+                    }
+                    forests.add(forest);
+                    break;
+            }
+        }
+    }
+
+    public boolean hasNeighborRoad(Tile tile) {
+        if (tile == null) return false;
+
+        for (Tile n : getNeighbors(tile)) {
+            System.out.println("Neighbor " + n.getX() + "," + n.getY() +
+                " has ROAD = " + n.hasLayer(LayerType.ROAD));
+            if (n != null && n.hasLayer(LayerType.ROAD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<Forest> getForests() {
+        return forests;
+    }
+
+    public TiledMapTile getRoadTile() {
+        return roadTile;
+    }
+
+    public List<Facility> getFacilities()
+    {
+        return facilities;
+    }
+
+    public List<City> getCities()
+    {
+        return cities;
+    }
+
+
+    public void removeForestVisual(int x, int y) {
+        forestVisualLayer.setCell(x, y, null);
+    }
+
+    public void placeForestVisual(int x, int y) {
+        // 2×3-as blokk
+        int[][] ids = {
+            {87, 88},
+            {81, 82},
+            {75, 76}
+        };
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 2; col++) {
+                TiledMapTile tile = tiledMap.getTileSets().getTile(ids[row][col]);
+                if (tile == null) continue;
+                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                cell.setTile(tile);
+                forestVisualLayer.setCell(x + col, y + row, cell);
+            }
+        }
+    }
+
+    private void loadWaterTileIds() {
+        try {
+            com.badlogic.gdx.files.FileHandle file = com.badlogic.gdx.Gdx.files.internal("mainmap.tmx");
+            javax.xml.parsers.DocumentBuilder db =
+                javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            org.w3c.dom.Document doc = db.parse(file.read());
+
+            org.w3c.dom.NodeList wangTiles = doc.getElementsByTagName("wangtile");
+            for (int i = 0; i < wangTiles.getLength(); i++) {
+                org.w3c.dom.Element el = (org.w3c.dom.Element) wangTiles.item(i);
+                String wangId = el.getAttribute("wangid");
+                int tileId = Integer.parseInt(el.getAttribute("tileid"));
+
+
+                boolean isWater = Arrays.stream(wangId.split(","))
+                    .mapToInt(Integer::parseInt)
+                    .anyMatch(v -> v == 1);
+
+                if (isWater) {
+                    waterTileIds.add(tileId + 1);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Wang water tile parse error: " + e.getMessage());
+        }
+    }
+
+    public int getGarageFirstGid() {
+        com.badlogic.gdx.maps.tiled.TiledMapTileSet smithySet =
+            tiledMap.getTileSets().getTileSet("Smithy-TD-extruded");
+
+        if (smithySet == null) {
+            System.err.println("Smithy tileset NOT FOUND!");
+            return -1;
+        }
+
+        return smithySet.getProperties().get("firstgid", Integer.class);
+    }
+
+    public int getBusStopFirstGid() {
+        com.badlogic.gdx.maps.tiled.TiledMapTileSet bsicsSet =
+            tiledMap.getTileSets().getTileSet(2);
+
+
+        if (bsicsSet == null) {
+            System.err.println("bsics tileset NOT FOUND!");
+            return -1;
+        }
+
+        return bsicsSet.getProperties().get("firstgid", Integer.class);
+    }
+
+    public TiledMapTileLayer getGraphicsLayer() {
+        return (TiledMapTileLayer) tiledMap.getLayers().get("GRAPHICS");
+    }
+}
