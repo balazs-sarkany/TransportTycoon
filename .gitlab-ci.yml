@@ -1,0 +1,24 @@
+image: gradle:8.5-jdk17
+
+stages:
+  - build
+  - test
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+before_script:
+  - chmod +x ./gradlew
+
+build:
+  stage: build
+  script:
+    - ./gradlew assemble
+  artifacts:
+    paths:
+      - core/build/libs/
+
+test:
+  stage: test
+  script:
+    - ./gradlew test
