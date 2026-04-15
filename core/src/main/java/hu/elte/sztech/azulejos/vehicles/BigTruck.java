@@ -14,7 +14,7 @@ public class BigTruck extends Vehicle
     protected Facility a;
     protected City b;
 
-    private boolean headingToCity = true;
+    private boolean headingToCity = false;
 
     public BigTruck(Material material, Facility from, City to)
     {

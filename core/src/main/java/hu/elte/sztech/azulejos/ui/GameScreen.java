@@ -19,6 +19,7 @@ import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
 import hu.elte.sztech.azulejos.worldmap.Forest;
+import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 
 public class GameScreen implements Screen
 {
@@ -436,6 +437,12 @@ public class GameScreen implements Screen
                     System.out.println("Cannot place Bus Stop here.");
                 }
             }
+
+        }
+
+        // ------------------ PRODUCE SECTION ----------------
+        for (Facility f : map.getFacilities()) {
+            f.produce(v, gameEngine.getGameTimer());
         }
 
         // ---------- MINIMAP CAMERA AND FRAME --------------------

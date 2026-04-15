@@ -42,7 +42,7 @@ public class Taxi extends Vehicle
             it.remove();
         }
     }
-    public void offBoarding(List<Passenger> passengers)
+    public void offBoarding()
     {
         int droppedOffCount = 0;
         BusStop currentStop = stops.get(currentStopIndex);
@@ -69,16 +69,13 @@ public class Taxi extends Vehicle
         if (stops == null || stops.size() < 2) return;
 
         BusStop currentStop = stops.get(currentStopIndex);
-        offBoarding(passengers);
+        offBoarding();
         onBoarding(currentStop.getWaitingPassengers());
-        Player.addMoney(passengers.size() * 2);
-        System.out.println("Money added because of passengers: " + passengers.size() * 2);
 
         currentStopIndex = (currentStopIndex + 1) % stops.size();
         BusStop nextStop = stops.get(currentStopIndex);
 
         Map map = GameEngine.currentMap;
-        currentStopIndex = (currentStopIndex + 1) % stops.size();
         this.startTile = map.getTile((int)this.gridX, (int)this.gridY);
         this.endTile = map.getTile(nextStop.getX(), nextStop.getY());
         this.path = map.findShortestPath(this.startTile, this.endTile);
