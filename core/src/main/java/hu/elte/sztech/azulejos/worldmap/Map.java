@@ -150,6 +150,10 @@ public class Map
         return path;
     }
 
+    public boolean isConnected(Tile from, Tile to) {
+        return !findShortestPath(from, to).isEmpty();
+    }
+
     private float heuristic(Tile a, Tile b) {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
     }

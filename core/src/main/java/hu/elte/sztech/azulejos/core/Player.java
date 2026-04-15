@@ -10,12 +10,14 @@ import java.util.List;
 public class Player {
     protected static int stock;
     public List<Vehicle> vehicles;
-    protected List<RepairShop> repairShops;
+    public List<RepairShop> repairShops;
+    public List<BusStop> busStops;
 
     public Player() {
         this.stock = 10000;
         this.vehicles = new ArrayList<>();
         this.repairShops = new ArrayList<>();
+        this.busStops = new ArrayList<>();
     }
 
     public int getFunds() {
@@ -318,6 +320,8 @@ public class Player {
         Tile tileAbove = map.getTile(x, y + 1);
         if (tileAbove != null) tileAbove.setOccupant(busStop);
         stock -= 150;
+
+        this.busStops.add(busStop);
         return true;
     }
 

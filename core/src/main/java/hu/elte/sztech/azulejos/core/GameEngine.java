@@ -18,10 +18,12 @@ public class GameEngine extends Game {
     public static final int TILE_SIZE = 16;
     public static final int treeRemoveCost = 2;
 
+    public static Map currentMap;
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
         map.load();
+        currentMap = map;
         player = new Player();
 
         City firstCity = null;

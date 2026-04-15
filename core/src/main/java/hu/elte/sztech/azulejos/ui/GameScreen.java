@@ -454,7 +454,7 @@ public class GameScreen implements Screen
         shapeRenderer.rect(camX, camY, camW, camH);
         shapeRenderer.end();
     }
-
+    public Map getMap() {return map;}
     @Override
     public void resize(int i, int i1) {
         // RESIZABLE WINDOW
