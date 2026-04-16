@@ -48,6 +48,6 @@ public class BusStop extends Sprite {
 
     //To be continued:
     //spawnPassenger()
-    //getWaitingPassengers()
+    public List<Passenger> getWaitingPassengers() {return passengersWaiting;}
     //hasPassengers()
 }

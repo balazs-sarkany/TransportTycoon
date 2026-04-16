@@ -10,12 +10,14 @@ import java.util.List;
 public class Player {
     protected static int stock;
     public List<Vehicle> vehicles;
-    protected List<RepairShop> repairShops;
+    public List<RepairShop> repairShops;
+    public List<BusStop> busStops;
 
     public Player() {
         this.stock = 10000;
         this.vehicles = new ArrayList<>();
         this.repairShops = new ArrayList<>();
+        this.busStops = new ArrayList<>();
     }
 
     public int getFunds() {
@@ -260,18 +262,34 @@ public class Player {
         boolean roadAbove = hasRoadNeighbor(map, x, y + 1);
         boolean roadRight = hasRoadNeighbor(map, x + 1, y);
         boolean roadLeft  = hasRoadNeighbor(map, x - 1, y);
+        boolean roadSide  = roadRight || roadLeft;
 
+        // vx2, vy2: a BusStop vizuális sprite-jának helye (az út mellé kerül)
         int vx2, vy2;
-        if (roadBelow) {
-            vx2 = x;     vy2 = y + 1;
+        if (roadAbove && roadBelow) {
+            // Függőleges út: oldalra rakjuk
+            vx2 = roadLeft ? x + 1 : x - 1;
+            vy2 = y;
+        } else if (roadAbove && roadSide) {
+            // Felette ÉS mellette: alá rakjuk
+            vx2 = x;
+            vy2 = y - 1;
+        } else if (roadBelow && roadSide) {
+            // Alatta ÉS mellette: fölé rakjuk
+            vx2 = x;
+            vy2 = y + 1;
         } else if (roadAbove) {
-            vx2 = x;     vy2 = y - 1;
-        } else if (roadRight) {
-            vx2 = x - 1; vy2 = y;
-        } else if (roadLeft) {
-            vx2 = x + 1; vy2 = y;
+            // Csak felette: oldalra rakjuk
+            vx2 = roadLeft ? x + 1 : x - 1;
+            vy2 = y;
+        } else if (roadBelow) {
+            // Csak alatta: fölé rakjuk
+            vx2 = x;
+            vy2 = y + 1;
         } else {
-            vx2 = x;     vy2 = y + 1;
+            // Csak mellette (bal/jobb): alá rakjuk
+            vx2 = x;
+            vy2 = y - 1;
         }
 
         int firstGid = map.getBusStopFirstGid();
@@ -318,6 +336,8 @@ public class Player {
         Tile tileAbove = map.getTile(x, y + 1);
         if (tileAbove != null) tileAbove.setOccupant(busStop);
         stock -= 150;
+
+        this.busStops.add(busStop);
         return true;
     }
 

@@ -6,7 +6,7 @@ import hu.elte.sztech.azulejos.core.Timer;
 
 public abstract class Facility extends Sprite {
 
-    // protected int price;
+    //protected int price;
     protected int productionAmount;
     protected boolean connectedToCity;
     protected int capacity;
@@ -37,5 +37,11 @@ public abstract class Facility extends Sprite {
             if (currentLoad > capacity) currentLoad = capacity;
             productionCounter = 0;
         }
+    }
+
+    public int extractMaterials(int maxAmountRequested) {
+        int amountToTake = Math.min(this.currentLoad, maxAmountRequested);
+        this.currentLoad -= amountToTake;
+        return amountToTake;
     }
 }

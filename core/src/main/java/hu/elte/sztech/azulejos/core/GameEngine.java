@@ -8,7 +8,10 @@ import hu.elte.sztech.azulejos.vehicles.BigTruck;
 import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.Map;
+import hu.elte.sztech.azulejos.worldmap.Tile;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
+import hu.elte.sztech.azulejos.worldmap.facilities.Material;
+import hu.elte.sztech.azulejos.worldmap.facilities.Materials;
 
 import java.util.List;
 
@@ -18,10 +21,12 @@ public class GameEngine extends Game {
     public static final int TILE_SIZE = 16;
     public static final int treeRemoveCost = 2;
 
+    public static Map currentMap;
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
         map.load();
+        currentMap = map;
         player = new Player();
 
         City firstCity = null;
@@ -34,13 +39,17 @@ public class GameEngine extends Game {
 
         if (firstCity != null && !map.getFacilities().isEmpty()) {
             Facility facility = map.getFacilities().get(0);
-            BigTruck truck = new BigTruck(null, facility, firstCity);
+            Material material = new Material(Materials.WOOD, 10, facility);
+            BigTruck truck = new BigTruck(material, facility, firstCity);
             truck.gridX = firstCity.spawnX;
             truck.gridY = firstCity.spawnY;
             truck.directionX = firstCity.spawnDirX;
             truck.directionY = firstCity.spawnDirY;
-            truck.startTile = map.getTile(firstCity.spawnX, firstCity.spawnY);
-            truck.endTile = map.getTile(facility.getX(), facility.getY());
+            Tile startTile = map.getTile(firstCity.spawnX, firstCity.spawnY);
+            Tile endTile   = map.getTile(facility.getX(), facility.getY());
+            truck.startTile = startTile;
+            truck.endTile   = endTile;
+            truck.path      = map.findShortestPath(startTile, endTile);
             player.vehicles.add(truck);
         }
 
