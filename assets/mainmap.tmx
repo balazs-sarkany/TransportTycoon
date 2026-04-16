@@ -576,8 +576,8 @@
  <objectgroup id="7" name="OBJECTS">
   <object id="5" name="Puerto Sol" type="City" x="50" y="561.333" width="540.667" height="416">
    <properties>
-    <property name="arrivalX" type="int" value="37"/>
-    <property name="arrivalY" type="int" value="13"/>
+    <property name="arrivalX" type="int" value="35"/>
+    <property name="arrivalY" type="int" value="12"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="1"/>
     <property name="spawnX" type="int" value="35"/>
@@ -590,9 +590,9 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
+    <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="76"/>
-    <property name="spawnY" type="int" value="66"/>
+    <property name="spawnY" type="int" value="65"/>
    </properties>
   </object>
   <object id="8" name="Forest1" type="Forest" x="1440.67" y="674" width="158.667" height="94.6667">
@@ -601,9 +601,9 @@
     <property name="arrivalY" type="int" value="0"/>
     <property name="isRemovable" type="bool" value="false"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
+    <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="89"/>
-    <property name="spawnY" type="int" value="27"/>
+    <property name="spawnY" type="int" value="26"/>
    </properties>
   </object>
   <object id="9" name="Forest2" type="Forest" x="385" y="97.3333" width="142" height="111.667">
@@ -611,9 +611,9 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="isRemovable" type="bool" value="false"/>
-    <property name="spawnDirX" type="int" value="0"/>
+    <property name="spawnDirX" type="int" value="1"/>
     <property name="spawnDirY" type="int" value="0"/>
-    <property name="spawnX" type="int" value="26"/>
+    <property name="spawnX" type="int" value="27"/>
     <property name="spawnY" type="int" value="56"/>
    </properties>
   </object>
@@ -682,9 +682,9 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
-    <property name="spawnX" type="int" value="42"/>
-    <property name="spawnY" type="int" value="52"/>
+    <property name="spawnDirY" type="int" value="1"/>
+    <property name="spawnX" type="int" value="43"/>
+    <property name="spawnY" type="int" value="53"/>
    </properties>
   </object>
   <object id="26" name="Paper Factory" type="Factory" x="801" y="991.5" width="79" height="63.5">
@@ -692,9 +692,9 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
+    <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="49"/>
-    <property name="spawnY" type="int" value="7"/>
+    <property name="spawnY" type="int" value="6"/>
    </properties>
   </object>
   <object id="27" name="Vehicle Parts Factory" type="Factory" x="1058" y="352" width="77.3333" height="64">
@@ -702,17 +702,19 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
+    <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="65"/>
-    <property name="spawnY" type="int" value="47"/>
+    <property name="spawnY" type="int" value="46"/>
    </properties>
   </object>
   <object id="28" name="Paper Factory2" type="Factory" x="65.3333" y="256.333" width="80" height="63.6667">
    <properties>
+    <property name="arrivalX" type="int" value="0"/>
+    <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="1"/>
-    <property name="spawnX" type="int" value="0"/>
-    <property name="spawnY" type="int" value="0"/>
+    <property name="spawnX" type="int" value="9"/>
+    <property name="spawnY" type="int" value="50"/>
    </properties>
   </object>
   <object id="29" name="Farm" type="Farm" x="1233.5" y="545.5" width="141" height="126.5">
@@ -720,9 +722,9 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
-    <property name="spawnDirY" type="int" value="0"/>
+    <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="76"/>
-    <property name="spawnY" type="int" value="34"/>
+    <property name="spawnY" type="int" value="33"/>
    </properties>
   </object>
  </objectgroup>
