@@ -79,22 +79,6 @@ public class GameEngine extends Game {
             player.vehicles.add(truck);
         }
 
-        for (City city : map.getCities()) {
-            if (city.spawnX == -1 || city.spawnY == -1) continue;
-
-            BigTruck truck = new BigTruck(null, null, city);
-            truck.gridX = city.spawnX;
-            truck.gridY = city.spawnY;
-            truck.directionX = city.spawnDirX;
-            truck.directionY = city.spawnDirY;
-            truck.startTile = map.getTile(city.spawnX, city.spawnY);
-            truck.endTile = null;
-            player.vehicles.add(truck);
-            System.out.println("vehicle dirX: " + truck.directionX + " dirY: " + truck.directionY);
-            System.out.println("City spawnDirX: " + city.spawnDirX + " spawnDirY: " + city.spawnDirY);
-        }
-
-
         setScreen(new FirstScreen(this));
     }
 
