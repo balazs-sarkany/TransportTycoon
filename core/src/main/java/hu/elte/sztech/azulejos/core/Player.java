@@ -182,7 +182,6 @@ public class Player {
             return false;
         }
         // 3) Lerakjuk az utat
-        // ITT VAN VALAMI GEBASZ AMI MIATT FELE RAKJA A GRAPHICS LAYERNEK
         System.out.println("Placing road...");
         Road road = new Road();
         road.layerType = LayerType.valueOf("ROAD");
@@ -198,8 +197,8 @@ public class Player {
         TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
         forestLayer.setCell(x, y, null);
 
-        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
-        graphicsLayer.setCell(x, y, null);
+        //TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
+        //graphicsLayer.setCell(x, y, null);
 
         TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
         terrainLayer.setCell(x, y, null);
@@ -264,30 +263,23 @@ public class Player {
         boolean roadLeft  = hasRoadNeighbor(map, x - 1, y);
         boolean roadSide  = roadRight || roadLeft;
 
-        // vx2, vy2: a BusStop vizuális sprite-jának helye (az út mellé kerül)
         int vx2, vy2;
         if (roadAbove && roadBelow) {
-            // Függőleges út: oldalra rakjuk
             vx2 = roadLeft ? x + 1 : x - 1;
             vy2 = y;
         } else if (roadAbove && roadSide) {
-            // Felette ÉS mellette: alá rakjuk
             vx2 = x;
             vy2 = y - 1;
         } else if (roadBelow && roadSide) {
-            // Alatta ÉS mellette: fölé rakjuk
             vx2 = x;
             vy2 = y + 1;
         } else if (roadAbove) {
-            // Csak felette: oldalra rakjuk
             vx2 = roadLeft ? x + 1 : x - 1;
             vy2 = y;
         } else if (roadBelow) {
-            // Csak alatta: fölé rakjuk
             vx2 = x;
             vy2 = y + 1;
         } else {
-            // Csak mellette (bal/jobb): alá rakjuk
             vx2 = x;
             vy2 = y - 1;
         }
