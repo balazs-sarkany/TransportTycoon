@@ -19,7 +19,8 @@ public class City extends Sprite {
     public int spawnDirX = 1;
     public int spawnDirY = 0;
 
-
+    public int arrivalX = -1;
+    public int arrivalY = -1;
 
     private int happyPassengers;
 
