@@ -2,8 +2,9 @@ package hu.elte.sztech.azulejos.worldmap;
 
 public class Forest extends Sprite {
 
-    public int treeCount;
-    public int production;
+    public int treeCount = 1;
+    public final int maxTreeCount = 4;
+    public int production = 5;
     public boolean isRemovable;
     public int removeCost;
 
@@ -34,11 +35,14 @@ public class Forest extends Sprite {
         if (spreadTimer < SPREAD_INTERVAL) return;
         spreadTimer = 0;
 
-        // ITT - nem az kellene, hogy ha 3/4 a treecount akkor keletkezik  masik, es lenullazodik a treecount
-        // 1/3 esély
+         // 1/3 esély
         if (Math.random() > (1.0 / 3.0)) return;
 
-        trySpread(map);
+        if (treeCount < maxTreeCount) {
+            grow();
+        } else {
+            trySpread(map);
+        }
     }
 
     private void trySpread(Map map) {

@@ -272,7 +272,7 @@ public class Map
 
                     Forest forest = new Forest(x, y, w, h);
                     forest.isRemovable = isRemovable;
-                    forest.treeCount = w * h;
+                    forest.treeCount = 1;
                     forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
 
                     for (int tx = x; tx < x + w; tx++) {
