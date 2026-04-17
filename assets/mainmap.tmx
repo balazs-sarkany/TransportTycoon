@@ -689,6 +689,7 @@
   </object>
   <object id="26" name="Paper Factory" type="Factory" x="801" y="991.5" width="79" height="63.5">
    <properties>
+    <property name="acceptedMaterial" value="WOOD"/>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
@@ -699,6 +700,7 @@
   </object>
   <object id="27" name="Vehicle Parts Factory" type="Factory" x="1058" y="352" width="77.3333" height="64">
    <properties>
+    <property name="acceptedMaterial" value="IRON"/>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
@@ -709,6 +711,7 @@
   </object>
   <object id="28" name="Paper Factory2" type="Factory" x="65.3333" y="256.333" width="80" height="63.6667">
    <properties>
+    <property name="acceptedMaterial" value="WOOD"/>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="spawnDirX" type="int" value="0"/>
