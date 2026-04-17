@@ -18,6 +18,8 @@ public class Forest extends Sprite {
     private float spreadTimer = 0f;
     private static final float SPREAD_INTERVAL = 15f; // 15 másodperc
 
+    public String materialType = "";
+
     public Forest(int x, int y, int w, int h) {
         super(x, y, w, h);
     }

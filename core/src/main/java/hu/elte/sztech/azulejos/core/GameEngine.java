@@ -42,13 +42,14 @@ public class GameEngine extends Game {
             if (facility.spawnX == -1 || facility.spawnY == -1) continue;
 
             Vehicle vehicle;
+            Materials mat = Materials.valueOf(facility.materialType);
+            Material material = new Material(mat, mat.value, facility);
             if (facility instanceof Factory) {
-                Material material = new Material(Materials.VEHICLE_PARTS, 10, facility);
                 vehicle = new SmallTruck(material, facility, firstCity);
             } else {
-                Material material = new Material(Materials.WOOD, 10, facility);
                 vehicle = new BigTruck(material, facility, firstCity);
             }
+
             vehicle.gridX = facility.spawnX;
             vehicle.gridY = facility.spawnY;
             vehicle.directionX = facility.spawnDirX;
@@ -68,7 +69,8 @@ public class GameEngine extends Game {
             if (forest.isRemovable) continue;
             if (forest.spawnX == -1 || forest.spawnY == -1) continue;
 
-            Material material = new Material(Materials.WOOD, 10, null);
+            Materials mat = Materials.valueOf(forest.materialType);
+            Material material = new Material(mat, mat.value, null);
             BigTruck truck = new BigTruck(material, null, firstCity);
             truck.gridX = forest.spawnX;
             truck.gridY = forest.spawnY;
