@@ -600,6 +600,7 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="isRemovable" type="bool" value="false"/>
+    <property name="materialType" value="WOOD"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="89"/>
@@ -611,6 +612,7 @@
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
     <property name="isRemovable" type="bool" value="false"/>
+    <property name="materialType" value="WOOD"/>
     <property name="spawnDirX" type="int" value="1"/>
     <property name="spawnDirY" type="int" value="0"/>
     <property name="spawnX" type="int" value="27"/>
@@ -681,6 +683,7 @@
    <properties>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
+    <property name="materialType" value="IRON"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="1"/>
     <property name="spawnX" type="int" value="43"/>
@@ -691,6 +694,7 @@
    <properties>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
+    <property name="materialType" value="PAPER"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="49"/>
@@ -701,6 +705,7 @@
    <properties>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
+    <property name="materialType" value="VEHICLE_PARTS"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="65"/>
@@ -711,6 +716,7 @@
    <properties>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
+    <property name="materialType" value="PAPER"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="1"/>
     <property name="spawnX" type="int" value="9"/>
@@ -721,6 +727,7 @@
    <properties>
     <property name="arrivalX" type="int" value="0"/>
     <property name="arrivalY" type="int" value="0"/>
+    <property name="materialType" value="MEAT"/>
     <property name="spawnDirX" type="int" value="0"/>
     <property name="spawnDirY" type="int" value="-1"/>
     <property name="spawnX" type="int" value="76"/>
