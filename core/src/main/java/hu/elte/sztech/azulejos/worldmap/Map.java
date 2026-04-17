@@ -266,6 +266,9 @@ public class Map
                     if (farmArrivalX != null) farm.arrivalX = farmArrivalX;
                     if (farmArrivalY != null) farm.arrivalY = farmArrivalY;
 
+                    String farmMaterialType = props.get("materialType", String.class);
+                    if (farmMaterialType != null) farm.materialType = farmMaterialType;
+
                     facilities.add(farm);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -292,6 +295,9 @@ public class Map
                     if (mineArrivalX != null) mine.arrivalX = mineArrivalX;
                     if (mineArrivalY != null) mine.arrivalY = mineArrivalY;
 
+                    String mineMaterialType = props.get("materialType", String.class);
+                    if (mineMaterialType != null) mine.materialType = mineMaterialType;
+
                     facilities.add(mine);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -317,6 +323,9 @@ public class Map
                     if (factorySpawnDirY != null) factory.spawnDirY = factorySpawnDirY;
                     if (factoryArrivalX != null) factory.arrivalX = factoryArrivalX;
                     if (factoryArrivalY != null) factory.arrivalY = factoryArrivalY;
+
+                    String factoryMaterialType = props.get("materialType", String.class);
+                    if (factoryMaterialType != null) factory.materialType = factoryMaterialType;
 
                     facilities.add(factory);
                     for (int tx = x; tx < x + w; tx++) {
@@ -349,6 +358,9 @@ public class Map
                         if (forestSpawnDirY != null) forest.spawnDirY = forestSpawnDirY;
                         if (forestArrivalX != null) forest.arrivalX = forestArrivalX;
                         if (forestArrivalY != null) forest.arrivalY = forestArrivalY;
+
+                        String forestMaterialType = props.get("materialType", String.class);
+                        if (forestMaterialType != null) forest.materialType = forestMaterialType;
                     }
 
                     for (int tx = x; tx < x + w; tx++) {
