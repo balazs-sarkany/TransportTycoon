@@ -10,7 +10,7 @@ public class BigTruck extends Vehicle
     protected static final int DEFAULT_CAPACITY = 30;
     protected static final int DEFAULT_MAINTENANCECOST = 15;
 
-    protected final Material material;
+    public final Material material;
     protected Facility a;
     protected City b;
 

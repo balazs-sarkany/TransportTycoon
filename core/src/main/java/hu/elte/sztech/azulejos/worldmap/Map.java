@@ -327,6 +327,9 @@ public class Map
                     String factoryMaterialType = props.get("materialType", String.class);
                     if (factoryMaterialType != null) factory.materialType = factoryMaterialType;
 
+                    String factoryAcceptedMaterial = props.get("acceptedMaterial", String.class);
+                    if (factoryAcceptedMaterial != null) factory.acceptedMaterial = factoryAcceptedMaterial;
+
                     facilities.add(factory);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -487,6 +490,55 @@ public class Map
         }
 
         return bsicsSet.getProperties().get("firstgid", Integer.class);
+    }
+
+    public Tile findNearestFactory(Tile from, String materialType) {
+        System.out.println("Looking for factory that accepts: " + materialType);
+        Tile nearest = null;
+        int shortestPath = Integer.MAX_VALUE;
+
+        for (Facility f : facilities) {
+            if (!(f instanceof Factory)) continue;
+            System.out.println("Factory found, acceptedMaterial: '" + f.acceptedMaterial + "'");
+
+            if (f.arrivalX == -1 || f.arrivalY == -1) continue;
+
+            if (!f.acceptedMaterial.equals(materialType)) {
+                System.out.println("Skipping factory - accepts: '" + f.acceptedMaterial + "' but need: '" + materialType + "'");
+                continue;
+            }
+
+            System.out.println("Factory matches! arrivalX: " + f.arrivalX + " arrivalY: " + f.arrivalY);
+            Tile to = getTile(f.arrivalX, f.arrivalY);
+            System.out.println("Arrival tile: " + to);
+            List<Tile> path = findShortestPath(from, to);
+            System.out.println("Path size: " + path.size());
+
+            if (!path.isEmpty() && path.size() < shortestPath) {
+                shortestPath = path.size();
+                nearest = to;
+            }
+        }
+        System.out.println("Nearest factory: " + nearest);
+        return nearest;
+    }
+
+    public Tile findNearestCity(Tile from) {
+        Tile nearest = null;
+        int shortestPath = Integer.MAX_VALUE;
+
+        for (City c : cities) {
+            if (c.arrivalX == -1 || c.arrivalY == -1) continue;
+
+            Tile to = getTile(c.arrivalX, c.arrivalY);
+            List<Tile> path = findShortestPath(from, to);
+
+            if (!path.isEmpty() && path.size() < shortestPath) {
+                shortestPath = path.size();
+                nearest = to;
+            }
+        }
+        return nearest;
     }
 
     public TiledMapTileLayer getGraphicsLayer() {

@@ -3,6 +3,8 @@ package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Tile;
+import hu.elte.sztech.azulejos.worldmap.*;
+import java.util.Collections;
 
 import java.util.List;
 
@@ -37,7 +39,7 @@ public abstract class Vehicle
     public int age = 0;
     public int repairCount = 0;
 
-
+    public Tile arrivalTile;
 
     public Vehicle(int gridX, int gridY)
     {
@@ -51,8 +53,21 @@ public abstract class Vehicle
             if (startTile != null && endTile != null) {
                 Tile temp = startTile;
                 startTile = endTile;
-                endTile = temp;
+
+                if (arrivalTile != null) {
+                    endTile = arrivalTile;
+                    arrivalTile = null;
+                } else {
+                    endTile = temp;
+                }
+                System.out.println("Return path - startTile: " + startTile.getX() + ", " + startTile.getY() + " hasRoad: " + startTile.hasLayer(LayerType.ROAD));
+                System.out.println("Return path - endTile: " + endTile.getX() + ", " + endTile.getY() + " hasRoad: " + endTile.hasLayer(LayerType.ROAD));
                 path = map.findShortestPath(startTile, endTile);
+                if (path.isEmpty()) {
+                    path = map.findShortestPath(endTile, startTile);
+                    Collections.reverse(path);
+                }
+                System.out.println("Return path size: " + path.size());
                 onDestinationReached();
             }
             return;

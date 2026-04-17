@@ -3,6 +3,8 @@ package hu.elte.sztech.azulejos.core;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.worldmap.*;
+import hu.elte.sztech.azulejos.vehicles.*;
+import hu.elte.sztech.azulejos.worldmap.facilities.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -207,22 +209,37 @@ public class Player {
         // VEHICLE shortest path finding after placing a road
         for (Vehicle v : vehicles) {
             if (v.path != null && !v.path.isEmpty()) continue;
+            System.out.println("Vehicle endTile: " + (v.endTile != null ? v.endTile.getX() + ", " + v.endTile.getY() : "null"));
+            System.out.println("Vehicle startTile: " + (v.startTile != null ? v.startTile.getX() + ", " + v.startTile.getY() : "null"));
 
             Tile fromTile = map.getTile((int)v.gridX, (int)v.gridY);
-            System.out.println("fromTile has road: " + (fromTile != null && fromTile.hasLayer(LayerType.ROAD)));
-            Tile toTile = map.getTile(49, 4);
-            System.out.println("toTile has road: " + (toTile != null && toTile.hasLayer(LayerType.ROAD)));
 
-            if (fromTile == null || toTile == null) continue;
+            if (fromTile == null) continue;
 
-            System.out.println("Trying to find path from: " + (int)v.gridX + ", " + (int)v.gridY + " to: 50, 30");
-            List<Tile> newPath = map.findShortestPath(fromTile, toTile);
-            System.out.println("Path length: " + newPath.size());
+            if (v instanceof BigTruck) {
+                BigTruck truck = (BigTruck) v;
+                String materialType = truck.material != null ? truck.material.getType().name() : null;
+                System.out.println("BigTruck materialType: " + materialType);
+                if (materialType == null) continue;
+                Tile nearestFactory = map.findNearestFactory(fromTile, materialType);
+                System.out.println("nearestFactory: " + (nearestFactory != null ? nearestFactory.getX() + ", " + nearestFactory.getY() : "null"));
+                if (nearestFactory != null) {
+                    v.endTile = nearestFactory;
+                }
+            } else if (v instanceof SmallTruck) {
+                Tile nearestCity = map.findNearestCity(fromTile);
+                if (nearestCity != null) {
+                    v.endTile = nearestCity;
+                }
+            }
 
+
+            if (v.endTile == null) continue;
+
+            List<Tile> newPath = map.findShortestPath(fromTile, v.endTile);
             if (!newPath.isEmpty()) {
                 v.path = newPath;
                 v.startTile = fromTile;
-                v.endTile = toTile;
             }
         }
 

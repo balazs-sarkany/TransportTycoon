@@ -35,7 +35,7 @@ public class SmallTruck extends Vehicle
         if (spaceLeft > 0) {
             int takenAmount = a.extractMaterials(spaceLeft);
             this.currentLoad += takenAmount;
-            System.out.println("Small Truck picked up " + takenAmount + " pieces. Current load: " + this.currentLoad);
+            //System.out.println("Small Truck picked up " + takenAmount + " pieces. Current load: " + this.currentLoad);
         }
     }
     private void unload()
@@ -45,7 +45,7 @@ public class SmallTruck extends Vehicle
 
             hu.elte.sztech.azulejos.core.Player.addMoney(revenue);
 
-            System.out.println("Big truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
+            //System.out.println("Big truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
             this.currentLoad = 0;
         }
     }
