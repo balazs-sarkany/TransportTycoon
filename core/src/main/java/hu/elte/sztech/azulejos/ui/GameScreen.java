@@ -19,6 +19,10 @@ import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
 import hu.elte.sztech.azulejos.worldmap.Forest;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
+import hu.elte.sztech.azulejos.vehicles.Bus;
+import hu.elte.sztech.azulejos.vehicles.BigTruck;
+import hu.elte.sztech.azulejos.vehicles.Taxi;
+import hu.elte.sztech.azulejos.vehicles.SmallTruck;
 
 public class GameScreen implements Screen
 {
@@ -52,8 +56,11 @@ public class GameScreen implements Screen
     private int uniqueID = 0;
 
     // VEHICLES
-    Texture spriteSheet;
-    TextureRegion carRegion;
+    private Texture spriteSheet;
+    private TextureRegion bigTruckRegion;
+    private TextureRegion taxiRegion;
+    private TextureRegion busRegion;
+    private TextureRegion smallTruckRegion;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -101,8 +108,10 @@ public class GameScreen implements Screen
 
         // VEHICLES
         spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
-        carRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
-
+        smallTruckRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
+        taxiRegion = new TextureRegion(spriteSheet, 194, 583, 72, 37);
+        busRegion = new TextureRegion(spriteSheet, 26, 674, 93, 41);
+        bigTruckRegion = new TextureRegion(spriteSheet, 26, 580, 97, 38);
     }
 
     private void renderToMinimap() {
@@ -208,6 +217,13 @@ public class GameScreen implements Screen
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            TextureRegion region;
+            if (vehicle instanceof BigTruck) region = bigTruckRegion;
+            else if (vehicle instanceof SmallTruck) region = smallTruckRegion;
+            else if (vehicle instanceof Bus) region = busRegion;
+            else if (vehicle instanceof Taxi) region = taxiRegion;
+            else region = smallTruckRegion;
+
             float drawX = vehicle.gridX * GameEngine.TILE_SIZE;
             float drawY = vehicle.gridY * GameEngine.TILE_SIZE;
             float rotation = 0f;
@@ -225,7 +241,7 @@ public class GameScreen implements Screen
                 rotation = 90f;
             }
 
-            batch.draw(carRegion,
+            batch.draw(region,
                 drawX, drawY,
                 GameEngine.TILE_SIZE / 2f, GameEngine.TILE_SIZE / 2f,
                 drawW, drawH,

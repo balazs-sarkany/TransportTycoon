@@ -4,8 +4,6 @@ import com.badlogic.gdx.Game;
 import hu.elte.sztech.azulejos.persistence.Database;
 import hu.elte.sztech.azulejos.ui.FirstScreen;
 import hu.elte.sztech.azulejos.ui.GameScreen;
-import hu.elte.sztech.azulejos.vehicles.BigTruck;
-import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Tile;
@@ -13,6 +11,8 @@ import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 import hu.elte.sztech.azulejos.worldmap.facilities.Material;
 import hu.elte.sztech.azulejos.worldmap.facilities.Materials;
 import hu.elte.sztech.azulejos.worldmap.Forest;
+import hu.elte.sztech.azulejos.vehicles.*;
+import hu.elte.sztech.azulejos.worldmap.facilities.*;
 
 import java.util.List;
 
@@ -41,21 +41,27 @@ public class GameEngine extends Game {
         for (Facility facility : map.getFacilities()) {
             if (facility.spawnX == -1 || facility.spawnY == -1) continue;
 
-            Material material = new Material(Materials.WOOD, 10, facility);
-            BigTruck truck = new BigTruck(material, facility, firstCity);
-            truck.gridX = facility.spawnX;
-            truck.gridY = facility.spawnY;
-            truck.directionX = facility.spawnDirX;
-            truck.directionY = facility.spawnDirY;
-            truck.startTile = map.getTile(facility.spawnX, facility.spawnY);
-            truck.endTile = map.getTile(facility.arrivalX, facility.arrivalY);
+            Vehicle vehicle;
+            if (facility instanceof Factory) {
+                Material material = new Material(Materials.VEHICLE_PARTS, 10, facility);
+                vehicle = new SmallTruck(material, facility, firstCity);
+            } else {
+                Material material = new Material(Materials.WOOD, 10, facility);
+                vehicle = new BigTruck(material, facility, firstCity);
+            }
+            vehicle.gridX = facility.spawnX;
+            vehicle.gridY = facility.spawnY;
+            vehicle.directionX = facility.spawnDirX;
+            vehicle.directionY = facility.spawnDirY;
+            vehicle.startTile = map.getTile(facility.spawnX, facility.spawnY);
+            vehicle.endTile = map.getTile(facility.arrivalX, facility.arrivalY);
 
-            List<Tile> path = map.findShortestPath(truck.startTile, truck.endTile);
+            List<Tile> path = map.findShortestPath(vehicle.startTile, vehicle.endTile);
             if (!path.isEmpty()) {
-                truck.path = path;
+                vehicle.path = path;
             }
 
-            player.vehicles.add(truck);
+            player.vehicles.add(vehicle);
         }
 
         for (Forest forest : map.getForests()) {

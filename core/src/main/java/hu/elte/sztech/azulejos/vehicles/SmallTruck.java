@@ -2,6 +2,7 @@ package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.worldmap.facilities.Material;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
+import hu.elte.sztech.azulejos.worldmap.City;
 
 public class SmallTruck extends Vehicle
 {
@@ -11,13 +12,13 @@ public class SmallTruck extends Vehicle
 
     protected final Material material;
     protected Facility a;
-    protected Facility b;
+    protected City b;
 
-    private boolean headingToCity = true;
+    private boolean headingToCity = false;
 
-    public SmallTruck(Material material, Facility from, Facility to)
+    public SmallTruck(Material material, Facility from, City to)
     {
-        super(from.getX(), from.getY());
+        super(from != null ? from.getX() : 0, from != null ? from.getY() : 0);
         this.material = material;
         this.a = from;
         this.b = to;
