@@ -61,8 +61,9 @@ public class GameEngine extends Game {
             } else {
                 Tile nearestCity = map.findNearestCity(vehicle.startTile);
                 if (nearestCity != null) {
-                    vehicle.endTile = nearestCity;
+                    vehicle.endTile = map.getTile(((SmallTruck)vehicle).a.arrivalX, ((SmallTruck)vehicle).a.arrivalY);
                     ((SmallTruck) vehicle).cityTile = nearestCity;
+                    vehicle.arrivalTile = map.getTile(((SmallTruck)vehicle).a.arrivalX, ((SmallTruck)vehicle).a.arrivalY);
                 }
             }
 
@@ -72,7 +73,6 @@ public class GameEngine extends Game {
                     vehicle.path = path;
                 }
             }
-            vehicle.arrivalTile = map.getTile(facility.arrivalX, facility.arrivalY);
             player.vehicles.add(vehicle);
         }
 

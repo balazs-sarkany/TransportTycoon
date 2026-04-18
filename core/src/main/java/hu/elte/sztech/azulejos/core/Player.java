@@ -240,14 +240,15 @@ public class Player {
                     truck.setDestinationFactory(nearestFactory);
                 }
             } else if (v instanceof SmallTruck) {
+                SmallTruck st = (SmallTruck) v;
                 Tile nearestCity = map.findNearestCity(fromTile);
                 if (nearestCity != null) {
-                    v.endTile = nearestCity;
-                    ((SmallTruck) v).cityTile = nearestCity;
-                    SmallTruck st = (SmallTruck) v;
-                    if (st.a != null && v.arrivalTile == null)
+                    st.cityTile = nearestCity;
+
+                    if (st.a != null)
                     {
-                        v.arrivalTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
+                        v.endTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
                     }
                 }
             }

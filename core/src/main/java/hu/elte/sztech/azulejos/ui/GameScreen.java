@@ -23,6 +23,7 @@ import hu.elte.sztech.azulejos.vehicles.Bus;
 import hu.elte.sztech.azulejos.vehicles.BigTruck;
 import hu.elte.sztech.azulejos.vehicles.Taxi;
 import hu.elte.sztech.azulejos.vehicles.SmallTruck;
+import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
 
 public class GameScreen implements Screen
 {
@@ -148,7 +149,10 @@ public class GameScreen implements Screen
                 f.update(v, map);
             }
             for (Facility facility : map.getFacilities()) {
-                facility.produce(v, gameEngine.getGameTimer());
+                if (!(facility instanceof Factory))
+                {
+                    facility.produce(v, gameEngine.getGameTimer());
+                }
             }
         }
 
