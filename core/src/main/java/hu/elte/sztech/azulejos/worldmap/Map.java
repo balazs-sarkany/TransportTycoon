@@ -61,10 +61,10 @@ public class Map
         initTiles();
         loadObjects();
 
-        System.out.println("=== LAYERS ===");
+        /*System.out.println("=== LAYERS ===");
         for (MapLayer layer : tiledMap.getLayers()) {
             System.out.println(layer.getName() + " (" + layer.getClass().getSimpleName() + ")");
-        }
+        }*/
 
 
     }
@@ -186,8 +186,8 @@ public class Map
                 TiledMapTileLayer.Cell roadCell = roadStaticLayer.getCell(x, y);
 
                 if (roadCell != null) {
-                    System.out.println("ROAD_STATIC tile detected at " + x + "," + y +
-                        " tileId=" + roadCell.getTile().getId());
+                    //System.out.println("ROAD_STATIC tile detected at " + x + "," + y +
+                    //    " tileId=" + roadCell.getTile().getId());
 
                     Road road = new Road();
                     road.isRemovable = false;
@@ -492,9 +492,9 @@ public class Map
         return bsicsSet.getProperties().get("firstgid", Integer.class);
     }
 
-    public Tile findNearestFactory(Tile from, String materialType) {
+    public Factory findNearestFactory(Tile from, String materialType) {
         System.out.println("Looking for factory that accepts: " + materialType);
-        Tile nearest = null;
+        Factory nearest = null;
         int shortestPath = Integer.MAX_VALUE;
 
         for (Facility f : facilities) {
@@ -516,7 +516,7 @@ public class Map
 
             if (!path.isEmpty() && path.size() < shortestPath) {
                 shortestPath = path.size();
-                nearest = to;
+                nearest = (Factory) f;
             }
         }
         System.out.println("Nearest factory: " + nearest);

@@ -56,19 +56,18 @@ public abstract class Vehicle
 
                 if (arrivalTile != null) {
                     endTile = arrivalTile;
-                    arrivalTile = null;
                 } else {
                     endTile = temp;
                 }
                 System.out.println("Return path - startTile: " + startTile.getX() + ", " + startTile.getY() + " hasRoad: " + startTile.hasLayer(LayerType.ROAD));
                 System.out.println("Return path - endTile: " + endTile.getX() + ", " + endTile.getY() + " hasRoad: " + endTile.hasLayer(LayerType.ROAD));
+                onDestinationReached();
                 path = map.findShortestPath(startTile, endTile);
                 if (path.isEmpty()) {
                     path = map.findShortestPath(endTile, startTile);
                     Collections.reverse(path);
                 }
                 System.out.println("Return path size: " + path.size());
-                onDestinationReached();
             }
             return;
         }

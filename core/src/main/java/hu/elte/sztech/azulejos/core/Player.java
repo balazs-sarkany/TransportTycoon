@@ -221,15 +221,34 @@ public class Player {
                 String materialType = truck.material != null ? truck.material.getType().name() : null;
                 System.out.println("BigTruck materialType: " + materialType);
                 if (materialType == null) continue;
-                Tile nearestFactory = map.findNearestFactory(fromTile, materialType);
+                Factory nearestFactory = map.findNearestFactory(fromTile, materialType);
                 System.out.println("nearestFactory: " + (nearestFactory != null ? nearestFactory.getX() + ", " + nearestFactory.getY() : "null"));
                 if (nearestFactory != null) {
-                    v.endTile = nearestFactory;
+                    if (truck.a instanceof Facility)
+                    {
+                        Facility f = (Facility) truck.a;
+                        v.endTile = map.getTile(f.arrivalX, f.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
+                    }
+                    else if (truck.a instanceof Forest)
+                    {
+                        Forest f = (Forest) truck.a;
+                        v.endTile = map.getTile(f.arrivalX, f.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
+                    }
+                    truck.factoryTile = map.getTile(nearestFactory.arrivalX, nearestFactory.arrivalY);
+                    truck.setDestinationFactory(nearestFactory);
                 }
             } else if (v instanceof SmallTruck) {
                 Tile nearestCity = map.findNearestCity(fromTile);
                 if (nearestCity != null) {
                     v.endTile = nearestCity;
+                    ((SmallTruck) v).cityTile = nearestCity;
+                    SmallTruck st = (SmallTruck) v;
+                    if (st.a != null && v.arrivalTile == null)
+                    {
+                        v.arrivalTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
+                    }
                 }
             }
 
@@ -239,6 +258,7 @@ public class Player {
             List<Tile> newPath = map.findShortestPath(fromTile, v.endTile);
             if (!newPath.isEmpty()) {
                 v.path = newPath;
+                // System.out.println("arrivalTile after buildRoad: " + (v.arrivalTile != null ? v.arrivalTile.getX() + ", " + v.arrivalTile.getY() : "null"));
                 v.startTile = fromTile;
             }
         }

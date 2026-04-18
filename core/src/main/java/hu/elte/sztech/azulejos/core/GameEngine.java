@@ -27,31 +27,6 @@ public class GameEngine extends Game {
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
         map.load();
-        System.out.println("=== FACILITIES ===");
-        for (Facility f : map.getFacilities()) {
-            System.out.println(f.getClass().getSimpleName() +
-                " spawnX=" + f.spawnX + " spawnY=" + f.spawnY +
-                " arrivalX=" + f.arrivalX + " arrivalY=" + f.arrivalY +
-                " materialType=" + f.materialType +
-                " acceptedMaterial=" + f.acceptedMaterial);
-        }
-
-        System.out.println("=== FORESTS ===");
-        for (Forest f : map.getForests()) {
-            if (f.isRemovable) continue;
-            System.out.println("Forest" +
-                " spawnX=" + f.spawnX + " spawnY=" + f.spawnY +
-                " arrivalX=" + f.arrivalX + " arrivalY=" + f.arrivalY +
-                " materialType=" + f.materialType);
-        }
-
-        System.out.println("=== CITIES ===");
-        for (City c : map.getCities()) {
-            System.out.println("City" +
-                " spawnX=" + c.spawnX + " spawnY=" + c.spawnY +
-                " arrivalX=" + c.arrivalX + " arrivalY=" + c.arrivalY);
-        }
-
 
         currentMap = map;
         player = new Player();
@@ -76,15 +51,18 @@ public class GameEngine extends Game {
 
             if (vehicle instanceof BigTruck) {
                 System.out.println("BigTruck for facility: " + facility.getClass().getSimpleName() + " materialType: " + facility.materialType);
-                Tile nearestFactory = map.findNearestFactory(vehicle.startTile, facility.materialType);
+                Factory nearestFactory = map.findNearestFactory(vehicle.startTile, facility.materialType);
                 System.out.println("Nearest factory found: " + (nearestFactory != null ? nearestFactory.getX() + ", " + nearestFactory.getY() : "null"));
                 if (nearestFactory != null) {
-                    vehicle.endTile = nearestFactory;
+                    vehicle.endTile = map.getTile(facility.arrivalX, facility.arrivalY);
+                    ((BigTruck) vehicle).factoryTile = map.getTile(nearestFactory.arrivalX, nearestFactory.arrivalY);
+                    ((BigTruck) vehicle).setDestinationFactory(nearestFactory);
                 }
             } else {
                 Tile nearestCity = map.findNearestCity(vehicle.startTile);
                 if (nearestCity != null) {
                     vehicle.endTile = nearestCity;
+                    ((SmallTruck) vehicle).cityTile = nearestCity;
                 }
             }
 
@@ -104,16 +82,18 @@ public class GameEngine extends Game {
 
             Materials mat = Materials.valueOf(forest.materialType);
             Material material = new Material(mat, mat.value, null);
-            BigTruck truck = new BigTruck(material, null, null);
+            BigTruck truck = new BigTruck(material, forest, null);
             truck.gridX = forest.spawnX;
             truck.gridY = forest.spawnY;
             truck.directionX = forest.spawnDirX;
             truck.directionY = forest.spawnDirY;
             truck.startTile = map.getTile(forest.spawnX, forest.spawnY);
 
-            Tile nearestFactory = map.findNearestFactory(truck.startTile, forest.materialType);
+            Factory nearestFactory = map.findNearestFactory(truck.startTile, forest.materialType);
             if (nearestFactory != null) {
-                truck.endTile = nearestFactory;
+                truck.endTile = map.getTile(forest.arrivalX, forest.arrivalY);
+                truck.factoryTile = map.getTile(nearestFactory.arrivalX, nearestFactory.arrivalY);
+                truck.setDestinationFactory(nearestFactory);
             }
 
             if (truck.startTile != null && truck.endTile != null) {
@@ -123,6 +103,7 @@ public class GameEngine extends Game {
                 }
             }
             truck.arrivalTile = map.getTile(forest.arrivalX, forest.arrivalY);
+            // System.out.println("Forest object id: " + System.identityHashCode(forest));
             player.vehicles.add(truck);
         }
 
@@ -159,5 +140,7 @@ public class GameEngine extends Game {
     public Player getPlayer() {
         return player;
     }
+
+    public Map getMap() { return map; }
 
 }

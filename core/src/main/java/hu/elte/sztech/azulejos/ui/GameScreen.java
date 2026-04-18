@@ -142,7 +142,13 @@ public class GameScreen implements Screen
         // FOREST UPDATE
         if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
             for (Forest f : map.getForests()) {
+                if (!f.isRemovable) {
+                    f.produce(v, gameEngine.getGameTimer());
+                }
                 f.update(v, map);
+            }
+            for (Facility facility : map.getFacilities()) {
+                facility.produce(v, gameEngine.getGameTimer());
             }
         }
 
@@ -489,11 +495,6 @@ public class GameScreen implements Screen
                 }
             }
 
-        }
-
-        // ------------------ PRODUCE SECTION ----------------
-        for (Facility f : map.getFacilities()) {
-            f.produce(v, gameEngine.getGameTimer());
         }
 
         // ---------- MINIMAP CAMERA AND FRAME --------------------
