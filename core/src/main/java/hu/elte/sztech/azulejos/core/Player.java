@@ -103,7 +103,11 @@ public class Player {
     public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles) {
         System.out.println("roadTile = " + map.getRoadTile());
         System.out.println("tiledMap = " + map.getTiledMap());
-        System.out.println("roadLayer = " + map.getTiledMap().getLayers().get("ROAD"));
+
+        if (map.getTiledMap() != null) {
+            System.out.println("roadLayer = " + map.getTiledMap().getLayers().get("ROAD"));
+        }
+
 
         System.out.println("---- buildRoad(" + x + ", " + y + ") ----");
 
@@ -186,21 +190,22 @@ public class Player {
         road.layerType = LayerType.valueOf("ROAD");
         tile.addLayer(road);
 
-        TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
-        TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-        cell.setTile(map.getRoadTile());
-        roadLayer.setCell(x, y, cell);
+        if (map.getTiledMap() != null && map.getRoadTile() != null) {
+            TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
+            TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+            cell.setTile(map.getRoadTile());
+            roadLayer.setCell(x, y, cell);
 
-        tile.addLayer(new Road());
+            TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
+            forestLayer.setCell(x, y, null);
 
-        TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
-        forestLayer.setCell(x, y, null);
+            TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
+            graphicsLayer.setCell(x, y, null);
 
-        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
-        graphicsLayer.setCell(x, y, null);
+            TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
+            terrainLayer.setCell(x, y, null);
+        }
 
-        TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
-        terrainLayer.setCell(x, y, null);
 
 
         // VEHICLE shortest path finding after placing a road

@@ -26,4 +26,23 @@ public class MapTest {
         assertNotNull(tiles);
 
     }
+
+    @Test
+    void testMapDimensions() {
+        Map map = new Map(100, 70);
+
+        assertEquals(100, map.getWidth());
+        assertEquals(70, map.getHeight());
+    }
+
+    @Test
+    void testGetTileOutOfBounds() {
+        Map map = new Map(100, 70);
+
+        assertNull(map.getTile(-1, 0));
+        assertNull(map.getTile(0, -1));
+        assertNull(map.getTile(100, 0));
+        assertNull(map.getTile(0, 70));
+    }
+
 }
