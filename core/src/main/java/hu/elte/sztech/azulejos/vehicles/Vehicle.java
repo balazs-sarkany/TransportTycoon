@@ -41,6 +41,10 @@ public abstract class Vehicle
 
     public Tile arrivalTile;
 
+    protected float loadingTimer = 0f;
+    protected static final float LOADING_DURATION = 2f;
+    protected boolean isLoading = false;
+
     public Vehicle(int gridX, int gridY)
     {
         this.gridX = gridX;
@@ -51,23 +55,27 @@ public abstract class Vehicle
     {
         if (path == null || path.isEmpty()) {
             if (startTile != null && endTile != null) {
-                Tile temp = startTile;
-                startTile = endTile;
+                if (!isLoading)
+                {
+                    isLoading = true;
+                    loadingTimer = 0f;
+                }
 
-                if (arrivalTile != null) {
-                    endTile = arrivalTile;
-                } else {
-                    endTile = temp;
+                loadingTimer += delta;
+
+                if (loadingTimer >= LOADING_DURATION) {
+                    isLoading = false;
+                    loadingTimer = 0f;
+                    onDestinationReached();
+
+                    startTile = map.getTile((int)gridX, (int)gridY);
+
+                    path = map.findShortestPath(startTile, endTile);
+                    if (path.isEmpty()) {
+                        path = map.findShortestPath(endTile, startTile);
+                        Collections.reverse(path);
+                    }
                 }
-                System.out.println("Return path - startTile: " + startTile.getX() + ", " + startTile.getY() + " hasRoad: " + startTile.hasLayer(LayerType.ROAD));
-                System.out.println("Return path - endTile: " + endTile.getX() + ", " + endTile.getY() + " hasRoad: " + endTile.hasLayer(LayerType.ROAD));
-                onDestinationReached();
-                path = map.findShortestPath(startTile, endTile);
-                if (path.isEmpty()) {
-                    path = map.findShortestPath(endTile, startTile);
-                    Collections.reverse(path);
-                }
-                System.out.println("Return path size: " + path.size());
             }
             return;
         }
