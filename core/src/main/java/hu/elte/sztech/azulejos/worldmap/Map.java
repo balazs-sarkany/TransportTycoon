@@ -133,6 +133,7 @@ public class Map
 
             for (Tile neighbor : getNeighbors(current)) {
                 if (!neighbor.hasLayer(LayerType.ROAD)) continue;
+                if (neighbor.isOccupied()) continue;
 
                 float tentative = gScore.getOrDefault(current, Float.MAX_VALUE) + 1;
 

@@ -8,12 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Player {
-    protected static int stock;
+    public static int stock;
     public List<Vehicle> vehicles;
     protected List<RepairShop> repairShops;
 
     public Player() {
-        this.stock = 10000;
+        stock = 10000;
         this.vehicles = new ArrayList<>();
         this.repairShops = new ArrayList<>();
     }
@@ -67,23 +67,27 @@ public class Player {
             return false;
         }
 
-        // 3) Vizuális elhelyezés — 6x5, alsó sort (row 5) kihagyjuk
-        TiledMapTileLayer graphicsLayer = (TiledMapTileLayer)
-            map.getTiledMap().getLayers().get("GRAPHICS");
+        if (map.getTiledMap() != null && map.getGraphicsLayer() != null) {
 
-        int firstGid = map.getGarageFirstGid();
+            // 3) Vizuális elhelyezés — 6x5, alsó sort (row 5) kihagyjuk
+            TiledMapTileLayer graphicsLayer = (TiledMapTileLayer)
+                map.getTiledMap().getLayers().get("GRAPHICS");
 
-        for (int row = 0; row < garageH; row++) {
-            for (int col = 0; col < garageW; col++) {
-                int tileId = firstGid + (garageH - 1 - row) * 6 + col;
-                com.badlogic.gdx.maps.tiled.TiledMapTile t =
-                    map.getTiledMap().getTileSets().getTile(tileId);
-                if (t == null) continue;
-                TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-                cell.setTile(t);
-                graphicsLayer.setCell(x + col, y + row, cell);
+            int firstGid = map.getGarageFirstGid();
+
+            for (int row = 0; row < garageH; row++) {
+                for (int col = 0; col < garageW; col++) {
+                    int tileId = firstGid + (garageH - 1 - row) * 6 + col;
+                    com.badlogic.gdx.maps.tiled.TiledMapTile t =
+                        map.getTiledMap().getTileSets().getTile(tileId);
+                    if (t == null) continue;
+                    TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                    cell.setTile(t);
+                    graphicsLayer.setCell(x + col, y + row, cell);
+                }
             }
         }
+
         RepairShop repsh = new RepairShop(x, y, garageW, garageH, map);
         repairShops.add(repsh);
         // 4) Tile-ok foglalása
@@ -279,43 +283,46 @@ public class Player {
             vx2 = x;     vy2 = y + 1;
         }
 
-        int firstGid = map.getBusStopFirstGid();
-        if (firstGid == -1) {
-            System.err.println("bsics tileset not found, cannot place visual");
-            return false;
-        }
+        if (map.getTiledMap() != null && map.getGraphicsLayer() != null) {
 
-        int columns     = 64;
-        int col         = 26;
-        int rowBottom   = 29;
-        int rowTop      = 30;
+            int firstGid = map.getBusStopFirstGid();
+            if (firstGid == -1) {
+                System.err.println("bsics tileset not found, cannot place visual");
+                return false;
+            }
 
-        int localIdBottom = rowBottom * columns + col;
-        int localIdTop    = rowTop    * columns + col;
+            int columns     = 64;
+            int col         = 26;
+            int rowBottom   = 29;
+            int rowTop      = 30;
 
-        com.badlogic.gdx.maps.tiled.TiledMapTile visualBottom =
-            map.getTiledMap().getTileSets().getTile(firstGid + localIdBottom);
-        com.badlogic.gdx.maps.tiled.TiledMapTile visualTop =
-            map.getTiledMap().getTileSets().getTile(firstGid + localIdTop);
+            int localIdBottom = rowBottom * columns + col;
+            int localIdTop    = rowTop    * columns + col;
 
-        // TODO DEBUG - ne torolje alola ki a masik layer grafikat, hanem ra tegye, illetve, megebszelni a sracokkal
-        // TODO - hogy hogy nezzen ki ha alulra rakjuk azt a fost
-        TiledMapTileLayer graphicsLayer = map.getGraphicsLayer();
+            com.badlogic.gdx.maps.tiled.TiledMapTile visualBottom =
+                map.getTiledMap().getTileSets().getTile(firstGid + localIdBottom);
+            com.badlogic.gdx.maps.tiled.TiledMapTile visualTop =
+                map.getTiledMap().getTileSets().getTile(firstGid + localIdTop);
 
-        if (visualBottom != null) {
-            TiledMapTileLayer.Cell cellBot = new TiledMapTileLayer.Cell();
-            cellBot.setTile(visualBottom);
-            graphicsLayer.setCell(vx2, vy2 + 1, cellBot);
-        } else {
-            System.err.println("BusStop bottom tile not found (gid=" + (firstGid + localIdBottom) + ")");
-        }
+            // TODO DEBUG - ne torolje alola ki a masik layer grafikat, hanem ra tegye, illetve, megebszelni a sracokkal
+            // TODO - hogy hogy nezzen ki ha alulra rakjuk azt a fost
+            TiledMapTileLayer graphicsLayer = map.getGraphicsLayer();
 
-        if (visualTop != null) {
-            TiledMapTileLayer.Cell cellTop = new TiledMapTileLayer.Cell();
-            cellTop.setTile(visualTop);
-            graphicsLayer.setCell(vx2, vy2, cellTop);
-        } else {
-            System.err.println("BusStop top tile not found (gid=" + (firstGid + localIdTop) + ")");
+            if (visualBottom != null) {
+                TiledMapTileLayer.Cell cellBot = new TiledMapTileLayer.Cell();
+                cellBot.setTile(visualBottom);
+                graphicsLayer.setCell(vx2, vy2 + 1, cellBot);
+            } else {
+                System.err.println("BusStop bottom tile not found (gid=" + (firstGid + localIdBottom) + ")");
+            }
+
+            if (visualTop != null) {
+                TiledMapTileLayer.Cell cellTop = new TiledMapTileLayer.Cell();
+                cellTop.setTile(visualTop);
+                graphicsLayer.setCell(vx2, vy2, cellTop);
+            } else {
+                System.err.println("BusStop top tile not found (gid=" + (firstGid + localIdTop) + ")");
+            }
         }
 
         busStop.setPosition(x, y);
