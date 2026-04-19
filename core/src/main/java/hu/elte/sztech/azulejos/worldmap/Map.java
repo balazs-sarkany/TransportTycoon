@@ -68,14 +68,21 @@ public class Map
 
 
     }
+
     public Map(int width, int height)
     {
         this.width = width;
         this.height = height;
         tiles = new Tile[width][height];
 
-
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                tiles[x][y] = new Tile(x, y, 16, 16);
+                tiles[x][y].buildable = true; // default
+            }
+        }
     }
+
 
     public Tile getTile(int x, int y)
     {
@@ -126,6 +133,7 @@ public class Map
 
             for (Tile neighbor : getNeighbors(current)) {
                 if (!neighbor.hasLayer(LayerType.ROAD)) continue;
+                if (neighbor.isOccupied()) continue;
 
                 float tentative = gScore.getOrDefault(current, Float.MAX_VALUE) + 1;
 
@@ -407,6 +415,7 @@ public class Map
 
 
     public void removeForestVisual(int x, int y) {
+        if (forestVisualLayer == null) return;  // TESZT MÓD → nincs grafika
         forestVisualLayer.setCell(x, y, null);
     }
 
@@ -417,6 +426,8 @@ public class Map
             {81, 82},
             {75, 76}
         };
+
+        if (forestVisualLayer == null) return; // TESZT MÓD
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 2; col++) {
