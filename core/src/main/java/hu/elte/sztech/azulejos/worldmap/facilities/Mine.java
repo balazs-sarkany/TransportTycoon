@@ -8,5 +8,7 @@ public class Mine extends Facility {
         this.productionAmount = 4;
         this.capacity = 50;
         this.currentLoad = 0;
+        this.productionInterval = 1f;
+        this.productionAmount = 5;
     }
 }

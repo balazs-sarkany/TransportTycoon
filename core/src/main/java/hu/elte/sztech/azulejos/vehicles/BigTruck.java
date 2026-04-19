@@ -1,8 +1,8 @@
 package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.worldmap.City;
-import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
-import hu.elte.sztech.azulejos.worldmap.facilities.Material;
+import hu.elte.sztech.azulejos.worldmap.*;
+import hu.elte.sztech.azulejos.worldmap.facilities.*;
 
 public class BigTruck extends Vehicle
 {
@@ -10,13 +10,15 @@ public class BigTruck extends Vehicle
     protected static final int DEFAULT_CAPACITY = 30;
     protected static final int DEFAULT_MAINTENANCECOST = 15;
 
-    protected final Material material;
-    protected Facility a;
-    protected City b;
+    public final Material material;
+    public Sprite a;
+    public Factory b;
 
-    private boolean headingToCity = false;
+    private boolean headingToFactory = false;
 
-    public BigTruck(Material material, Facility from, City to)
+    public Tile factoryTile;
+
+    public BigTruck(Material material, Sprite from, Factory to)
     {
         super(from != null ? from.getX() : 0, from != null ? from.getY() : 0);
         this.material = material;
@@ -26,6 +28,7 @@ public class BigTruck extends Vehicle
         this.speed = DEFAULT_SPEED;
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
+        this.price = 2100;
     }
     private void pickup()
     {
@@ -34,32 +37,47 @@ public class BigTruck extends Vehicle
         int spaceLeft = this.capacity - this.currentLoad;
 
         if (spaceLeft > 0) {
-            int takenAmount = a.extractMaterials(spaceLeft);
-            this.currentLoad += takenAmount;
-            System.out.println("Big Truck picked up " + takenAmount + " pieces. Current load: " + this.currentLoad);
+            if (a instanceof Facility) {
+                int takenAmount = ((Facility) a).extractMaterials(spaceLeft);
+                this.currentLoad += takenAmount;
+                System.out.println("Big Truck picked up " + takenAmount + " pieces. Current load: " + this.currentLoad);
+            } else if (a instanceof Forest) {
+                Forest forest = (Forest) a;
+                int takenAmount = Math.min(forest.currentLoad, spaceLeft);
+                forest.currentLoad -= takenAmount;
+                this.currentLoad += takenAmount;
+                System.out.println("Big Truck picked up " + takenAmount + " pieces from forest. Current load: " + this.currentLoad);
+            }
         }
     }
     private void unload()
     {
-        if (this.currentLoad > 0) {
-            int revenue = this.currentLoad * this.material.value;
-
-            hu.elte.sztech.azulejos.core.Player.addMoney(revenue);
-
-            System.out.println("Big truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
+        if (this.currentLoad > 0 && b != null) {
+            b.receiveMaterials(this.currentLoad);
+            System.out.println("Big truck unloaded " + this.currentLoad + " pieces to factory.");
             this.currentLoad = 0;
         }
     }
 
     @Override
     protected void onDestinationReached() {
-        if (headingToCity) {
+        //System.out.println("onDestinationReached - headingToFactory: " + headingToFactory);
+        //System.out.println("arrivalTile: " + (arrivalTile != null ? arrivalTile.getX() + ", " + arrivalTile.getY() : "null"));
+        //System.out.println("factoryTile: " + (factoryTile != null ? factoryTile.getX() + ", " + factoryTile.getY() : "null"));
+        if (headingToFactory) {
             unload();
-            headingToCity = false;
+            headingToFactory = false;
+            if (arrivalTile != null) endTile = arrivalTile;
         } else {
             pickup();
-            headingToCity = true;
+            headingToFactory = true;
+            if (factoryTile != null) endTile = factoryTile;
         }
     }
+
+    public void setDestinationFactory(Factory factory) {
+        this.b = factory;
+    }
+
 }
 

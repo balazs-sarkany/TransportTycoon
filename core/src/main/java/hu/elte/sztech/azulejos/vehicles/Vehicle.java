@@ -3,6 +3,8 @@ package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Tile;
+import hu.elte.sztech.azulejos.worldmap.*;
+import java.util.Collections;
 
 import java.util.List;
 
@@ -37,7 +39,11 @@ public abstract class Vehicle
     public int age = 0;
     public int repairCount = 0;
 
+    public Tile arrivalTile;
 
+    protected float loadingTimer = 0f;
+    protected static final float LOADING_DURATION = 2f;
+    protected boolean isLoading = false;
 
     public Vehicle(int gridX, int gridY)
     {
@@ -49,11 +55,27 @@ public abstract class Vehicle
     {
         if (path == null || path.isEmpty()) {
             if (startTile != null && endTile != null) {
-                Tile temp = startTile;
-                startTile = endTile;
-                endTile = temp;
-                path = map.findShortestPath(startTile, endTile);
-                onDestinationReached();
+                if (!isLoading)
+                {
+                    isLoading = true;
+                    loadingTimer = 0f;
+                }
+
+                loadingTimer += delta;
+
+                if (loadingTimer >= LOADING_DURATION) {
+                    isLoading = false;
+                    loadingTimer = 0f;
+                    onDestinationReached();
+
+                    startTile = map.getTile((int)gridX, (int)gridY);
+
+                    path = map.findShortestPath(startTile, endTile);
+                    if (path.isEmpty()) {
+                        path = map.findShortestPath(endTile, startTile);
+                        Collections.reverse(path);
+                    }
+                }
             }
             return;
         }
@@ -90,6 +112,11 @@ public abstract class Vehicle
         // TODO
     }
     protected void onDestinationReached() {
+    }
+
+    public int getSellPrice() {
+        float ratio = Math.max(0.10f, 0.60f - age * 0.05f);
+        return Math.max(1, Math.round(price * ratio));
     }
 
 }

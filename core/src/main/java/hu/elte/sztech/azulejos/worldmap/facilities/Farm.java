@@ -8,5 +8,7 @@ public class Farm extends Facility {
         this.productionAmount = 5;
         this.capacity = 60;
         this.currentLoad = 0;
+        this.productionInterval = 1f;
+        this.productionAmount = 4;
     }
 }

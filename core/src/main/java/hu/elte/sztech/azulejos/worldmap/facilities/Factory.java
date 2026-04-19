@@ -9,4 +9,9 @@ public class Factory extends Facility {
         this.capacity = 55;
         this.currentLoad = 0;
     }
+
+    public void receiveMaterials(int amount) {
+        this.currentLoad += amount;
+        if (this.currentLoad > this.capacity) this.currentLoad = this.capacity;
+    }
 }

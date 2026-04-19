@@ -28,6 +28,7 @@ public class Taxi extends Vehicle
         this.speed = DEFAULT_SPEED;
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
+        this.price = 1400;
     }
 
     public void onBoarding(List<Passenger> passengers)

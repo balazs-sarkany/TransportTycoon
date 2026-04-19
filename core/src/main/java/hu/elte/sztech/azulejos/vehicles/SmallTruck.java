@@ -3,6 +3,7 @@ package hu.elte.sztech.azulejos.vehicles;
 import hu.elte.sztech.azulejos.worldmap.facilities.Material;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 import hu.elte.sztech.azulejos.worldmap.City;
+import hu.elte.sztech.azulejos.worldmap.*;
 
 public class SmallTruck extends Vehicle
 {
@@ -11,8 +12,10 @@ public class SmallTruck extends Vehicle
     protected static final int DEFAULT_MAINTENANCECOST = 8;
 
     protected final Material material;
-    protected Facility a;
+    public Facility a;
     protected City b;
+
+    public Tile cityTile;
 
     private boolean headingToCity = false;
 
@@ -26,10 +29,13 @@ public class SmallTruck extends Vehicle
         this.speed = DEFAULT_SPEED;
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
+        this.price = 1700;
     }
 
     private void pickup()
     {
+        if (a == null) return;
+
         int spaceLeft = this.capacity - this.currentLoad;
 
         if (spaceLeft > 0) {
@@ -45,7 +51,7 @@ public class SmallTruck extends Vehicle
 
             hu.elte.sztech.azulejos.core.Player.addMoney(revenue);
 
-            System.out.println("Big truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
+            System.out.println("Small truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
             this.currentLoad = 0;
         }
     }
@@ -55,9 +61,11 @@ public class SmallTruck extends Vehicle
         if (headingToCity) {
             unload();
             headingToCity = false;
+            if (arrivalTile != null) endTile = arrivalTile;
         } else {
             pickup();
             headingToCity = true;
+            if (cityTile != null) endTile = cityTile;
         }
     }
 }
