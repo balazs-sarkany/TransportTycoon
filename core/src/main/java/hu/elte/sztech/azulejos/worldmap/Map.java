@@ -158,6 +158,10 @@ public class Map
         return path;
     }
 
+    public boolean isConnected(Tile from, Tile to) {
+        return !findShortestPath(from, to).isEmpty();
+    }
+
     private float heuristic(Tile a, Tile b) {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
     }
@@ -220,11 +224,13 @@ public class Map
                 case "City":
                     City city = new City(x, y, w, h);
 
-                    // VEHICLE SPAWN POINT
+                    // VEHICLE SPAWN POINTS
                     Integer spawnX = props.get("spawnX", Integer.class);
                     Integer spawnY = props.get("spawnY", Integer.class);
                     Integer spawnDirX = props.get("spawnDirX", Integer.class);
                     Integer spawnDirY = props.get("spawnDirY", Integer.class);
+                    Integer arrivalX = props.get("arrivalX", Integer.class);
+                    Integer arrivalY = props.get("arrivalY", Integer.class);
 
                     if (spawnX != null && spawnY != null) {
                         city.spawnX = spawnX;
@@ -234,6 +240,11 @@ public class Map
                     if (spawnDirX != null && spawnDirY != null) {
                         city.spawnDirX = spawnDirX;
                         city.spawnDirY = spawnDirY;
+                    }
+
+                    if (arrivalX != null && arrivalY != null) {
+                        city.arrivalX = arrivalX;
+                        city.arrivalY = arrivalY;
                     }
 
 
@@ -247,6 +258,25 @@ public class Map
 
                 case "Farm":
                     Farm farm = new Farm(x, y, w, h);
+
+                    // VEHICLE SPAWN POINTS
+                    Integer farmSpawnX = props.get("spawnX", Integer.class);
+                    Integer farmSpawnY = props.get("spawnY", Integer.class);
+                    Integer farmSpawnDirX = props.get("spawnDirX", Integer.class);
+                    Integer farmSpawnDirY = props.get("spawnDirY", Integer.class);
+                    Integer farmArrivalX = props.get("arrivalX", Integer.class);
+                    Integer farmArrivalY = props.get("arrivalY", Integer.class);
+
+                    if (farmSpawnX != null) farm.spawnX = farmSpawnX;
+                    if (farmSpawnY != null) farm.spawnY = farmSpawnY;
+                    if (farmSpawnDirX != null) farm.spawnDirX = farmSpawnDirX;
+                    if (farmSpawnDirY != null) farm.spawnDirY = farmSpawnDirY;
+                    if (farmArrivalX != null) farm.arrivalX = farmArrivalX;
+                    if (farmArrivalY != null) farm.arrivalY = farmArrivalY;
+
+                    String farmMaterialType = props.get("materialType", String.class);
+                    if (farmMaterialType != null) farm.materialType = farmMaterialType;
+
                     facilities.add(farm);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -257,6 +287,25 @@ public class Map
 
                 case "Mine":
                     Mine mine = new Mine(x, y, w, h);
+
+                    //VEHICLE SPAWN POINTS
+                    Integer mineSpawnX = props.get("spawnX", Integer.class);
+                    Integer mineSpawnY = props.get("spawnY", Integer.class);
+                    Integer mineSpawnDirX = props.get("spawnDirX", Integer.class);
+                    Integer mineSpawnDirY = props.get("spawnDirY", Integer.class);
+                    Integer mineArrivalX = props.get("arrivalX", Integer.class);
+                    Integer mineArrivalY = props.get("arrivalY", Integer.class);
+
+                    if (mineSpawnX != null) mine.spawnX = mineSpawnX;
+                    if (mineSpawnY != null) mine.spawnY = mineSpawnY;
+                    if (mineSpawnDirX != null) mine.spawnDirX = mineSpawnDirX;
+                    if (mineSpawnDirY != null) mine.spawnDirY = mineSpawnDirY;
+                    if (mineArrivalX != null) mine.arrivalX = mineArrivalX;
+                    if (mineArrivalY != null) mine.arrivalY = mineArrivalY;
+
+                    String mineMaterialType = props.get("materialType", String.class);
+                    if (mineMaterialType != null) mine.materialType = mineMaterialType;
+
                     facilities.add(mine);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -267,6 +316,25 @@ public class Map
 
                 case "Factory":
                     Factory factory = new Factory(x, y, w, h );
+
+                    // VEHICLE SPAWN POINTS
+                    Integer factorySpawnX = props.get("spawnX", Integer.class);
+                    Integer factorySpawnY = props.get("spawnY", Integer.class);
+                    Integer factorySpawnDirX = props.get("spawnDirX", Integer.class);
+                    Integer factorySpawnDirY = props.get("spawnDirY", Integer.class);
+                    Integer factoryArrivalX = props.get("arrivalX", Integer.class);
+                    Integer factoryArrivalY = props.get("arrivalY", Integer.class);
+
+                    if (factorySpawnX != null) factory.spawnX = factorySpawnX;
+                    if (factorySpawnY != null) factory.spawnY = factorySpawnY;
+                    if (factorySpawnDirX != null) factory.spawnDirX = factorySpawnDirX;
+                    if (factorySpawnDirY != null) factory.spawnDirY = factorySpawnDirY;
+                    if (factoryArrivalX != null) factory.arrivalX = factoryArrivalX;
+                    if (factoryArrivalY != null) factory.arrivalY = factoryArrivalY;
+
+                    String factoryMaterialType = props.get("materialType", String.class);
+                    if (factoryMaterialType != null) factory.materialType = factoryMaterialType;
+
                     facilities.add(factory);
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h; ty++) {
@@ -282,6 +350,26 @@ public class Map
                     forest.isRemovable = isRemovable;
                     forest.treeCount = 1;
                     forest.removeCost = forest.treeCount * GameEngine.treeRemoveCost;
+
+                    // VEHICLE SPAWN POINTS
+                    if (!isRemovable) {
+                        Integer forestSpawnX = props.get("spawnX", Integer.class);
+                        Integer forestSpawnY = props.get("spawnY", Integer.class);
+                        Integer forestSpawnDirX = props.get("spawnDirX", Integer.class);
+                        Integer forestSpawnDirY = props.get("spawnDirY", Integer.class);
+                        Integer forestArrivalX = props.get("arrivalX", Integer.class);
+                        Integer forestArrivalY = props.get("arrivalY", Integer.class);
+
+                        if (forestSpawnX != null) forest.spawnX = forestSpawnX;
+                        if (forestSpawnY != null) forest.spawnY = forestSpawnY;
+                        if (forestSpawnDirX != null) forest.spawnDirX = forestSpawnDirX;
+                        if (forestSpawnDirY != null) forest.spawnDirY = forestSpawnDirY;
+                        if (forestArrivalX != null) forest.arrivalX = forestArrivalX;
+                        if (forestArrivalY != null) forest.arrivalY = forestArrivalY;
+
+                        String forestMaterialType = props.get("materialType", String.class);
+                        if (forestMaterialType != null) forest.materialType = forestMaterialType;
+                    }
 
                     for (int tx = x; tx < x + w; tx++) {
                         for (int ty = y; ty < y + h+ 1; ty++) {

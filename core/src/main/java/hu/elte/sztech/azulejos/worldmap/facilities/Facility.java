@@ -6,7 +6,7 @@ import hu.elte.sztech.azulejos.core.Timer;
 
 public abstract class Facility extends Sprite {
 
-    // protected int price;
+    //protected int price;
     protected int productionAmount;
     protected boolean connectedToCity;
     protected int capacity;
@@ -14,6 +14,15 @@ public abstract class Facility extends Sprite {
 
     protected float productionCounter = 0f; // ido a termeles ota
     protected float productionInterval = 1f; // milyen gyakran termel
+
+    public int spawnX = -1;
+    public int spawnY = -1;
+    public int spawnDirX = 1;
+    public int spawnDirY = 0;
+    public int arrivalX = -1;
+    public int arrivalY = -1;
+
+    public String materialType = "";
 
     public Facility(int x, int y, int w, int h)
     {
@@ -37,5 +46,11 @@ public abstract class Facility extends Sprite {
             if (currentLoad > capacity) currentLoad = capacity;
             productionCounter = 0;
         }
+    }
+
+    public int extractMaterials(int maxAmountRequested) {
+        int amountToTake = Math.min(this.currentLoad, maxAmountRequested);
+        this.currentLoad -= amountToTake;
+        return amountToTake;
     }
 }

@@ -53,6 +53,7 @@ public abstract class Vehicle
                 startTile = endTile;
                 endTile = temp;
                 path = map.findShortestPath(startTile, endTile);
+                onDestinationReached();
             }
             return;
         }
@@ -88,4 +89,7 @@ public abstract class Vehicle
     {
         // TODO
     }
+    protected void onDestinationReached() {
+    }
+
 }

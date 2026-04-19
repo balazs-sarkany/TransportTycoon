@@ -3,12 +3,11 @@ package hu.elte.sztech.azulejos.ui;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -19,6 +18,11 @@ import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
 import hu.elte.sztech.azulejos.worldmap.Forest;
+import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
+import hu.elte.sztech.azulejos.vehicles.Bus;
+import hu.elte.sztech.azulejos.vehicles.BigTruck;
+import hu.elte.sztech.azulejos.vehicles.Taxi;
+import hu.elte.sztech.azulejos.vehicles.SmallTruck;
 
 public class GameScreen implements Screen
 {
@@ -30,12 +34,14 @@ public class GameScreen implements Screen
     private Map map;
 
     // MINIMAP NECESSITIES
-    private Texture minimapTexture;
     private static final int MINIMAP_X = 10;
     private static final int MINIMAP_Y = 10;
-    private int MINIMAP_W ;
+    private static final int MINIMAP_W = 200;
     private int MINIMAP_H;
 
+    private FrameBuffer minimapFbo;
+    private TextureRegion     minimapRegion;
+    private OrthographicCamera minimapCamera;
     private BitmapFont font;
     private Texture roadTexture;
     private Texture garageTextrue;
@@ -50,8 +56,11 @@ public class GameScreen implements Screen
     private int uniqueID = 0;
 
     // VEHICLES
-    Texture spriteSheet;
-    TextureRegion carRegion;
+    private Texture spriteSheet;
+    private TextureRegion bigTruckRegion;
+    private TextureRegion taxiRegion;
+    private TextureRegion busRegion;
+    private TextureRegion smallTruckRegion;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -71,10 +80,18 @@ public class GameScreen implements Screen
         shapeRenderer = new ShapeRenderer();
 
         // MINIMAP
-        minimapTexture = new Texture("assets/mainmap.png");
-        float minimapRatio = (float) minimapTexture.getWidth() / minimapTexture.getHeight();
-        MINIMAP_W = 200;
-        MINIMAP_H = (int)(MINIMAP_W / minimapRatio);
+        float mapPixelW = map.getWidth()  * GameEngine.TILE_SIZE;
+        float mapPixelH = map.getHeight() * GameEngine.TILE_SIZE;
+        MINIMAP_H = (int)(MINIMAP_W * (mapPixelH / mapPixelW));
+
+        minimapCamera = new OrthographicCamera();
+        minimapCamera.setToOrtho(false, mapPixelW, mapPixelH);
+        minimapCamera.position.set(mapPixelW / 2f, mapPixelH / 2f, 0);
+        minimapCamera.update();
+
+        minimapFbo    = new FrameBuffer(Pixmap.Format.RGBA8888, MINIMAP_W, MINIMAP_H, false);
+        minimapRegion = new TextureRegion(minimapFbo.getColorBufferTexture());
+        minimapRegion.flip(false, true);
 
         // FONT
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(
@@ -91,9 +108,26 @@ public class GameScreen implements Screen
 
         // VEHICLES
         spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
-        carRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
-
+        smallTruckRegion = new TextureRegion(spriteSheet, 196, 680, 64, 37);
+        taxiRegion = new TextureRegion(spriteSheet, 194, 583, 72, 37);
+        busRegion = new TextureRegion(spriteSheet, 26, 674, 93, 41);
+        bigTruckRegion = new TextureRegion(spriteSheet, 26, 580, 97, 38);
     }
+
+    private void renderToMinimap() {
+        minimapFbo.begin();
+
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        mapRenderer.setView(minimapCamera);
+        mapRenderer.render();
+
+        minimapFbo.end();
+
+        Gdx.gl.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
 
     @Override
     public void show() {
@@ -145,24 +179,21 @@ public class GameScreen implements Screen
 
 
         // ----------------- MINIMAP CLICK ------------------------
+        float mapPixelW = map.getWidth()  * GameEngine.TILE_SIZE;
+        float mapPixelH = map.getHeight() * GameEngine.TILE_SIZE;
+
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mouseX = Gdx.input.getX();
             int mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
-
             if (mouseX >= MINIMAP_X && mouseX <= MINIMAP_X + MINIMAP_W
                 && mouseY >= MINIMAP_Y && mouseY <= MINIMAP_Y + MINIMAP_H) {
-
                 float relX = (mouseX - MINIMAP_X) / (float) MINIMAP_W;
                 float relY = (mouseY - MINIMAP_Y) / (float) MINIMAP_H;
-
-                camera.position.set(
-                    relX * mapPixelWidth,
-                    relY * mapPixelHeight,
-                    0
-                );
+                camera.position.set(relX * mapPixelW, relY * mapPixelH, 0);
             }
         }
 
+        renderToMinimap();
 
         // DRAWING
         Gdx.gl.glClearColor(0, 0, 0, 1);
@@ -186,6 +217,13 @@ public class GameScreen implements Screen
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            TextureRegion region;
+            if (vehicle instanceof BigTruck) region = bigTruckRegion;
+            else if (vehicle instanceof SmallTruck) region = smallTruckRegion;
+            else if (vehicle instanceof Bus) region = busRegion;
+            else if (vehicle instanceof Taxi) region = taxiRegion;
+            else region = smallTruckRegion;
+
             float drawX = vehicle.gridX * GameEngine.TILE_SIZE;
             float drawY = vehicle.gridY * GameEngine.TILE_SIZE;
             float rotation = 0f;
@@ -203,7 +241,7 @@ public class GameScreen implements Screen
                 rotation = 90f;
             }
 
-            batch.draw(carRegion,
+            batch.draw(region,
                 drawX, drawY,
                 GameEngine.TILE_SIZE / 2f, GameEngine.TILE_SIZE / 2f,
                 drawW, drawH,
@@ -213,14 +251,28 @@ public class GameScreen implements Screen
         batch.end();
 
 
-
-
-
-
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+
+        // MINIMAP kirajzolása (FBO textúra)
         batch.begin();
-        batch.draw(minimapTexture, MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
+        batch.draw(minimapRegion, MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
         batch.end();
+
+        // MINIMAP keret + piros nézőpont-jelző
+        float mmScaleX = MINIMAP_W / mapPixelW;
+        float mmScaleY = MINIMAP_H / mapPixelH;
+        float camRectW = camera.viewportWidth  * camera.zoom * mmScaleX;
+        float camRectH = camera.viewportHeight * camera.zoom * mmScaleY;
+        float camRectX = MINIMAP_X + (camera.position.x - camera.viewportWidth  * camera.zoom / 2f) * mmScaleX;
+        float camRectY = MINIMAP_Y + (camera.position.y - camera.viewportHeight * camera.zoom / 2f) * mmScaleY;
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+        shapeRenderer.setColor(Color.WHITE);
+        shapeRenderer.rect(MINIMAP_X, MINIMAP_Y, MINIMAP_W, MINIMAP_H);
+        shapeRenderer.setColor(Color.RED);
+        shapeRenderer.rect(camRectX, camRectY, camRectW, camRectH);
+        shapeRenderer.end();
 
         // UPPER LEFT CORNER
         batch.begin();
@@ -436,6 +488,12 @@ public class GameScreen implements Screen
                     System.out.println("Cannot place Bus Stop here.");
                 }
             }
+
+        }
+
+        // ------------------ PRODUCE SECTION ----------------
+        for (Facility f : map.getFacilities()) {
+            f.produce(v, gameEngine.getGameTimer());
         }
 
         // ---------- MINIMAP CAMERA AND FRAME --------------------
@@ -454,13 +512,18 @@ public class GameScreen implements Screen
         shapeRenderer.rect(camX, camY, camW, camH);
         shapeRenderer.end();
     }
-
+    public Map getMap() {return map;}
     @Override
     public void resize(int i, int i1) {
         // RESIZABLE WINDOW
         camera.viewportWidth = i;
         camera.viewportHeight = i1;
         camera.update();
+
+        if (minimapFbo != null) minimapFbo.dispose();
+        minimapFbo    = new FrameBuffer(Pixmap.Format.RGBA8888, MINIMAP_W, MINIMAP_H, false);
+        minimapRegion = new TextureRegion(minimapFbo.getColorBufferTexture());
+        minimapRegion.flip(false, true);
     }
 
     @Override
@@ -480,10 +543,14 @@ public class GameScreen implements Screen
 
     @Override
     public void dispose() {
-        minimapTexture.dispose();
+        minimapFbo.dispose();
         mapRenderer.dispose();
         font.dispose();
         roadTexture.dispose();
+        garageTextrue.dispose();
+        busStopTexture.dispose();
+        spriteSheet.dispose();
         batch.dispose();
+        shapeRenderer.dispose();
     }
 }

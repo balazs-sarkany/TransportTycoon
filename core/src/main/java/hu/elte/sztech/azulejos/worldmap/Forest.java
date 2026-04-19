@@ -8,8 +8,17 @@ public class Forest extends Sprite {
     public boolean isRemovable;
     public int removeCost;
 
+    public int spawnX = -1;
+    public int spawnY = -1;
+    public int spawnDirX = 1;
+    public int spawnDirY = 0;
+    public int arrivalX = -1;
+    public int arrivalY = -1;
+
     private float spreadTimer = 0f;
     private static final float SPREAD_INTERVAL = 15f; // 15 másodperc
+
+    public String materialType = "";
 
     public Forest(int x, int y, int w, int h) {
         super(x, y, w, h);

@@ -14,9 +14,11 @@ public class BigTruck extends Vehicle
     protected Facility a;
     protected City b;
 
+    private boolean headingToCity = false;
+
     public BigTruck(Material material, Facility from, City to)
     {
-        super(from.getX(), from.getY());
+        super(from != null ? from.getX() : 0, from != null ? from.getY() : 0);
         this.material = material;
         this.a = from;
         this.b = to;
@@ -25,13 +27,39 @@ public class BigTruck extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
     }
-    private void pickup(int amount)
+    private void pickup()
     {
-        // TODO
+        if (a == null) return;
+
+        int spaceLeft = this.capacity - this.currentLoad;
+
+        if (spaceLeft > 0) {
+            int takenAmount = a.extractMaterials(spaceLeft);
+            this.currentLoad += takenAmount;
+            System.out.println("Big Truck picked up " + takenAmount + " pieces. Current load: " + this.currentLoad);
+        }
     }
-    private void unload(int amount)
+    private void unload()
     {
-        // TODO
+        if (this.currentLoad > 0) {
+            int revenue = this.currentLoad * this.material.value;
+
+            hu.elte.sztech.azulejos.core.Player.addMoney(revenue);
+
+            System.out.println("Big truck unloaded " + this.currentLoad + " pieces. Profit: " + revenue);
+            this.currentLoad = 0;
+        }
+    }
+
+    @Override
+    protected void onDestinationReached() {
+        if (headingToCity) {
+            unload();
+            headingToCity = false;
+        } else {
+            pickup();
+            headingToCity = true;
+        }
     }
 }
 

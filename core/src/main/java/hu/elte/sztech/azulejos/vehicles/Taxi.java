@@ -1,8 +1,12 @@
 package hu.elte.sztech.azulejos.vehicles;
 
+import hu.elte.sztech.azulejos.core.GameEngine;
+import hu.elte.sztech.azulejos.core.Player;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
+import hu.elte.sztech.azulejos.worldmap.Map;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class Taxi extends Vehicle
@@ -14,6 +18,7 @@ public class Taxi extends Vehicle
     protected List<Passenger> passengers;
     protected List<BusStop> stops;
 
+    private int currentStopIndex = 0;
     public Taxi(int gridX, int gridY)
     {
         super(gridX, gridY);
@@ -25,12 +30,54 @@ public class Taxi extends Vehicle
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
     }
 
-    public void onBoarding(Passenger[] passengers)
+    public void onBoarding(List<Passenger> passengers)
     {
-        // TODO
+        BusStop currentStop = stops.get(currentStopIndex);
+        List<Passenger> waiting = currentStop.getWaitingPassengers();
+        Iterator<Passenger> it = waiting.iterator();
+
+        while (it.hasNext() && passengers.size() < capacity) {
+            Passenger p = it.next();
+            passengers.add(p);
+            it.remove();
+        }
     }
-    public void offBoarding(Passenger[] passengers)
+    public void offBoarding()
     {
-        // TODO
+        int droppedOffCount = 0;
+        BusStop currentStop = stops.get(currentStopIndex);
+        Iterator<Passenger> it = passengers.iterator();
+        while (it.hasNext()) {
+            Passenger p = it.next();
+            if (p.getTarget() == currentStop) {
+                it.remove();
+                droppedOffCount++;
+            }
+        }
+
+        if (droppedOffCount > 0) {
+            int revenue = droppedOffCount * 5;
+            Player.addMoney(revenue);
+            System.out.println("Got off " + droppedOffCount + " passengers. Profit: " + revenue);
+        }
+    }
+
+    @Override
+    protected void onDestinationReached() {
+        List<BusStop> stops = GameEngine.player.busStops;
+
+        if (stops == null || stops.size() < 2) return;
+
+        BusStop currentStop = stops.get(currentStopIndex);
+        offBoarding();
+        onBoarding(currentStop.getWaitingPassengers());
+
+        currentStopIndex = (currentStopIndex + 1) % stops.size();
+        BusStop nextStop = stops.get(currentStopIndex);
+
+        Map map = GameEngine.currentMap;
+        this.startTile = map.getTile((int)this.gridX, (int)this.gridY);
+        this.endTile = map.getTile(nextStop.getX(), nextStop.getY());
+        this.path = map.findShortestPath(this.startTile, this.endTile);
     }
 }
