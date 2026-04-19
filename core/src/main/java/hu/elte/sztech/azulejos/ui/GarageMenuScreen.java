@@ -17,15 +17,21 @@ import hu.elte.sztech.azulejos.vehicles.Taxi;
 import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.RepairShop;
+import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
+import hu.elte.sztech.azulejos.worldmap.facilities.Farm;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 import hu.elte.sztech.azulejos.worldmap.facilities.Material;
 import hu.elte.sztech.azulejos.worldmap.facilities.Materials;
+import hu.elte.sztech.azulejos.worldmap.facilities.Mine;
+import hu.elte.sztech.azulejos.worldmap.Forest;
+import hu.elte.sztech.azulejos.worldmap.Sprite;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class GarageMenuScreen {
 
-    public enum MenuState { CLOSED, MAIN, BUY, SELL, BUY_SELECT_FROM, BUY_SELECT_TO }
+    public enum MenuState { CLOSED, MAIN, BUY, SELL, BUY_SELECT_FROM }
     private MenuState state = MenuState.CLOSED;
 
     private final GameEngine gameEngine;
@@ -133,11 +139,10 @@ public class GarageMenuScreen {
         batch.end();
 
         switch (state) {
-            case MAIN:            renderMain(px, py);                break;
-            case BUY:             renderBuy(px, py);                 break;
-            case SELL:            renderSell(px, py);                break;
-            case BUY_SELECT_FROM: renderFacilityList(px, py, true);  break;
-            case BUY_SELECT_TO:   renderFacilityList(px, py, false); break;
+            case MAIN:            renderMain(px, py);          break;
+            case BUY:             renderBuy(px, py);           break;
+            case SELL:            renderSell(px, py);          break;
+            case BUY_SELECT_FROM: renderFacilityList(px, py);  break;
         }
     }
 
@@ -145,8 +150,7 @@ public class GarageMenuScreen {
         switch (state) {
             case BUY:             return "BUY VEHICLES";
             case SELL:            return "SELL VEHICLES";
-            case BUY_SELECT_FROM: return "SELECT FROM (source)";
-            case BUY_SELECT_TO:   return "SELECT TO (destination)";
+            case BUY_SELECT_FROM: return "SELECT SOURCE";
             default:              return "GARAGE MENU";
         }
     }
@@ -286,11 +290,8 @@ public class GarageMenuScreen {
         drawCloseButton(px, py);
     }
 
-    /**
-     * @param selectingFrom  true  → FROM Facility lista
-     *                       false → TO   City lista
-     */
-    private void renderFacilityList(int px, int py, boolean selectingFrom) {
+
+    private void renderFacilityList(int px, int py) {
         int sw = Gdx.graphics.getWidth(), sh = Gdx.graphics.getHeight();
 
         int rowH   = 36;
@@ -301,22 +302,12 @@ public class GarageMenuScreen {
         batch.getProjectionMatrix().setToOrtho2D(0, 0, sw, sh);
         batch.begin();
         smallFont.setColor(Color.CYAN);
-        if (selectingFrom) {
-            smallFont.draw(batch,
+        smallFont.draw(batch,
                 "Buying: " + BUY_LABELS[pendingVehicleIndex].split("\n")[0],
                 px + 14, listY0 + 10);
-        } else {
-            String fromLabel = pendingFrom != null
-                ? pendingFrom.getClass().getSimpleName()
-                + " [" + pendingFrom.getX() + "," + pendingFrom.getY() + "]"
-                : "?";
-            smallFont.draw(batch, "From: " + fromLabel, px + 14, listY0 + 10);
-        }
         batch.end();
 
-        List<?> items = selectingFrom
-            ? gameEngine.getMap().getFacilities()
-            : (List<?>) gameEngine.getMap().getCities();
+        List<Sprite> items = getFilteredSources();
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -325,9 +316,7 @@ public class GarageMenuScreen {
             batch.getProjectionMatrix().setToOrtho2D(0, 0, sw, sh);
             batch.begin();
             font.setColor(Color.LIGHT_GRAY);
-            font.draw(batch,
-                selectingFrom ? "No facilities found." : "No cities found.",
-                listX, listY0 - 10);
+            font.draw(batch, "No facilities found.", listX, listY0 - 10);
             batch.end();
         } else {
             int maxVisible = (PANEL_H - HEADER_H - 80) / rowH;
@@ -352,16 +341,9 @@ public class GarageMenuScreen {
             batch.begin();
             for (int i = 0; i < Math.min(items.size(), maxVisible); i++) {
                 int rowY = listY0 - (i + 1) * rowH;
-                String label;
-                if (selectingFrom) {
-                    Facility f = (Facility) items.get(i);
-                    label = (i + 1) + ". " + f.getClass().getSimpleName()
-                        + "  [" + f.getX() + "," + f.getY() + "]";
-                } else {
-                    City c = (City) items.get(i);
-                    label = (i + 1) + ". " + c.spawnX
-                        + "  [" + c.getX() + "," + c.getY() + "]"; // TODO ITT A NAME FOG KELLENI
-                }
+                Sprite s = items.get(i);
+                String label = (i + 1) + ". " + s.getClass().getSimpleName()
+                    + "  [" + s.getX() + "," + s.getY() + "]";
                 smallFont.setColor(Color.WHITE);
                 smallFont.draw(batch, label, listX + 8, rowY + rowH - 10);
                 smallFont.setColor(Color.GREEN);
@@ -379,10 +361,27 @@ public class GarageMenuScreen {
         drawCloseButton(px, py);
     }
 
+    private List<Sprite> getFilteredSources() {
+        List<Sprite> filtered = new ArrayList<>();
+        if (pendingVehicleIndex == 0) {
+            for (Facility f : gameEngine.getMap().getFacilities()) {
+                if (f instanceof Factory || f instanceof Farm) filtered.add(f);
+            }
+        } else {
+            for (Facility f : gameEngine.getMap().getFacilities()) {
+                if (f instanceof Mine) filtered.add(f);
+            }
+            for (Forest f : gameEngine.getMap().getForests()) {
+                if (!f.isRemovable) filtered.add(f);
+            }
+        }
+        return filtered;
+    }
+
+
     private boolean handleInput() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             if      (state == MenuState.MAIN)            close();
-            else if (state == MenuState.BUY_SELECT_TO)   state = MenuState.BUY_SELECT_FROM;
             else if (state == MenuState.BUY_SELECT_FROM) { resetPending(); state = MenuState.BUY; }
             else                                          state = MenuState.MAIN;
             return true;
@@ -407,7 +406,6 @@ public class GarageMenuScreen {
             case BUY:             handleBuyClick(px, py, mx, my);   break;
             case SELL:            handleSellClick(px, py, mx, my);  break;
             case BUY_SELECT_FROM: handleFromClick(px, py, mx, my);  break;
-            case BUY_SELECT_TO:   handleToClick(px, py, mx, my);    break;
         }
         return true;
     }
@@ -456,7 +454,7 @@ public class GarageMenuScreen {
             resetPending(); state = MenuState.BUY; return;
         }
 
-        List<Facility> facilities = gameEngine.getMap().getFacilities();
+        List<Sprite> facilities = getFilteredSources();
         int rowH       = 36;
         int listY0     = py + PANEL_H - HEADER_H - 16;
         int listX      = px + 16;
@@ -467,35 +465,12 @@ public class GarageMenuScreen {
             int rowY    = listY0 - (i + 1) * rowH;
             int selectX = listX + listW - 80;
             if (mx >= selectX && mx <= listX + listW && my >= rowY && my <= rowY + rowH - 4) {
-                pendingFrom = facilities.get(i);
-                state = MenuState.BUY_SELECT_TO;
+                finalizeTruckPurchase(pendingVehicleIndex, BUY_PRICES[pendingVehicleIndex], facilities.get(i));
                 return;
             }
         }
     }
 
-    private void handleToClick(int px, int py, int mx, int my) {
-        if (my >= py + 14 && my <= py + 30 && mx >= px + 14 && mx <= px + 90) {
-            state = MenuState.BUY_SELECT_FROM; return;
-        }
-
-        List<City> cities = gameEngine.getMap().getCities();
-        int rowH       = 36;
-        int listY0     = py + PANEL_H - HEADER_H - 16;
-        int listX      = px + 16;
-        int listW      = PANEL_W - 32;
-        int maxVisible = (PANEL_H - HEADER_H - 80) / rowH;
-
-        for (int i = 0; i < Math.min(cities.size(), maxVisible); i++) {
-            int rowY    = listY0 - (i + 1) * rowH;
-            int selectX = listX + listW - 80;
-            if (mx >= selectX && mx <= listX + listW && my >= rowY && my <= rowY + rowH - 4) {
-                finalizeTruckPurchase(pendingVehicleIndex, BUY_PRICES[pendingVehicleIndex],
-                    pendingFrom, cities.get(i));
-                return;
-            }
-        }
-    }
 
     private void handleSellClick(int px, int py, int mx, int my) {
         if (my >= py + 14 && my <= py + 30 && mx >= px + 14 && mx <= px + 90) {
@@ -523,31 +498,46 @@ public class GarageMenuScreen {
     }
 
 
-    /**
-     * Truck vásárlás befejezése FROM Facility és TO City kiválasztása után.
-     * A material típusa a Facility-ből automatikusan jön (WOOD alapértelmezett —
-     * cseréld le ha a Facility tárolja a saját anyagtípusát).
-     *
-     * Megjegyzés a SmallTruck-hoz: a jelenlegi konstruktora (Material, Facility, Facility)
-     * két Facility-t vár. Ha a TO mindig City, akkor vagy a SmallTruck konstruktorát
-     * kell bővíteni City-vel, vagy a TO-kiválasztó screent módosítsd Facility-listára.
-     */
-    private void finalizeTruckPurchase(int vehicleIdx, int price, Facility from, City to) {
-        Material material = new Material(Materials.WOOD, 10, from);
+    private void finalizeTruckPurchase(int vehicleIdx, int price, Sprite from) {
+        String matType = "";
+        int spawnX = 0, spawnY = 0, spawnDirX = 1, spawnDirY = 0;
+        int arrivalX = -1, arrivalY = -1;
+
+        if (from instanceof Facility) {
+            Facility f = (Facility) from;
+            matType = f.materialType;
+            spawnX = f.spawnX; spawnY = f.spawnY;
+            spawnDirX = f.spawnDirX; spawnDirY = f.spawnDirY;
+            arrivalX = f.arrivalX; arrivalY = f.arrivalY;
+        } else if (from instanceof Forest) {
+            Forest f = (Forest) from;
+            matType = f.materialType;
+            spawnX = f.spawnX; spawnY = f.spawnY;
+            spawnDirX = f.spawnDirX; spawnDirY = f.spawnDirY;
+            arrivalX = f.arrivalX; arrivalY = f.arrivalY;
+        }
+
+        Materials mat = matType.isEmpty() ? Materials.WOOD : Materials.valueOf(matType);
+        Material material = new Material(mat, mat.value, from);
 
         Vehicle newVehicle;
         if (vehicleIdx == 0) {
-            // SmallTruck: jelenleg Facility→Facility — ha csak City érhető el TO-nak,
-            // cseréld ki a konstruktort amikor SmallTruck megkapja a City-s változatot.
-            // Addig BigTruck-ként kezeljük (mindkettő anyagszállító):
-            newVehicle = new BigTruck(material, from, to);
+            newVehicle = new SmallTruck(material, (Facility) from, null);
         } else {
-            newVehicle = new BigTruck(material, from, to);
+            newVehicle = new BigTruck(material, from, null);
         }
 
         newVehicle.price = price;
-        newVehicle.gridX = activeShop.getX();
-        newVehicle.gridY = activeShop.getY();
+        newVehicle.gridX = spawnX != -1 ? spawnX : activeShop.getX();
+        newVehicle.gridY = spawnY != -1 ? spawnY : activeShop.getY();
+        newVehicle.directionX = spawnDirX;
+        newVehicle.directionY = spawnDirY;
+        newVehicle.arrivalTile = gameEngine.getMap().getTile(arrivalX, arrivalY);
+
+        if (newVehicle instanceof SmallTruck) {
+            ((SmallTruck) newVehicle).cityTile = gameEngine.getMap().findNearestCity(
+                gameEngine.getMap().getTile(spawnX, spawnY));
+        }
 
         gameEngine.getPlayer().vehicles.add(newVehicle);
         Player.addMoney(-price);

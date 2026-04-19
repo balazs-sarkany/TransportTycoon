@@ -24,6 +24,7 @@ import hu.elte.sztech.azulejos.vehicles.BigTruck;
 import hu.elte.sztech.azulejos.vehicles.Taxi;
 import hu.elte.sztech.azulejos.vehicles.SmallTruck;
 import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
+import hu.elte.sztech.azulejos.worldmap.RepairShop;
 
 public class GameScreen implements Screen
 {
@@ -114,6 +115,8 @@ public class GameScreen implements Screen
         taxiRegion = new TextureRegion(spriteSheet, 194, 583, 72, 37);
         busRegion = new TextureRegion(spriteSheet, 26, 674, 93, 41);
         bigTruckRegion = new TextureRegion(spriteSheet, 26, 580, 97, 38);
+
+        garageMenu = new GarageMenuScreen(gameEngine);
     }
 
     private void renderToMinimap() {

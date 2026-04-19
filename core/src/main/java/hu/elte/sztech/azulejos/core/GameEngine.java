@@ -140,7 +140,6 @@ public class GameEngine extends Game {
     public Player getPlayer() {
         return player;
     }
-    public Map getMap() {return currentMap;}
 
     public Map getMap() { return map; }
 
