@@ -22,6 +22,9 @@ public abstract class Facility extends Sprite {
     public int arrivalX = -1;
     public int arrivalY = -1;
 
+    public String materialType = "";
+    public String acceptedMaterial = "";
+
     public Facility(int x, int y, int w, int h)
     {
         super(x, y, w, h);

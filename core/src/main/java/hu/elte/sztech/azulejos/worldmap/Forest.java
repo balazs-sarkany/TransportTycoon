@@ -1,10 +1,12 @@
 package hu.elte.sztech.azulejos.worldmap;
 
+import hu.elte.sztech.azulejos.core.*;
+
 public class Forest extends Sprite {
 
     public int treeCount = 1;
     public final int maxTreeCount = 4;
-    public int production = 5;
+    public int production = 2;
     public boolean isRemovable;
     public int removeCost;
 
@@ -17,6 +19,14 @@ public class Forest extends Sprite {
 
     private float spreadTimer = 0f;
     private static final float SPREAD_INTERVAL = 15f; // 15 másodperc
+
+    public String materialType = "";
+    public int currentLoad = 0;
+
+    //PRODUCTION
+    private float productionCounter = 0f;
+    private float productionInterval = 1f;
+    public int capacity = 70;
 
     public Forest(int x, int y, int w, int h) {
         super(x, y, w, h);
@@ -50,6 +60,12 @@ public class Forest extends Sprite {
         } else {
             trySpread(map);
         }
+    }
+
+    public int extractMaterials(int amount) {
+        int taken = Math.min(currentLoad, amount);
+        currentLoad -= taken;
+        return taken;
     }
 
     private void trySpread(Map map) {
@@ -98,7 +114,21 @@ public class Forest extends Sprite {
         return true;
     }
 
+    public void produce(float delta, Timer timer) {
+        if (timer.getStatus() == TimeStat.PAUSED) return;
 
+        float speedMultiplier = 1.0f;
+        if (timer.getStatus() == TimeStat.FAST_2X) speedMultiplier = 2.0f;
+        else if (timer.getStatus() == TimeStat.FAST_4X) speedMultiplier = 4.0f;
+
+        productionCounter += delta * speedMultiplier;
+
+        if (productionCounter >= productionInterval) {
+            currentLoad += production;
+            if (currentLoad > capacity) currentLoad = capacity;
+            productionCounter = 0;
+        }
+    }
 
 
     //To be continued
