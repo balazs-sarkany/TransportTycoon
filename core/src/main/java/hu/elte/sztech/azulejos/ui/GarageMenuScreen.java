@@ -533,10 +533,30 @@ public class GarageMenuScreen {
         newVehicle.directionX = spawnDirX;
         newVehicle.directionY = spawnDirY;
         newVehicle.arrivalTile = gameEngine.getMap().getTile(arrivalX, arrivalY);
+        newVehicle.startTile = gameEngine.getMap().getTile(spawnX, spawnY);
 
-        if (newVehicle instanceof SmallTruck) {
-            ((SmallTruck) newVehicle).cityTile = gameEngine.getMap().findNearestCity(
-                gameEngine.getMap().getTile(spawnX, spawnY));
+        if (newVehicle instanceof BigTruck) {
+            BigTruck truck = (BigTruck) newVehicle;
+            String materialType = truck.material != null ? truck.material.getType().name() : null;
+            if (materialType != null) {
+                Factory nearestFactory = gameEngine.getMap().findNearestFactory(
+                    gameEngine.getMap().getTile(spawnX, spawnY), materialType);
+                if (nearestFactory != null) {
+                    truck.endTile = gameEngine.getMap().getTile(arrivalX, arrivalY);
+                    truck.factoryTile = gameEngine.getMap().getTile(nearestFactory.arrivalX, nearestFactory.arrivalY);
+                    truck.setDestinationFactory(nearestFactory);
+                    List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(truck.startTile, truck.endTile);
+                    if (!path.isEmpty()) truck.path = path;
+                }
+            }
+        } else if (newVehicle instanceof SmallTruck) {
+            SmallTruck st = (SmallTruck) newVehicle;
+            st.cityTile = gameEngine.getMap().findNearestCity(gameEngine.getMap().getTile(spawnX, spawnY));
+            if (st.cityTile != null) {
+                newVehicle.endTile = gameEngine.getMap().getTile(arrivalX, arrivalY);
+                List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(newVehicle.startTile, newVehicle.endTile);
+                if (!path.isEmpty()) newVehicle.path = path;
+            }
         }
 
         gameEngine.getPlayer().vehicles.add(newVehicle);
