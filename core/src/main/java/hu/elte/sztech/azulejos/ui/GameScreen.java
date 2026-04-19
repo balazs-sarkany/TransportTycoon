@@ -49,6 +49,7 @@ public class GameScreen implements Screen
     private Texture busStopTexture;
 
     private final GameEngine gameEngine;
+    private GarageMenuScreen garageMenu;
 
     private boolean roadMode = false;
     private boolean garageMode = false;
@@ -500,6 +501,35 @@ public class GameScreen implements Screen
             }
 
         }
+        // -------- GARAGE CLICK DETECTION (NO garageMode) --------
+        if (garageMenu.isOpen()) {
+            garageMenu.update(v);
+            return;
+        }
+
+        if (!roadMode && !garageMode && !busStopMode
+            && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            boolean onMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W
+                && my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
+
+            if (!onMinimap) {
+                Vector3 world = camera.unproject(new Vector3(mx, Gdx.input.getY(), 0));
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                for (RepairShop shop : gameEngine.getPlayer().repairShops) {
+                    if (tileX >= shop.getX() && tileX < shop.getX() + shop.getWidth()
+                        && tileY >= shop.getY() && tileY < shop.getY() + shop.getHeight()) {
+                        garageMenu.open(shop);
+                        break;
+                    }
+                }
+            }
+        }
 
         // ---------- MINIMAP CAMERA AND FRAME --------------------
         float scaleX = MINIMAP_W / mapPixelWidth;
@@ -557,5 +587,7 @@ public class GameScreen implements Screen
         spriteSheet.dispose();
         batch.dispose();
         shapeRenderer.dispose();
+        garageMenu.dispose();
+
     }
 }

@@ -114,4 +114,9 @@ public abstract class Vehicle
     protected void onDestinationReached() {
     }
 
+    public int getSellPrice() {
+        float ratio = Math.max(0.10f, 0.60f - age * 0.05f);
+        return Math.max(1, Math.round(price * ratio));
+    }
+
 }

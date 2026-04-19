@@ -29,6 +29,7 @@ public class SmallTruck extends Vehicle
         this.speed = DEFAULT_SPEED;
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
+        this.price = 1700;
     }
 
     private void pickup()
