@@ -12,19 +12,16 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
-import hu.elte.sztech.azulejos.worldmap.Map;
+import hu.elte.sztech.azulejos.worldmap.*;
 import hu.elte.sztech.azulejos.core.TimeStat;
 import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.core.GameEngine;
-import hu.elte.sztech.azulejos.worldmap.BusStop;
-import hu.elte.sztech.azulejos.worldmap.Forest;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 import hu.elte.sztech.azulejos.vehicles.Bus;
 import hu.elte.sztech.azulejos.vehicles.BigTruck;
 import hu.elte.sztech.azulejos.vehicles.Taxi;
 import hu.elte.sztech.azulejos.vehicles.SmallTruck;
 import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
-import hu.elte.sztech.azulejos.worldmap.RepairShop;
 
 public class GameScreen implements Screen
 {
@@ -48,6 +45,9 @@ public class GameScreen implements Screen
     private Texture roadTexture;
     private Texture garageTextrue;
     private Texture busStopTexture;
+    private Texture SmallBTexture;
+    private Texture MediumBTexture;
+    private Texture LargeBTexture;
 
     private final GameEngine gameEngine;
     private GarageMenuScreen garageMenu;
@@ -55,8 +55,11 @@ public class GameScreen implements Screen
     private boolean roadMode = false;
     private boolean garageMode = false;
     private boolean busStopMode = false;
-    private boolean bridgeMode = false;
+    private boolean bridgeMode1 = false;
+    private boolean bridgeMode2 = false;
+    private boolean bridgeMode3 = false;
 
+    private Bridge selectedBridge = null;
 
     private int uniqueID = 0;
 
@@ -110,6 +113,9 @@ public class GameScreen implements Screen
         roadTexture = new Texture(Gdx.files.internal("road.png"));
         garageTextrue = new Texture(Gdx.files.internal("garage.png"));
         busStopTexture = new Texture(Gdx.files.internal("busstop.png"));
+        SmallBTexture = new Texture(Gdx.files.internal("SmallB.png"));
+        MediumBTexture = new Texture(Gdx.files.internal("SmallB.png"));
+        LargeBTexture = new Texture(Gdx.files.internal("SmallB.png"));
 
         // VEHICLES
         spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
@@ -321,12 +327,26 @@ public class GameScreen implements Screen
         int btnBrX = Gdx.graphics.getWidth() - 48 - 10;
         int btnBrY = 10 + 116;
         batch.begin();
-        batch.draw(roadTexture, btnBrX, btnBrY, 48, 48);
+        batch.draw(SmallBTexture, btnBrX, btnBrY, 48, 48);
+        batch.end();
+
+        // MEDIUM BRIDGE BUTTON
+        int btnMBrX = Gdx.graphics.getWidth() - 48 - 10 - 80;
+        int btnMBrY = 10 + 116;
+        batch.begin();
+        batch.draw(MediumBTexture, btnMBrX, btnMBrY, 48, 48);
+        batch.end();
+
+        // LARGE BRIDGE BUTTON
+        int btnLBrX = Gdx.graphics.getWidth() - 48 - 10 - 160;
+        int btnLBrY = 10 + 116;
+        batch.begin();
+        batch.draw(LargeBTexture, btnLBrX, btnLBrY, 48, 48);
         batch.end();
 
 
         // ----------- ACTIVE MODE HIGHLIGHT BORDERS -----------
-        if (roadMode || garageMode || busStopMode || bridgeMode) {
+        if (roadMode || garageMode || busStopMode || bridgeMode1 || bridgeMode2 || bridgeMode3) {
             shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -336,8 +356,12 @@ public class GameScreen implements Screen
             if (roadMode)    shapeRenderer.rect(btnX  - border, btnY  - border, 48 + border * 2, 48 + border * 2);
             if (garageMode)  shapeRenderer.rect(btnGX - border, btnGY - border, 60 + border * 2, 60 + border * 2);
             if (busStopMode) shapeRenderer.rect(btnBX - border, btnBY - border, 48 + border * 2, 48 + border * 2);
-            if (bridgeMode)
+            if (bridgeMode1)
                 shapeRenderer.rect(btnBrX - border, btnBrY - border, 48 + border * 2, 48 + border * 2);
+            if (bridgeMode2)
+                shapeRenderer.rect(btnMBrX - border, btnMBrY - border, 48 + border * 2, 48 + border * 2);
+            if (bridgeMode3)
+                shapeRenderer.rect(btnLBrX - border, btnLBrY - border, 48 + border * 2, 48 + border * 2);
             shapeRenderer.end();
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }
@@ -415,7 +439,9 @@ public class GameScreen implements Screen
                 roadMode = !roadMode;
                 garageMode = false;
                 busStopMode = false;
-                bridgeMode = false;
+                bridgeMode1 = false;
+                bridgeMode2 = false;
+                bridgeMode3 = false;
                 System.out.println("ROAD MODE = " + roadMode);
             }
 
@@ -448,22 +474,26 @@ public class GameScreen implements Screen
             }
         }
 
-        // ----------- BRIDGE MODE BUTTON PRESSED ----------------
+        // ----------- BRIDGE1 MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
 
             if (mx >= btnBrX && mx <= btnBrX + 48 && my >= btnBrY && my <= btnBrY + 48) {
-                bridgeMode = !bridgeMode;
+                bridgeMode1 = !bridgeMode1;
                 roadMode = false;
                 garageMode = false;
                 busStopMode = false;
+                bridgeMode2 = false;
+                bridgeMode3 = false;
 
-                System.out.println("BRIDGE MODE = " + bridgeMode);
+                selectedBridge = new SmallBridge();
+
+                System.out.println("BRIDGE1 MODE = " + bridgeMode1);
             }
         }
 
-        if (bridgeMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+        if (bridgeMode1 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
 
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
@@ -483,13 +513,113 @@ public class GameScreen implements Screen
                 int tileY = (int)(world.y / GameEngine.TILE_SIZE);
 
                 boolean success = gameEngine.getPlayer().buildBridge(
-                    map, tileX, tileY, gameEngine.getPlayer().vehicles
+                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
                 );
 
                 if (success) {
-                    System.out.println("Bridge placed at " + tileX + ", " + tileY);
+                    System.out.println("Bridge1 placed at " + tileX + ", " + tileY);
                 } else {
-                    System.out.println("Cannot place bridge here.");
+                    System.out.println("Cannot place bridge1 here.");
+                }
+            }
+        }
+
+        // ----------- BRIDGE2 MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            if (mx >= btnMBrX && mx <= btnMBrX + 48 && my >= btnMBrY && my <= btnMBrY + 48) {
+                bridgeMode2 = !bridgeMode2;
+                roadMode = false;
+                garageMode = false;
+                busStopMode = false;
+                bridgeMode1 = false;
+                bridgeMode3 = false;
+
+                selectedBridge = new MediumBridge();
+
+                System.out.println("BRIDGE2 MODE = " + bridgeMode2);
+            }
+        }
+
+        if (bridgeMode2 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+
+            // Ha a gombra kattintott, ne rakjon le semmit
+            if (mx >= btnMBrX && mx <= btnMBrX + 48 && my >= btnMBrY && my <= btnMBrY + 48) {
+                // már kezeltük
+            }
+            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
+                // minimap → semmi
+            }
+            else {
+                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildBridge(
+                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
+                );
+
+                if (success) {
+                    System.out.println("Bridge2 placed at " + tileX + ", " + tileY);
+                } else {
+                    System.out.println("Cannot place bridge2 here.");
+                }
+            }
+        }
+
+        // ----------- BRIDGE3 MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            if (mx >= btnLBrX && mx <= btnLBrX + 48 && my >= btnLBrY && my <= btnLBrY + 48) {
+                bridgeMode3 = !bridgeMode3;
+                roadMode = false;
+                garageMode = false;
+                busStopMode = false;
+                bridgeMode2 = false;
+                bridgeMode1 = false;
+
+                selectedBridge = new LargeBridge();
+
+                System.out.println("BRIDGE3 MODE = " + bridgeMode3);
+            }
+        }
+
+        if (bridgeMode3 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+
+            // Ha a gombra kattintott, ne rakjon le semmit
+            if (mx >= btnLBrX && mx <= btnLBrX + 48 && my >= btnLBrY && my <= btnLBrY + 48) {
+                // már kezeltük
+            }
+            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
+                // minimap → semmi
+            }
+            else {
+                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildBridge(
+                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
+                );
+
+                if (success) {
+                    System.out.println("Bridge3 placed at " + tileX + ", " + tileY);
+                } else {
+                    System.out.println("Cannot place bridge3 here.");
                 }
             }
         }
@@ -503,7 +633,9 @@ public class GameScreen implements Screen
                 garageMode = !garageMode;
                 roadMode = false;
                 busStopMode = false;
-                bridgeMode = false;
+                bridgeMode1 = false;
+                bridgeMode2 = false;
+                bridgeMode3 = false;
                 System.out.println("GARAGE MODE = " + garageMode);
             }
         }
@@ -539,7 +671,9 @@ public class GameScreen implements Screen
                 busStopMode = !busStopMode;
                 roadMode = false;
                 garageMode = false;
-                bridgeMode = false;
+                bridgeMode1 = false;
+                bridgeMode2 = false;
+                bridgeMode3 = false;
                 System.out.println("BUS STOP MODE = " + busStopMode);
             }
         }
@@ -572,7 +706,7 @@ public class GameScreen implements Screen
             return;
         }
 
-        if (!roadMode && !garageMode && !busStopMode
+        if (!roadMode && !garageMode && !busStopMode && !bridgeMode1 && !bridgeMode2 && !bridgeMode3
             && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
 
             int mx = Gdx.input.getX();
@@ -653,6 +787,9 @@ public class GameScreen implements Screen
         batch.dispose();
         shapeRenderer.dispose();
         garageMenu.dispose();
+        SmallBTexture.dispose();
+        MediumBTexture.dispose();
+        LargeBTexture.dispose();
 
     }
 }

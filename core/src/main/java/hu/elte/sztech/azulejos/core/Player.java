@@ -284,61 +284,86 @@ public class Player {
         return true;
     }
 
-    public boolean buildBridge(Map map, int x, int y, List<Vehicle> vehicles) {
-        System.out.println("---- buildBridge(" + x + ", " + y + ") ----");
+    public boolean buildBridge(Map map, int x, int y, List<Vehicle> vehicles, Bridge bridge) {
 
-        Tile tile = map.getTile(x, y);
-        if (tile == null) {
-            System.out.println("Tile is null");
+        int size = bridge.maxLength; // 1, 2 vagy 3
+
+        System.out.println("---- buildBridge(" + x + ", " + y + ") size=" + size + " ----");
+
+        // 1) Minden tile ellenőrzése
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+
+                Tile t = map.getTile(x + dx, y + dy);
+                if (t == null) {
+                    System.out.println("Tile out of bounds");
+                    return false;
+                }
+
+                if (t.buildable) {
+                    System.out.println("Tile " + (x+dx) + "," + (y+dy) + " is NOT water");
+                    return false;
+                }
+
+                if (t.isOccupied()) {
+                    System.out.println("Tile " + (x+dx) + "," + (y+dy) + " is occupied");
+                    return false;
+                }
+
+                if (t.hasLayer(LayerType.ROAD)) {
+                    System.out.println("Tile " + (x+dx) + "," + (y+dy) + " already has road");
+                    return false;
+                }
+            }
+        }
+
+        // 2) Szomszédos út ellenőrzése az ÖSSZES tile-ra
+        boolean hasNeighbor = false;
+
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+
+                Tile t = map.getTile(x + dx, y + dy);
+                if (map.hasNeighborRoad(t)) {
+                    hasNeighbor = true;
+                }
+            }
+        }
+
+        if (!hasNeighbor) {
+            System.out.println("No neighbor road for ANY tile → cannot build");
             return false;
         }
-        System.out.println("Tile OK");
 
-        if (tile.hasLayer(LayerType.ROAD)) {
-            System.out.println("Already has road");
+        // 3) Stock ellenőrzés
+        if (stock < bridge.cost) {
+            System.out.println("Not enough stock");
             return false;
         }
 
-        if (tile.buildable) {
-            System.out.println("Tile is not Water!");
-            return false;
-        }
-
-        if (tile.isOccupied()) {
-            System.out.println("Tile is occupied → cannot place bridge");
-            return false;
-        }
-
-        // 2) Szomszédos út ellenőrzése
-        boolean hasRoad = map.hasNeighborRoad(tile);
-        System.out.println("Has neighbor road = " + hasRoad);
-
-        if (!hasRoad) {
-            System.out.println("No neighbor road → cannot build");
-            return false;
-        }
-
-        if (stock < 100) {
-            // TODO GAME OVER
-            return false;
-        }
-        // 3) Lerakjuk az utat
+        // 4) Lerakás
         System.out.println("Placing bridge...");
-        Bridge bridge = new SmallBridge();
-        bridge.layerType = LayerType.ROAD;
-        tile.addLayer(bridge);
 
-        if (map.getTiledMap() != null && map.getRoadTile() != null) {
-            TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("BRIDGE");
-            TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-            cell.setTile(map.getBridgeTile());
-            roadLayer.setCell(x, y, cell);
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
 
-            TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
-            forestLayer.setCell(x, y, null);
+                Tile t = map.getTile(x + dx, y + dy);
+                t.addLayer(bridge);
 
-            TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
-            terrainLayer.setCell(x, y, null);
+                // TiledMap frissítés
+                if (map.getTiledMap() != null && map.getBridgeTile() != null) {
+                    TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("BRIDGE");
+                    TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                    cell.setTile(map.getBridgeTile());
+                    roadLayer.setCell(x + dx, y + dy, cell);
+
+                    TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
+                    forestLayer.setCell(x + dx, y + dy, null);
+
+                    TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
+                    terrainLayer.setCell(x + dx, y + dy, null);
+                }
+            }
         }
 
 
@@ -401,7 +426,7 @@ public class Player {
         }
 
         System.out.println("Bridge placed successfully!");
-        stock -= (100);
+        stock -= (bridge.cost);
         return true;
     }
 
