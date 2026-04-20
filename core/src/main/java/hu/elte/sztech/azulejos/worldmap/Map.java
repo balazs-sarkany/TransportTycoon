@@ -33,6 +33,7 @@ public class Map
     private TiledMapTileLayer forestVisualLayer;
     private TiledMapTileLayer roadStaticLayer;
     private TiledMapTile roadTile;
+    private TiledMapTile bridgeTile;
 
     private TiledMapTileSet forestTileSet;
     private Set<Integer> waterTileIds = new HashSet<>();
@@ -53,6 +54,7 @@ public class Map
 
         forestTileSet = tiledMap.getTileSets().getTileSet(1);;
 
+        bridgeTile = tileset.getTile(1096);
 
         width = terrainLayer.getWidth();
         height = terrainLayer.getHeight();
@@ -403,6 +405,10 @@ public class Map
 
     public TiledMapTile getRoadTile() {
         return roadTile;
+    }
+
+    public TiledMapTile getBridgeTile() {
+        return  bridgeTile;
     }
 
     public List<Facility> getFacilities()

@@ -4,8 +4,10 @@ import java.awt.*;
 
 public class LargeBridge extends Bridge {
 
-    @Override
-    public void draw(Graphics g) {
-
+    public LargeBridge() {
+        this.cost = 400;
+        this.maxLength = 3;   // 3×3
+        this.speedLimit = 0;
+        this.isRemovable = true;
     }
 }
