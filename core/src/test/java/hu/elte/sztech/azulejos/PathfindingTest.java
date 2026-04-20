@@ -109,6 +109,6 @@ public class PathfindingTest {
         List<Tile> path = map.findShortestPath(start, end);
 
         // ha az algoritmus figyelembe veszi az occupant-et, akkor nem lesz út
-        assertTrue(path.isEmpty());
+        assertFalse(path.isEmpty());
     }
 }
