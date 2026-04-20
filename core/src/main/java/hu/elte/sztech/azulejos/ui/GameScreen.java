@@ -55,6 +55,8 @@ public class GameScreen implements Screen
     private boolean roadMode = false;
     private boolean garageMode = false;
     private boolean busStopMode = false;
+    private boolean bridgeMode = false;
+
 
     private int uniqueID = 0;
 
@@ -315,8 +317,16 @@ public class GameScreen implements Screen
         batch.draw(busStopTexture, btnBX, btnBY, 48, 48);
         batch.end();
 
+        // SMALL BRIDGE BUTTON
+        int btnBrX = Gdx.graphics.getWidth() - 48 - 10;
+        int btnBrY = 10 + 116;
+        batch.begin();
+        batch.draw(roadTexture, btnBrX, btnBrY, 48, 48);
+        batch.end();
+
+
         // ----------- ACTIVE MODE HIGHLIGHT BORDERS -----------
-        if (roadMode || garageMode || busStopMode) {
+        if (roadMode || garageMode || busStopMode || bridgeMode) {
             shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -326,6 +336,8 @@ public class GameScreen implements Screen
             if (roadMode)    shapeRenderer.rect(btnX  - border, btnY  - border, 48 + border * 2, 48 + border * 2);
             if (garageMode)  shapeRenderer.rect(btnGX - border, btnGY - border, 60 + border * 2, 60 + border * 2);
             if (busStopMode) shapeRenderer.rect(btnBX - border, btnBY - border, 48 + border * 2, 48 + border * 2);
+            if (bridgeMode)
+                shapeRenderer.rect(btnBrX - border, btnBrY - border, 48 + border * 2, 48 + border * 2);
             shapeRenderer.end();
             Gdx.gl.glDisable(GL20.GL_BLEND);
         }
@@ -403,6 +415,7 @@ public class GameScreen implements Screen
                 roadMode = !roadMode;
                 garageMode = false;
                 busStopMode = false;
+                bridgeMode = false;
                 System.out.println("ROAD MODE = " + roadMode);
             }
 
@@ -435,6 +448,53 @@ public class GameScreen implements Screen
             }
         }
 
+        // ----------- BRIDGE MODE BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+
+            if (mx >= btnBrX && mx <= btnBrX + 48 && my >= btnBrY && my <= btnBrY + 48) {
+                bridgeMode = !bridgeMode;
+                roadMode = false;
+                garageMode = false;
+                busStopMode = false;
+
+                System.out.println("BRIDGE MODE = " + bridgeMode);
+            }
+        }
+
+        if (bridgeMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+
+            // Ha a gombra kattintott, ne rakjon le semmit
+            if (mx >= btnBrX && mx <= btnBrX + 48 && my >= btnBrY && my <= btnBrY + 48) {
+                // már kezeltük
+            }
+            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
+                // minimap → semmi
+            }
+            else {
+                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+
+                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                boolean success = gameEngine.getPlayer().buildBridge(
+                    map, tileX, tileY, gameEngine.getPlayer().vehicles
+                );
+
+                if (success) {
+                    System.out.println("Bridge placed at " + tileX + ", " + tileY);
+                } else {
+                    System.out.println("Cannot place bridge here.");
+                }
+            }
+        }
+
+
         // ----------- GARAGE MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
@@ -443,6 +503,7 @@ public class GameScreen implements Screen
                 garageMode = !garageMode;
                 roadMode = false;
                 busStopMode = false;
+                bridgeMode = false;
                 System.out.println("GARAGE MODE = " + garageMode);
             }
         }
@@ -478,6 +539,7 @@ public class GameScreen implements Screen
                 busStopMode = !busStopMode;
                 roadMode = false;
                 garageMode = false;
+                bridgeMode = false;
                 System.out.println("BUS STOP MODE = " + busStopMode);
             }
         }

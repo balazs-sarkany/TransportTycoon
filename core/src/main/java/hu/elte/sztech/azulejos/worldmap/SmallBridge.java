@@ -4,8 +4,10 @@ import java.awt.*;
 
 public class SmallBridge extends Bridge {
 
-    @Override
-    public void draw(Graphics g) {
-
+    public SmallBridge() {
+        this.cost = 100;
+        this.maxLength = 1;
+        this.speedLimit = 0;
+        this.isRemovable = true;
     }
 }

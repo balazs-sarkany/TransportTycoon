@@ -131,6 +131,11 @@ public class Player {
             return false;
         }
 
+        if (!tile.buildable) {
+            System.out.println("Tile is Water!");
+            return false;
+        }
+
         // 1) Foglaltság ellenőrzése
         int ftreecount = 0;
         if (tile.isOccupied()) {
@@ -206,8 +211,8 @@ public class Player {
             TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
             forestLayer.setCell(x, y, null);
 
-            TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
-            graphicsLayer.setCell(x, y, null);
+//            TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
+//            graphicsLayer.setCell(x, y, null);
 
             TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
             terrainLayer.setCell(x, y, null);
@@ -279,6 +284,126 @@ public class Player {
         return true;
     }
 
+    public boolean buildBridge(Map map, int x, int y, List<Vehicle> vehicles) {
+        System.out.println("---- buildBridge(" + x + ", " + y + ") ----");
+
+        Tile tile = map.getTile(x, y);
+        if (tile == null) {
+            System.out.println("Tile is null");
+            return false;
+        }
+        System.out.println("Tile OK");
+
+        if (tile.hasLayer(LayerType.ROAD)) {
+            System.out.println("Already has road");
+            return false;
+        }
+
+        if (tile.buildable) {
+            System.out.println("Tile is not Water!");
+            return false;
+        }
+
+        if (tile.isOccupied()) {
+            System.out.println("Tile is occupied → cannot place bridge");
+            return false;
+        }
+
+        // 2) Szomszédos út ellenőrzése
+        boolean hasRoad = map.hasNeighborRoad(tile);
+        System.out.println("Has neighbor road = " + hasRoad);
+
+        if (!hasRoad) {
+            System.out.println("No neighbor road → cannot build");
+            return false;
+        }
+
+        if (stock < 100) {
+            // TODO GAME OVER
+            return false;
+        }
+        // 3) Lerakjuk az utat
+        System.out.println("Placing bridge...");
+        Bridge bridge = new SmallBridge();
+        bridge.layerType = LayerType.ROAD;
+        tile.addLayer(bridge);
+
+        if (map.getTiledMap() != null && map.getRoadTile() != null) {
+            TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("BRIDGE");
+            TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+            cell.setTile(map.getBridgeTile());
+            roadLayer.setCell(x, y, cell);
+
+            TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
+            forestLayer.setCell(x, y, null);
+
+            TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
+            terrainLayer.setCell(x, y, null);
+        }
+
+
+
+        // VEHICLE shortest path finding after placing a road
+        for (Vehicle v : vehicles) {
+            if (v.path != null && !v.path.isEmpty()) continue;
+            System.out.println("Vehicle endTile: " + (v.endTile != null ? v.endTile.getX() + ", " + v.endTile.getY() : "null"));
+            System.out.println("Vehicle startTile: " + (v.startTile != null ? v.startTile.getX() + ", " + v.startTile.getY() : "null"));
+
+            Tile fromTile = map.getTile((int)v.gridX, (int)v.gridY);
+
+            if (fromTile == null) continue;
+
+            if (v instanceof BigTruck) {
+                BigTruck truck = (BigTruck) v;
+                String materialType = truck.material != null ? truck.material.getType().name() : null;
+                System.out.println("BigTruck materialType: " + materialType);
+                if (materialType == null) continue;
+                Factory nearestFactory = map.findNearestFactory(fromTile, materialType);
+                System.out.println("nearestFactory: " + (nearestFactory != null ? nearestFactory.getX() + ", " + nearestFactory.getY() : "null"));
+                if (nearestFactory != null) {
+                    if (truck.a instanceof Facility)
+                    {
+                        Facility f = (Facility) truck.a;
+                        v.endTile = map.getTile(f.arrivalX, f.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
+                    }
+                    else if (truck.a instanceof Forest)
+                    {
+                        Forest f = (Forest) truck.a;
+                        v.endTile = map.getTile(f.arrivalX, f.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
+                    }
+                    truck.factoryTile = map.getTile(nearestFactory.arrivalX, nearestFactory.arrivalY);
+                    truck.setDestinationFactory(nearestFactory);
+                }
+            } else if (v instanceof SmallTruck) {
+                SmallTruck st = (SmallTruck) v;
+                Tile nearestCity = map.findNearestCity(fromTile);
+                if (nearestCity != null) {
+                    st.cityTile = nearestCity;
+
+                    if (st.a != null)
+                    {
+                        v.endTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
+                        if (v.arrivalTile == null) v.arrivalTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
+                    }
+                }
+            }
+
+            if (v.endTile == null) continue;
+
+            List<Tile> newPath = map.findShortestPath(fromTile, v.endTile);
+            if (!newPath.isEmpty()) {
+                v.path = newPath;
+                // System.out.println("arrivalTile after buildRoad: " + (v.arrivalTile != null ? v.arrivalTile.getX() + ", " + v.arrivalTile.getY() : "null"));
+                v.startTile = fromTile;
+            }
+        }
+
+        System.out.println("Bridge placed successfully!");
+        stock -= (100);
+        return true;
+    }
 
     public boolean buildBusStop(Map map, int x, int y, BusStop busStop) {
         System.out.println("---- buildBusStop(" + x + ", " + y + ") ----");
