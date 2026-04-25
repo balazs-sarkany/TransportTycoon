@@ -9,7 +9,6 @@ stages:
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-# Cache Gradle repo
 cache:
   key: gradle-cache
   paths:
@@ -30,16 +29,22 @@ build:
 # -------- TEST + COVERAGE --------
 test:
   stage: test
+  image: maven:3.9   # xmllint miatt
   script:
+    # Gradle teszt + coverage
     - ./gradlew :core:test :core:jacocoTestReport
-    # opcionális: kiírjuk a coverage %-ot logba
+
+    # xmllint telepítése
+    - apt-get update -yqq && apt-get install -yqq libxml2-utils
+
+    # Coverage számítás
     - |
       COVERAGE=$(xmllint --xpath "string(//report/counter[@type='LINE']/@covered)" core/build/reports/jacoco/test/jacocoTestReport.xml)
       MISSED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@missed)" core/build/reports/jacoco/test/jacocoTestReport.xml)
       TOTAL=$((COVERAGE + MISSED))
       PERCENT=$((100 * COVERAGE / TOTAL))
       echo "TOTAL_COVERAGE=$PERCENT%"
-  image: maven:3.9  # csak az xmllint miatt, vagy tehetsz külön jobot erre
+
   artifacts:
     paths:
       - core/build/test-results/test/
@@ -51,7 +56,7 @@ test:
         path: core/build/reports/jacoco/test/jacocoTestReport.xml
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
 
-# -------- CODE QUALITY (ELTE component) --------
+# -------- CODE QUALITY + SECURITY --------
 include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
