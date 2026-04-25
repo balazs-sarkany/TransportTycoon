@@ -61,4 +61,4 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
-  - component: szofttech.inf.elte.hu/components/code-quality-java/maven@1
+  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
