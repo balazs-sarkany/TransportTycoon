@@ -22,6 +22,7 @@ import hu.elte.sztech.azulejos.vehicles.BigTruck;
 import hu.elte.sztech.azulejos.vehicles.Taxi;
 import hu.elte.sztech.azulejos.vehicles.SmallTruck;
 import hu.elte.sztech.azulejos.worldmap.facilities.Factory;
+import hu.elte.sztech.azulejos.core.Player;
 
 public class GameScreen implements Screen
 {
@@ -69,6 +70,8 @@ public class GameScreen implements Screen
     private TextureRegion taxiRegion;
     private TextureRegion busRegion;
     private TextureRegion smallTruckRegion;
+
+    private long lastMaintenanceTime = -1;
 
 
     public GameScreen(Map map, GameEngine gameEngine) {
@@ -151,6 +154,21 @@ public class GameScreen implements Screen
     public void render(float v) {
         // TIMER
         gameEngine.getGameTimer().update(v);
+
+        // MAINTENANCE COST
+        long currentTime = gameEngine.getGameTimer().getTime();
+        if (currentTime > 0 && currentTime % 30 == 0 && currentTime != lastMaintenanceTime) {
+            lastMaintenanceTime = currentTime;
+            for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+                Player.addMoney(-vehicle.maintenanceCost);
+            }
+        }
+
+        // BANKRUPTCY CHECK
+        if (gameEngine.getPlayer().getFunds() <= 0) {
+            System.out.println("GAME OVER");
+            // TODO: game over screen
+        }
 
         // FOREST UPDATE
         if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
