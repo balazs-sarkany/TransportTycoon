@@ -30,6 +30,8 @@ test {
     junitXml.required = true
     html.required = true
   }
+
+  finalizedBy jacocoTestReport
 }
 
 // JaCoCo XML riport GitLab coverage_report-hoz
