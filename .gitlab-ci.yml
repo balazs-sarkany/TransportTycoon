@@ -13,12 +13,6 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
-  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
-    image: gradle:8.5-jdk17
-    inputs:
-      check_path: "core"
-
-
 
 # -------- BUILD --------
 build:
@@ -56,6 +50,28 @@ test:
         path: core/build/reports/jacoco/test/jacocoTestReport.xml
 
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
+
+# -------- CODE QUALITY (SAJÁT, STABIL VERZIÓ) --------
+code_quality:
+  stage: test
+  image: gradle:8.5-jdk17
+  script:
+    - cd core
+
+    # SpotBugs futtatása
+    - gradle spotbugsMain
+
+    # CodeClimate konverter letöltése
+    - curl -sSL https://raw.githubusercontent.com/codeclimate/platform/master/spec/analyzers/spotbugs/spotbugs_to_codeclimate.py -o spotbugs_to_codeclimate.py
+
+    # JSON generálása
+    - python3 spotbugs_to_codeclimate.py build/reports/spotbugs/*.xml ../gl-code-quality-report.json
+
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
+    paths:
+      - gl-code-quality-report.json
 
 # -------- DOCUMENTATION --------
 pages:
