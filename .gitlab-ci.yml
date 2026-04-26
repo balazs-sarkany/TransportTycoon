@@ -16,6 +16,7 @@ include:
   - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
     inputs:
       check_path: "core"
+      gradle_path: "core"
 
 # -------- BUILD --------
 build:
