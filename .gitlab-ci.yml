@@ -58,13 +58,11 @@ code_quality:
   script:
     - cd core
 
-    # SpotBugs futtatása
     - gradle spotbugsMain
 
-    # CodeClimate konverter letöltése
-    - curl -sSL https://raw.githubusercontent.com/codeclimate/platform/master/spec/analyzers/spotbugs/spotbugs_to_codeclimate.py -o spotbugs_to_codeclimate.py
+    # HELYES konverter URL
+    - curl -sSL https://raw.githubusercontent.com/codeclimate/codeclimate-spotbugs/master/bin/spotbugs_to_codeclimate.py -o spotbugs_to_codeclimate.py
 
-    # JSON generálása
     - python3 spotbugs_to_codeclimate.py build/reports/spotbugs/*.xml ../gl-code-quality-report.json
 
   artifacts:
@@ -72,6 +70,7 @@ code_quality:
       codequality: gl-code-quality-report.json
     paths:
       - gl-code-quality-report.json
+
 
 # -------- DOCUMENTATION --------
 pages:
