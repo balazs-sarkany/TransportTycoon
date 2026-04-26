@@ -1,80 +1,67 @@
 image: gradle:8.5-jdk17
-#image: gradle:8.0.2
 
 variables:
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
-  # Enable GitLab Advanced SAST (Ultimate feature)
   GITLAB_ADVANCED_SAST_ENABLED: true
 
-# Cache and keep downloaded dependencies between CI pipelines
 cache:
   key: gradle-build
   paths:
     - .gradle
 
 include:
-  # NuGet Dependency Scanning
-  # https://docs.gitlab.com/ee/user/application_security/dependency_scanning/
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  # Secret Detection
-  # https://docs.gitlab.com/user/application_security/secret_detection/
   - template: Jobs/Secret-Detection.gitlab-ci.yml
-  # Static Application Security Testing (SAST)
-  # https://docs.gitlab.com/user/application_security/sast/
   - template: Jobs/SAST.gitlab-ci.yml
-  # Static analysis-based Code Quality evaluation for Java
-  # https://szofttech.inf.elte.hu/components/code-quality-java
   - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
     inputs:
       check_path: "core"
 
+# -------- BUILD --------
 build:
   stage: build
   script:
-    - gradle assemble
+    - gradle :core:assemble
+  artifacts:
+    paths:
+      - core/build/libs/
 
+# -------- TEST + COVERAGE --------
 test:
   stage: test
+  image: maven:3.9
   script:
-    # build also executes test
-    - gradle build
-    # The jacoco.xml contains the overall coverage metric like this:
-    # <report name="Pacman.Java">
-    #  <counter type="LINE" missed="10" covered="90"/>
-    # Let's process it with xmllint:
+    - ./gradlew :core:test :core:jacocoTestReport
+
     - apt-get update -yqq && apt-get install -yqq libxml2-utils
+
     - |
-      COVERAGE=$(xmllint --xpath "string(//report/counter[@type='LINE']/@covered)" build/reports/jacoco/test/jacocoTestReport.xml)
-      MISSED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@missed)" build/reports/jacoco/test/jacocoTestReport.xml)
+      COVERAGE=$(xmllint --xpath "string(//report/counter[@type='LINE']/@covered)" core/build/reports/jacoco/test/jacocoTestReport.xml)
+      MISSED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@missed)" core/build/reports/jacoco/test/jacocoTestReport.xml)
       TOTAL=$((COVERAGE + MISSED))
       PERCENT=$((100 * COVERAGE / TOTAL))
       echo "TOTAL_COVERAGE=$PERCENT%"
+
   artifacts:
     paths:
-      - build/test-results/
-      - build/reports/
-      - build/jacocoHtml/
+      - core/build/test-results/test/
+      - core/build/reports/jacoco/test/
     reports:
-      # Publish unit test results to GitLab UI
-      # https://docs.gitlab.com/ci/testing/unit_test_reports/
-      junit: build/test-results/test/TEST-*.xml
-      # Test coverage visualization on GitLab UI
-      # https://docs.gitlab.com/ci/testing/code_coverage/
+      junit: core/build/test-results/test/*.xml
       coverage_report:
         coverage_format: jacoco
-        path: build/reports/jacoco/test/jacocoTestReport.xml
-  # Report code coverage for GitLab
-  # https://docs.gitlab.com/ci/testing/code_coverage/
+        path: core/build/reports/jacoco/test/jacocoTestReport.xml
+
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
 
-# Documentation
+# -------- DOCUMENTATION --------
 pages:
   stage: deploy
   script:
-    - gradle javadoc
-    - cp -r build/docs/javadoc/ public/
-    - cp -r build/jacocoHtml/ public/
-    - mv public/jacocoHtml public/jacoco
+    - ./gradlew :core:javadoc
+    - mkdir -p public
+    - cp -r core/build/docs/javadoc/ public/
+    - cp -r core/build/reports/jacoco/test/html/ public/jacoco
   artifacts:
     paths:
       - public
