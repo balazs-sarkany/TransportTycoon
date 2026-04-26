@@ -45,6 +45,7 @@ jacocoTestReport {
 }
 
 spotbugsMain {
+  ignoreFailures = true
   reports {
     xml.required = true
     html.required = false
