@@ -13,22 +13,22 @@ include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
+  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
 
-# -------- BUILD --------
+stages:
+  - build
+  - test
+  - docs
+
 build:
   stage: build
   script:
-    - gradle :core:assemble
-  artifacts:
-    paths:
-      - core/build/libs/
+    - ./gradlew core:assemble
 
-# -------- TEST + COVERAGE --------
 test:
   stage: test
-  image: maven:3.9
   script:
-    - ./gradlew :core:test :core:jacocoTestReport
+    - ./gradlew core:build core:jacocoTestReport
 
     - apt-get update -yqq && apt-get install -yqq libxml2-utils
 
@@ -38,48 +38,25 @@ test:
       TOTAL=$((COVERAGE + MISSED))
       PERCENT=$((100 * COVERAGE / TOTAL))
       echo "TOTAL_COVERAGE=$PERCENT%"
-
   artifacts:
     paths:
-      - core/build/test-results/test/
-      - core/build/reports/jacoco/test/
+      - core/build/test-results/
+      - core/build/reports/
+      - core/build/jacocoHtml/
     reports:
-      junit: core/build/test-results/test/*.xml
+      junit: core/build/test-results/test/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
         path: core/build/reports/jacoco/test/jacocoTestReport.xml
-
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
 
-# -------- CODE QUALITY (SAJÁT, STABIL VERZIÓ) --------
-code_quality:
-  stage: test
-  image: gradle:8.5-jdk17
-  script:
-    - cd core
-
-    - gradle spotbugsMain
-
-    # HELYES konverter URL
-    - curl -sSL https://raw.githubusercontent.com/codeclimate/codeclimate-spotbugs/master/bin/spotbugs_to_codeclimate.py -o spotbugs_to_codeclimate.py
-
-    - python3 spotbugs_to_codeclimate.py build/reports/spotbugs/*.xml ../gl-code-quality-report.json
-
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
-    paths:
-      - gl-code-quality-report.json
-
-
-# -------- DOCUMENTATION --------
 pages:
-  stage: deploy
+  stage: docs
   script:
-    - ./gradlew :core:javadoc
-    - mkdir -p public
+    - ./gradlew core:javadoc
     - cp -r core/build/docs/javadoc/ public/
-    - cp -r core/build/reports/jacoco/test/html/ public/jacoco
+    - cp -r core/build/jacocoHtml/ public/
+    - mv public/jacocoHtml public/jacoco
   artifacts:
     paths:
       - public
