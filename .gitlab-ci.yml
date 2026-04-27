@@ -1,64 +1,65 @@
 image: gradle:8.5-jdk17
 
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  GITLAB_ADVANCED_SAST_ENABLED: true
+
+cache:
+  key: gradle-build
+  paths:
+    - .gradle
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
+  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
+
 stages:
   - build
   - test
-  - quality
   - docs
 
-variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-
-cache:
-  key: gradle-cache
-  paths:
-    - .gradle/
-
-before_script:
-  - chmod +x ./gradlew
-
-# -------- BUILD --------
 build:
   stage: build
   script:
-    - ./gradlew :core:assemble
-  artifacts:
-    paths:
-      - core/build/libs/
+    - ./gradlew core:assemble
 
-# -------- TEST + COVERAGE --------
 test:
   stage: test
-  image: maven:3.9   # xmllint miatt
   script:
-    # Gradle teszt + coverage
-    - ./gradlew :core:test :core:jacocoTestReport
+    - ./gradlew core:build core:jacocoTestReport
 
-    # xmllint telepítése
     - apt-get update -yqq && apt-get install -yqq libxml2-utils
 
-    # Coverage számítás
     - |
       COVERAGE=$(xmllint --xpath "string(//report/counter[@type='LINE']/@covered)" core/build/reports/jacoco/test/jacocoTestReport.xml)
       MISSED=$(xmllint --xpath "string(//report/counter[@type='LINE']/@missed)" core/build/reports/jacoco/test/jacocoTestReport.xml)
       TOTAL=$((COVERAGE + MISSED))
       PERCENT=$((100 * COVERAGE / TOTAL))
       echo "TOTAL_COVERAGE=$PERCENT%"
-
   artifacts:
     paths:
-      - core/build/test-results/test/
-      - core/build/reports/jacoco/test/
+      - core/build/test-results/
+      - core/build/reports/
+      - core/build/jacocoHtml/
     reports:
-      junit: core/build/test-results/test/*.xml
+      junit: core/build/test-results/test/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
         path: core/build/reports/jacoco/test/jacocoTestReport.xml
   coverage: '/TOTAL_COVERAGE=(\d+)%/'
 
-# -------- CODE QUALITY + SECURITY --------
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
-  - template: Jobs/SAST.gitlab-ci.yml
-  - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
+pages:
+  stage: docs
+  script:
+    - ./gradlew core:javadoc
+    - cp -r core/build/docs/javadoc/ public/
+    - cp -r core/build/jacocoHtml/ public/
+    - mv public/jacocoHtml public/jacoco
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 day
+  only:
+    - master

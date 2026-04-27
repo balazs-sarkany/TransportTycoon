@@ -25,14 +25,14 @@ dependencies {
 test {
   useJUnitPlatform()
 
-  // JUnit XML riportok (GitLab unit test reporthoz)
   reports {
     junitXml.required = true
     html.required = true
   }
+
+  finalizedBy jacocoTestReport
 }
 
-// JaCoCo XML riport GitLab coverage_report-hoz
 jacocoTestReport {
   dependsOn test
   reports {
