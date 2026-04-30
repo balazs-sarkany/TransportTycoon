@@ -3,6 +3,7 @@ package hu.elte.sztech.azulejos.core;
 import com.badlogic.gdx.Game;
 import hu.elte.sztech.azulejos.persistence.Database;
 import hu.elte.sztech.azulejos.ui.FirstScreen;
+import hu.elte.sztech.azulejos.ui.GameOverScreen;
 import hu.elte.sztech.azulejos.ui.GameScreen;
 import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.Map;
@@ -121,7 +122,11 @@ public class GameEngine extends Game {
     private int WINDOW_WIDTH;
     private int WINDOW_HEIGHT;
 
-    public void newGame(){}
+    public void restartGame(){map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
+        map.load();
+        currentMap = map;
+        player = new Player();
+        setScreen(new GameScreen(map, this));}
 
     public void saveGame(){}
 
@@ -129,7 +134,7 @@ public class GameEngine extends Game {
 
     private void updateGame(){}
 
-    private void gameOver(){}
+    public void gameOver(){setScreen(new GameOverScreen(this));}
 
     private void initializeEntities(){}
 

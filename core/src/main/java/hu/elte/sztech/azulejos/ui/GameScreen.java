@@ -167,7 +167,7 @@ public class GameScreen implements Screen
         // BANKRUPTCY CHECK
         if (gameEngine.getPlayer().getFunds() <= 0) {
             System.out.println("GAME OVER");
-            // TODO: game over screen
+            gameEngine.gameOver();
         }
 
         // FOREST UPDATE
