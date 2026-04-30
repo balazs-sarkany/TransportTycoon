@@ -14,6 +14,8 @@ include:
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/SAST.gitlab-ci.yml
   - component: szofttech.inf.elte.hu/components/code-quality-java/gradle@1
+    inputs:
+      check_path: ./core
 
 stages:
   - build
