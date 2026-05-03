@@ -314,10 +314,17 @@ public class GameScreen implements Screen
         shapeRenderer.rect(camRectX, camRectY, camRectW, camRectH);
         shapeRenderer.end();
 
+
+        int totalMaintenance = 0;
+        for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            totalMaintenance += vehicle.maintenanceCost;
+        }
+
         // UPPER LEFT CORNER
         batch.begin();
         font.draw(batch, "FUNDS :" + GameEngine.player.getFunds(), 10, Gdx.graphics.getHeight() - 10);
         font.draw(batch, "NUMBER OF GARAGES OWNED : " + GameEngine.player.countRepairShops(), 10, Gdx.graphics.getHeight() - 30);
+        font.draw(batch, "MAINTENANCE: " + totalMaintenance + "/30s", 10, Gdx.graphics.getHeight() - 50);
         batch.end();
 
         // ------------- ROAD BUTTON ------------------------
