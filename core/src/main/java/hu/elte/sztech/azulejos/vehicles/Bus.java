@@ -5,6 +5,7 @@ import hu.elte.sztech.azulejos.core.Player;
 import hu.elte.sztech.azulejos.ui.GameScreen;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
 import hu.elte.sztech.azulejos.worldmap.Map;
+import hu.elte.sztech.azulejos.worldmap.Sprite;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -17,13 +18,13 @@ public class Bus extends Vehicle
     protected static final int DEFAULT_MAINTENANCECOST = 10;
 
     protected List<Passenger> passengers;
-    protected List<BusStop> stops;
+    public List<Sprite> stops;
 
     private int currentStopIndex = 0;
     public Bus(int gridX, int gridY)
     {
         super(gridX, gridY);
-        this.passengers = new ArrayList<>(capacity);
+        this.passengers = new ArrayList<>();
         this.stops = new ArrayList<>();
         this.speed = DEFAULT_SPEED;
         this.capacity = DEFAULT_CAPACITY;
@@ -31,54 +32,47 @@ public class Bus extends Vehicle
         this.price = 1900;
     }
 
-    public void onBoarding(List<Passenger> passengers)
+    public void onBoarding()
     {
-        BusStop currentStop = stops.get(currentStopIndex);
-        List<Passenger> waiting = currentStop.getWaitingPassengers();
-        Iterator<Passenger> it = waiting.iterator();
-
-        while (it.hasNext() && passengers.size() < capacity) {
-            Passenger p = it.next();
-            passengers.add(p);
-            it.remove();
+        int spaceLeft = capacity - passengers.size();
+        int boarded = Math.min(spaceLeft, 3);
+        for (int i = 0; i < boarded; i++)
+        {
+            passengers.add(new Passenger(null, null));
         }
+        System.out.println("Bus boarded " + boarded + " passengers.");
     }
+
     public void offBoarding()
     {
-        int droppedOffCount = 0;
-        BusStop currentStop = stops.get(currentStopIndex);
-        Iterator<Passenger> it = passengers.iterator();
-        while (it.hasNext()) {
-            Passenger p = it.next();
-            if (p.getTarget() == currentStop) {
-                it.remove();
-                droppedOffCount++;
-            }
+        int droppedOff = passengers.size() / 2;
+        for (int i = 0; i < droppedOff; i++) {
+            passengers.remove(0);
         }
-
-        if (droppedOffCount > 0) {
-            int revenue = droppedOffCount * 5;
+        if (droppedOff > 0) {
+            int revenue = droppedOff * 5;
             Player.addMoney(revenue);
-            System.out.println("Got off " + droppedOffCount + " passengers. Profit: " + revenue);
+            System.out.println("Bus dropped off " + droppedOff + " passengers. Profit: " + revenue);
         }
     }
 
     @Override
     protected void onDestinationReached() {
-        List<BusStop> stops = GameEngine.player.busStops;
-
         if (stops == null || stops.size() < 2) return;
 
-        BusStop currentStop = stops.get(currentStopIndex);
         offBoarding();
-        onBoarding(currentStop.getWaitingPassengers());
+        onBoarding();
 
         currentStopIndex = (currentStopIndex + 1) % stops.size();
-        BusStop nextStop = stops.get(currentStopIndex);
+        Sprite nextStop = stops.get(currentStopIndex);
 
         Map map = GameEngine.currentMap;
         this.startTile = map.getTile((int)this.gridX, (int)this.gridY);
         this.endTile = map.getTile(nextStop.getX(), nextStop.getY());
         this.path = map.findShortestPath(this.startTile, this.endTile);
+        if (this.path.isEmpty()) {
+            this.path = map.findShortestPath(this.endTile, this.startTile);
+            java.util.Collections.reverse(this.path);
+        }
     }
 }
