@@ -367,7 +367,7 @@ public class GarageMenuScreen {
 
     private void renderStopsList(int px, int py) {
         int sw = Gdx.graphics.getWidth(), sh = Gdx.graphics.getHeight();
-        int rowH   = 36;
+        int rowH   = 28;
         int listY0 = py + PANEL_H - HEADER_H - 16;
         int listX  = px + 16;
         int listW  = PANEL_W - 32;
@@ -454,6 +454,20 @@ public class GarageMenuScreen {
             if (!f.isRemovable) stops.add(f);
         }
         return stops;
+    }
+
+    private int getArrivalX(Sprite s) {
+        if (s instanceof City) return ((City) s).arrivalX;
+        if (s instanceof Facility) return ((Facility) s).arrivalX;
+        if (s instanceof Forest) return ((Forest) s).arrivalX;
+        return s.getX();
+    }
+
+    private int getArrivalY(Sprite s) {
+        if (s instanceof City) return ((City) s).arrivalY;
+        if (s instanceof Facility) return ((Facility) s).arrivalY;
+        if (s instanceof Forest) return ((Forest) s).arrivalY;
+        return s.getY();
     }
 
 
@@ -567,7 +581,7 @@ public class GarageMenuScreen {
         }
 
         List<Sprite> items = getAllStops();
-        int rowH       = 36;
+        int rowH       = 28;
         int listY0     = py + PANEL_H - HEADER_H - 16;
         int listX      = px + 16;
         int listW      = PANEL_W - 32;
@@ -701,14 +715,59 @@ public class GarageMenuScreen {
         }
 
         newVehicle.price = price;
-        newVehicle.gridX = activeShop.getX();
-        newVehicle.gridY = activeShop.getY();
+        Sprite firstStop = pendingStops.get(0);
+        int spawnX = 0, spawnY = 0;
+
+        if (firstStop instanceof City) {
+            City c = (City) firstStop;
+            spawnX = c.spawnX; spawnY = c.spawnY;
+        } else if (firstStop instanceof Facility) {
+            Facility f = (Facility) firstStop;
+            spawnX = f.spawnX; spawnY = f.spawnY;
+        } else if (firstStop instanceof Forest) {
+            Forest f = (Forest) firstStop;
+            spawnX = f.spawnX; spawnY = f.spawnY;
+        }
+
+        newVehicle.gridX = spawnX;
+        newVehicle.gridY = spawnY;
+        newVehicle.startTile = gameEngine.getMap().getTile(spawnX, spawnY);
 
         // stops beállítása a Bus/Taxi-nak
         if (newVehicle instanceof Bus) {
             ((Bus) newVehicle).stops = new ArrayList<>(pendingStops);
         } else if (newVehicle instanceof Taxi) {
             ((Taxi) newVehicle).stops = new ArrayList<>(pendingStops);
+        }
+
+        // ellenőrizzük hogy minden megálló elérhető-e
+        boolean allConnected = true;
+        for (int i = 0; i < pendingStops.size(); i++) {
+            Sprite from = pendingStops.get(i);
+            Sprite to = pendingStops.get((i + 1) % pendingStops.size());
+
+            int fromArrX = getArrivalX(from);
+            int fromArrY = getArrivalY(from);
+            int toArrX = getArrivalX(to);
+            int toArrY = getArrivalY(to);
+
+            hu.elte.sztech.azulejos.worldmap.Tile fromTile = gameEngine.getMap().getTile(fromArrX, fromArrY);
+            hu.elte.sztech.azulejos.worldmap.Tile toTile = gameEngine.getMap().getTile(toArrX, toArrY);
+            List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(fromTile, toTile);
+            if (path.isEmpty()) {
+                allConnected = false;
+                break;
+            }
+        }
+
+        if (allConnected) {
+            Sprite secondStop = pendingStops.get(1);
+            newVehicle.endTile = gameEngine.getMap().getTile(getArrivalX(secondStop), getArrivalY(secondStop));
+            List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(newVehicle.startTile, newVehicle.endTile);
+            if (!path.isEmpty()) newVehicle.path = path;
+        } else {
+            showFeedback("NOT ALL STOPS CONNECTED!");
+            return;
         }
 
         gameEngine.getPlayer().vehicles.add(newVehicle);
