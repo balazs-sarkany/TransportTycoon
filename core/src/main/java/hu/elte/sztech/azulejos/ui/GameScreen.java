@@ -73,6 +73,13 @@ public class GameScreen implements Screen
 
     private long lastMaintenanceTime = -1;
 
+    private float roadPlaceTimer = 0f;
+    private static final float ROAD_PLACE_INTERVAL = 0.08f;
+
+    private float bridge1PlaceTimer = 0f;
+    private float bridge2PlaceTimer = 0f;
+    private float bridge3PlaceTimer = 0f;
+    private static final float BRIDGE_PLACE_INTERVAL = 0.08f;
 
     public GameScreen(Map map, GameEngine gameEngine) {
         this.map = map;
@@ -465,31 +472,37 @@ public class GameScreen implements Screen
 
         }
 
-        if (roadMode && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+        if (roadMode && Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
 
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
+            int myFlipped = Gdx.graphics.getHeight() - my;
 
-            if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
-                // road gomb — már kezeltük
-            }
-            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
-                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
-            }
-            else {
-                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+            boolean overButton = mx >= btnX && mx <= btnX + 48 && myFlipped >= btnY && myFlipped <= btnY + 48;
+            boolean overMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
 
-                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
-                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+            if (!overButton && !overMinimap) {
+                roadPlaceTimer -= Gdx.graphics.getDeltaTime();
 
-                boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles);
+                if (roadPlaceTimer <= 0f) {
+                    roadPlaceTimer = ROAD_PLACE_INTERVAL;
 
-                if (success) {
-                    System.out.println("Road placed at " + tileX + ", " + tileY);
-                } else {
-                    System.out.println("Cannot place road here.");
+                    Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                    int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                    int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                    boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles);
+
+                    if (success) {
+                        System.out.println("Road placed at " + tileX + ", " + tileY);
+                    } else {
+                        System.out.println("Cannot place road here.");
+                    }
                 }
             }
+        } else {
+            roadPlaceTimer = 0f; // Reset timer when mouse is released
         }
 
         // ----------- BRIDGE1 MODE BUTTON PRESSED ----------------
@@ -504,45 +517,46 @@ public class GameScreen implements Screen
                 busStopMode = false;
                 bridgeMode2 = false;
                 bridgeMode3 = false;
-
                 selectedBridge = new SmallBridge();
-
                 System.out.println("BRIDGE1 MODE = " + bridgeMode1);
             }
         }
 
-        if (bridgeMode1 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-
+        if (bridgeMode1 && Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
+            int myFlipped = Gdx.graphics.getHeight() - my;
 
-            // Ha a gombra kattintott, ne rakjon le semmit
-            if (mx >= btnBrX && mx <= btnBrX + 48 && my >= btnBrY && my <= btnBrY + 48) {
-                // már kezeltük
-            }
-            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
-                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
-                // minimap → semmi
-            }
-            else {
-                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+            boolean overButton = mx >= btnBrX && mx <= btnBrX + 48 && myFlipped >= btnBrY && myFlipped <= btnBrY + 48;
+            boolean overMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
 
-                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
-                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+            if (!overButton && !overMinimap) {
+                bridge1PlaceTimer -= Gdx.graphics.getDeltaTime();
 
-                boolean success = gameEngine.getPlayer().buildBridge(
-                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
-                );
+                if (bridge1PlaceTimer <= 0f) {
+                    bridge1PlaceTimer = BRIDGE_PLACE_INTERVAL;
 
-                if (success) {
-                    System.out.println("Bridge1 placed at " + tileX + ", " + tileY);
-                } else {
-                    System.out.println("Cannot place bridge1 here.");
+                    Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                    int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                    int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                    boolean success = gameEngine.getPlayer().buildBridge(
+                        map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
+                    );
+
+                    if (success) {
+                        System.out.println("Bridge1 placed at " + tileX + ", " + tileY);
+                    } else {
+                        System.out.println("Cannot place bridge1 here.");
+                    }
                 }
             }
+        } else {
+            bridge1PlaceTimer = 0f;
         }
 
-        // ----------- BRIDGE2 MODE BUTTON PRESSED ----------------
+// ----------- BRIDGE2 MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
@@ -554,45 +568,46 @@ public class GameScreen implements Screen
                 busStopMode = false;
                 bridgeMode1 = false;
                 bridgeMode3 = false;
-
                 selectedBridge = new MediumBridge();
-
                 System.out.println("BRIDGE2 MODE = " + bridgeMode2);
             }
         }
 
-        if (bridgeMode2 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-
+        if (bridgeMode2 && Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
+            int myFlipped = Gdx.graphics.getHeight() - my;
 
-            // Ha a gombra kattintott, ne rakjon le semmit
-            if (mx >= btnMBrX && mx <= btnMBrX + 48 && my >= btnMBrY && my <= btnMBrY + 48) {
-                // már kezeltük
-            }
-            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
-                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
-                // minimap → semmi
-            }
-            else {
-                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+            boolean overButton = mx >= btnMBrX && mx <= btnMBrX + 48 && myFlipped >= btnMBrY && myFlipped <= btnMBrY + 48;
+            boolean overMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
 
-                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
-                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+            if (!overButton && !overMinimap) {
+                bridge2PlaceTimer -= Gdx.graphics.getDeltaTime();
 
-                boolean success = gameEngine.getPlayer().buildBridge(
-                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
-                );
+                if (bridge2PlaceTimer <= 0f) {
+                    bridge2PlaceTimer = BRIDGE_PLACE_INTERVAL;
 
-                if (success) {
-                    System.out.println("Bridge2 placed at " + tileX + ", " + tileY);
-                } else {
-                    System.out.println("Cannot place bridge2 here.");
+                    Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                    int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                    int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                    boolean success = gameEngine.getPlayer().buildBridge(
+                        map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
+                    );
+
+                    if (success) {
+                        System.out.println("Bridge2 placed at " + tileX + ", " + tileY);
+                    } else {
+                        System.out.println("Cannot place bridge2 here.");
+                    }
                 }
             }
+        } else {
+            bridge2PlaceTimer = 0f;
         }
 
-        // ----------- BRIDGE3 MODE BUTTON PRESSED ----------------
+// ----------- BRIDGE3 MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
@@ -604,42 +619,43 @@ public class GameScreen implements Screen
                 busStopMode = false;
                 bridgeMode2 = false;
                 bridgeMode1 = false;
-
                 selectedBridge = new LargeBridge();
-
                 System.out.println("BRIDGE3 MODE = " + bridgeMode3);
             }
         }
 
-        if (bridgeMode3 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-
+        if (bridgeMode3 && Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.input.getY();
+            int myFlipped = Gdx.graphics.getHeight() - my;
 
-            // Ha a gombra kattintott, ne rakjon le semmit
-            if (mx >= btnLBrX && mx <= btnLBrX + 48 && my >= btnLBrY && my <= btnLBrY + 48) {
-                // már kezeltük
-            }
-            else if (mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
-                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H) {
-                // minimap → semmi
-            }
-            else {
-                Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+            boolean overButton = mx >= btnLBrX && mx <= btnLBrX + 48 && myFlipped >= btnLBrY && myFlipped <= btnLBrY + 48;
+            boolean overMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
 
-                int tileX = (int)(world.x / GameEngine.TILE_SIZE);
-                int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+            if (!overButton && !overMinimap) {
+                bridge3PlaceTimer -= Gdx.graphics.getDeltaTime();
 
-                boolean success = gameEngine.getPlayer().buildBridge(
-                    map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
-                );
+                if (bridge3PlaceTimer <= 0f) {
+                    bridge3PlaceTimer = BRIDGE_PLACE_INTERVAL;
 
-                if (success) {
-                    System.out.println("Bridge3 placed at " + tileX + ", " + tileY);
-                } else {
-                    System.out.println("Cannot place bridge3 here.");
+                    Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                    int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                    int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                    boolean success = gameEngine.getPlayer().buildBridge(
+                        map, tileX, tileY, gameEngine.getPlayer().vehicles, selectedBridge
+                    );
+
+                    if (success) {
+                        System.out.println("Bridge3 placed at " + tileX + ", " + tileY);
+                    } else {
+                        System.out.println("Cannot place bridge3 here.");
+                    }
                 }
             }
+        } else {
+            bridge3PlaceTimer = 0f;
         }
 
 
