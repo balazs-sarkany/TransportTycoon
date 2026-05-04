@@ -65,7 +65,7 @@ public class BusStop extends Sprite {
 
         int free = MAX_WAITING - passengersWaiting.size();
         if (free <= 0) return;
-        int count = Math.min(rng.nextInt(MAX_SPAWN) + 1, free); // 1..5, de max amit befogad
+        int count = Math.min(rng.nextInt(MAX_SPAWN) + 1, free);
         for (int i = 0; i < count; i++) {
             BusStop target;
             int attempts = 0;
