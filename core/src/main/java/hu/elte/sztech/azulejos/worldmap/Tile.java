@@ -51,4 +51,12 @@ public class Tile extends Sprite {
     public boolean isOccupied() {
         return occupant != null;
     }
+
+    public float getSpeedMultiplier() {
+        TileLayer layer = getLayer(LayerType.ROAD);
+        if (layer instanceof Road) {
+            return ((Road) layer).speedLimit;
+        }
+        return 1.0f;
+    }
 }
