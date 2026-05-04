@@ -50,6 +50,12 @@ public class GameScreen implements Screen
     private Texture MediumBTexture;
     private Texture LargeBTexture;
 
+    // PASSENGER TEXTURES
+    private Texture passengerTex1;  // 1-2 utas
+    private Texture passengerTex2;  // 3-4 utas
+    private Texture passengerTex3;  // 5-7 utas
+    private Texture passengerTex4;  // 7+  utas
+
     private final GameEngine gameEngine;
     private GarageMenuScreen garageMenu;
 
@@ -117,8 +123,14 @@ public class GameScreen implements Screen
         garageTextrue = new Texture(Gdx.files.internal("garage.png"));
         busStopTexture = new Texture(Gdx.files.internal("busstop.png"));
         SmallBTexture = new Texture(Gdx.files.internal("SmallB.png"));
-        MediumBTexture = new Texture(Gdx.files.internal("SmallB.png"));
-        LargeBTexture = new Texture(Gdx.files.internal("SmallB.png"));
+        MediumBTexture = new Texture(Gdx.files.internal("MediumB.png"));
+        LargeBTexture = new Texture(Gdx.files.internal("LargeB.png"));
+
+        // PASSENGER TEXTURES
+        passengerTex1 = new Texture(Gdx.files.internal("p1.PNG"));
+        passengerTex2 = new Texture(Gdx.files.internal("p2.PNG"));
+        passengerTex3 = new Texture(Gdx.files.internal("p3.PNG"));
+        passengerTex4 = new Texture(Gdx.files.internal("p4.PNG"));
 
         // VEHICLES
         spriteSheet = new Texture(Gdx.files.internal("assets/CP_V1.0.4-extruded.png"));
@@ -289,6 +301,34 @@ public class GameScreen implements Screen
                 rotation);
         }
         batch.end();
+
+        // PASSENGER SPAWN UPDATE + RENDER
+        java.util.List<BusStop> busStops = gameEngine.getPlayer().busStops;
+        if (busStops != null && !busStops.isEmpty()) {
+            if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+                float speedMult = 1f;
+                if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_2X) speedMult = 2f;
+                else if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_4X) speedMult = 4f;
+                for (BusStop stop : busStops) {
+                    stop.update(v * speedMult, busStops);
+                }
+            }
+            batch.setProjectionMatrix(camera.combined);
+            batch.begin();
+            for (BusStop stop : busStops) {
+                int n = stop.getWaitingPassengers().size();
+                if (n == 0) continue;
+                Texture tex;
+                if      (n <= 2) tex = passengerTex1;
+                else if (n <= 4) tex = passengerTex2;
+                else if (n <= 7) tex = passengerTex3;
+                else             tex = passengerTex4;
+                float px = stop.getVisualX() * GameEngine.TILE_SIZE;
+                float py = stop.getVisualY() * GameEngine.TILE_SIZE;
+                batch.draw(tex, px, py, GameEngine.TILE_SIZE, GameEngine.TILE_SIZE);
+            }
+            batch.end();
+        }
 
 
         batch.getProjectionMatrix().setToOrtho2D(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -808,6 +848,10 @@ public class GameScreen implements Screen
         SmallBTexture.dispose();
         MediumBTexture.dispose();
         LargeBTexture.dispose();
+        passengerTex1.dispose();
+        passengerTex2.dispose();
+        passengerTex3.dispose();
+        passengerTex4.dispose();
 
     }
 }

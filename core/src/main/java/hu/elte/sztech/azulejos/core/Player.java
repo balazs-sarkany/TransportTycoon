@@ -522,6 +522,7 @@ public class Player {
         }
 
         busStop.setPosition(x, y);
+        busStop.setVisualPosition(vx2, vy2);
         tile.setOccupant(busStop);
         Tile tileAbove = map.getTile(x, y + 1);
         if (tileAbove != null) tileAbove.setOccupant(busStop);
