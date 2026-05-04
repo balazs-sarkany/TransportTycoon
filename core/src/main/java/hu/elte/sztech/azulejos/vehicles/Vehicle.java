@@ -97,13 +97,16 @@ public abstract class Vehicle
         else if (dy < 0) directionY = -1;
         else directionY = 0;
 
-        if (dist < speed * delta) {
+        // Apply bridge speed multiplier
+        float effectiveSpeed = speed * target.getSpeedMultiplier();
+
+        if (dist < effectiveSpeed * delta) {
             gridX = targetX;
             gridY = targetY;
             path.remove(0);
         } else {
-            gridX += (dx / dist) * speed * delta;
-            gridY += (dy / dist) * speed * delta;
+            gridX += (dx / dist) * effectiveSpeed * delta;
+            gridY += (dy / dist) * effectiveSpeed * delta;
         }
     }
 

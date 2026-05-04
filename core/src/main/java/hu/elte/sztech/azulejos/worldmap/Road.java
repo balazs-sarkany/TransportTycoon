@@ -5,6 +5,7 @@ public class Road extends TileLayer {
     public int direction = 0;   // később: 0=straight, 1=turn, stb.
     public int cost = 1;        // alap költség (később Player kezeli)
     public boolean isRemovable = true;
+    public float speedLimit = 1.0f;
 
     public Road() {
         this.layerType = LayerType.ROAD;
