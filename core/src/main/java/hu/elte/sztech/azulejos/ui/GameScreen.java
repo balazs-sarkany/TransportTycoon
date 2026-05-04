@@ -180,6 +180,7 @@ public class GameScreen implements Screen
         if (gameEngine.getPlayer().getFunds() <= 0) {
             System.out.println("GAME OVER");
             gameEngine.gameOver();
+            return;
         }
 
         // FOREST UPDATE

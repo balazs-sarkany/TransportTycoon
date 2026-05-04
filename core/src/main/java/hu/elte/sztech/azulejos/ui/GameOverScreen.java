@@ -108,7 +108,6 @@ public class GameOverScreen implements Screen {
         Label.LabelStyle lblStyle      = new Label.LabelStyle(boldFont,     Color.valueOf("CCCCFF"));
 
         // ── Main "Game Over" screen ───────────────────────────────────────
-        TextButton newGameBtn    = new TextButton("New Game",        btnStyle);
         TextButton backToMainBtn = new TextButton("Back to Main Menu", btnStyle);
 
         root = new Table();
@@ -116,7 +115,6 @@ public class GameOverScreen implements Screen {
         root.top().center();
         root.add(new Image(logo)).width(450).height(225).padTop(40).padBottom(30).row();
         root.add(new Label("GAME OVER", gameOverStyle)).padBottom(40).row();
-        root.add(newGameBtn).width(400).height(70).padBottom(20).row();
         root.add(backToMainBtn).width(400).height(70);
         stage.addActor(root);
 
@@ -127,53 +125,13 @@ public class GameOverScreen implements Screen {
             @Override public float getLeftWidth() { return 15f; }
         };
 
-        TextButton startBtn = new TextButton("Start Game", btnStyle);
-        TextButton backBtn  = new TextButton("Back",       btnStyle);
-
-        Label playerNameLabel = new Label("Player name:", lblStyle);
-        playerNameLabel.setAlignment(com.badlogic.gdx.utils.Align.left);
-
-        newGameTable = new Table();
-        newGameTable.setFillParent(true);
-        newGameTable.top().center();
-        newGameTable.add(new Image(logo)).width(450).height(225).padTop(15).padBottom(30).row();
-        newGameTable.add(new Label("New Game", titleStyle)).padBottom(20).row();
-        newGameTable.add(playerNameLabel).width(400).padBottom(8).row();
-        newGameTable.add(nameField).width(400).height(55).padBottom(25).row();
-        newGameTable.add(startBtn).width(400).height(70).padBottom(15).row();
-        newGameTable.add(backBtn).width(400).height(70);
-        newGameTable.setVisible(false);
-        stage.addActor(newGameTable);
-
         // ── Listeners ─────────────────────────────────────────────────────
-        newGameBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                root.setVisible(false);
-                newGameTable.setVisible(true);
-            }
-        });
-
         backToMainBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) {
                 gameEngine.setScreen(new FirstScreen(gameEngine));
             }
         });
 
-        backBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                newGameTable.setVisible(false);
-                root.setVisible(true);
-            }
-        });
-
-        startBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                String name = nameField.getText().trim();
-                if (name.isEmpty()) return;
-                Gdx.input.setInputProcessor(null);
-                gameEngine.restartGame();
-            }
-        });
     }
 
     @Override
