@@ -148,9 +148,7 @@ public class FirstScreen implements Screen {
                 String name = nameField.getText().trim();
                 if (name.isEmpty()) return;
                 Gdx.input.setInputProcessor(null);
-                gameEngine.getGameTimer().reset();
-                gameEngine.getGameTimer().setStatus(TimeStat.NORMAL);
-                gameEngine.setScreen(new GameScreen(gameEngine.getMap(), gameEngine));
+                gameEngine.restartGame();
             }
         });
 
