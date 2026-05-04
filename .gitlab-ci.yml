@@ -59,7 +59,6 @@ pages:
     - ./gradlew core:javadoc core:jacocoTestReport
     - cp -r core/build/docs/javadoc/ public/
     - cp -r core/build/reports/jacoco/test/html/ public/jacoco
-    - mv public/jacocoHtml public/jacoco
   artifacts:
     paths:
       - public
