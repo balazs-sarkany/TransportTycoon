@@ -18,7 +18,7 @@ public class Bus extends Vehicle
     protected static final int DEFAULT_MAINTENANCECOST = 10;
 
     protected List<Passenger> passengers;
-    public List<Sprite> stops;
+    public List<BusStop> stops;
 
     private int currentStopIndex = 0;
     public Bus(int gridX, int gridY)

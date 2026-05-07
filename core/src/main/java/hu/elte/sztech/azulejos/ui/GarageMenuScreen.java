@@ -25,6 +25,7 @@ import hu.elte.sztech.azulejos.worldmap.facilities.Materials;
 import hu.elte.sztech.azulejos.worldmap.facilities.Mine;
 import hu.elte.sztech.azulejos.worldmap.Forest;
 import hu.elte.sztech.azulejos.worldmap.Sprite;
+import hu.elte.sztech.azulejos.worldmap.BusStop;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -58,7 +59,7 @@ public class GarageMenuScreen {
     private String feedbackMsg   = "";
     private float  feedbackTimer = 0f;
 
-    private List<Sprite> pendingStops = new ArrayList<>();
+    private List<hu.elte.sztech.azulejos.worldmap.BusStop> pendingStops = new ArrayList<>();
 
     public GarageMenuScreen(GameEngine gameEngine) {
         this.gameEngine = gameEngine;
@@ -378,7 +379,7 @@ public class GarageMenuScreen {
         smallFont.draw(batch, "Selected: " + pendingStops.size() + " stops", px + 14, listY0 + 10);
         batch.end();
 
-        List<Sprite> items = getAllStops();
+        List<hu.elte.sztech.azulejos.worldmap.BusStop> items = gameEngine.getPlayer().busStops;
         int maxVisible = (PANEL_H - HEADER_H - 80) / rowH;
 
         Gdx.gl.glEnable(GL20.GL_BLEND);
@@ -403,11 +404,11 @@ public class GarageMenuScreen {
         batch.begin();
         for (int i = 0; i < Math.min(items.size(), maxVisible); i++) {
             int rowY = listY0 - (i + 1) * rowH;
-            Sprite s = items.get(i);
+            hu.elte.sztech.azulejos.worldmap.BusStop s = items.get(i);
             boolean selected = pendingStops.contains(s);
-            String label = (i + 1) + ". " + s.getClass().getSimpleName()
-                + "  [" + s.getX() + "," + s.getY() + "]"
-                + (selected ? " ✓" : "");
+            int stopOrder = pendingStops.indexOf(s);
+            String orderStr = stopOrder >= 0 ? " #" + (stopOrder + 1) : "";
+            String label = (i + 1) + ". BusStop [" + s.getX() + "," + s.getY() + "]" + orderStr;
             smallFont.setColor(selected ? Color.GREEN : Color.WHITE);
             smallFont.draw(batch, label, listX + 8, rowY + rowH - 10);
             smallFont.setColor(Color.CYAN);
@@ -440,34 +441,6 @@ public class GarageMenuScreen {
             }
         }
         return filtered;
-    }
-
-    private List<Sprite> getAllStops() {
-        List<Sprite> stops = new ArrayList<>();
-        for (City c : gameEngine.getMap().getCities()) {
-            stops.add(c);
-        }
-        for (Facility f : gameEngine.getMap().getFacilities()) {
-            stops.add(f);
-        }
-        for (Forest f : gameEngine.getMap().getForests()) {
-            if (!f.isRemovable) stops.add(f);
-        }
-        return stops;
-    }
-
-    private int getArrivalX(Sprite s) {
-        if (s instanceof City) return ((City) s).arrivalX;
-        if (s instanceof Facility) return ((Facility) s).arrivalX;
-        if (s instanceof Forest) return ((Forest) s).arrivalX;
-        return s.getX();
-    }
-
-    private int getArrivalY(Sprite s) {
-        if (s instanceof City) return ((City) s).arrivalY;
-        if (s instanceof Facility) return ((Facility) s).arrivalY;
-        if (s instanceof Forest) return ((Forest) s).arrivalY;
-        return s.getY();
     }
 
 
@@ -580,7 +553,7 @@ public class GarageMenuScreen {
             }
         }
 
-        List<Sprite> items = getAllStops();
+        List<hu.elte.sztech.azulejos.worldmap.BusStop> items = gameEngine.getPlayer().busStops;
         int rowH       = 28;
         int listY0     = py + PANEL_H - HEADER_H - 16;
         int listX      = px + 16;
@@ -591,8 +564,10 @@ public class GarageMenuScreen {
             int rowY    = listY0 - (i + 1) * rowH;
             int selectX = listX + listW - 80;
             if (mx >= selectX && mx <= listX + listW && my >= rowY && my <= rowY + rowH - 4) {
-                Sprite s = items.get(i);
-                if (!pendingStops.contains(s)) {
+                hu.elte.sztech.azulejos.worldmap.BusStop s = items.get(i);
+                if (pendingStops.contains(s)) {
+                    pendingStops.remove(s);
+                } else {
                     pendingStops.add(s);
                 }
                 return;
@@ -715,19 +690,9 @@ public class GarageMenuScreen {
         }
 
         newVehicle.price = price;
-        Sprite firstStop = pendingStops.get(0);
-        int spawnX = 0, spawnY = 0;
-
-        if (firstStop instanceof City) {
-            City c = (City) firstStop;
-            spawnX = c.spawnX; spawnY = c.spawnY;
-        } else if (firstStop instanceof Facility) {
-            Facility f = (Facility) firstStop;
-            spawnX = f.spawnX; spawnY = f.spawnY;
-        } else if (firstStop instanceof Forest) {
-            Forest f = (Forest) firstStop;
-            spawnX = f.spawnX; spawnY = f.spawnY;
-        }
+        hu.elte.sztech.azulejos.worldmap.BusStop firstStop = pendingStops.get(0);
+        int spawnX = firstStop.getX();
+        int spawnY = firstStop.getY();
 
         newVehicle.gridX = spawnX;
         newVehicle.gridY = spawnY;
@@ -743,16 +708,11 @@ public class GarageMenuScreen {
         // ellenőrizzük hogy minden megálló elérhető-e
         boolean allConnected = true;
         for (int i = 0; i < pendingStops.size(); i++) {
-            Sprite from = pendingStops.get(i);
-            Sprite to = pendingStops.get((i + 1) % pendingStops.size());
+            hu.elte.sztech.azulejos.worldmap.BusStop from = pendingStops.get(i);
+            hu.elte.sztech.azulejos.worldmap.BusStop to = pendingStops.get((i + 1) % pendingStops.size());
 
-            int fromArrX = getArrivalX(from);
-            int fromArrY = getArrivalY(from);
-            int toArrX = getArrivalX(to);
-            int toArrY = getArrivalY(to);
-
-            hu.elte.sztech.azulejos.worldmap.Tile fromTile = gameEngine.getMap().getTile(fromArrX, fromArrY);
-            hu.elte.sztech.azulejos.worldmap.Tile toTile = gameEngine.getMap().getTile(toArrX, toArrY);
+            hu.elte.sztech.azulejos.worldmap.Tile fromTile = gameEngine.getMap().getTile(from.getX(), from.getY());
+            hu.elte.sztech.azulejos.worldmap.Tile toTile = gameEngine.getMap().getTile(to.getX(), to.getY());
             List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(fromTile, toTile);
             if (path.isEmpty()) {
                 allConnected = false;
@@ -761,8 +721,8 @@ public class GarageMenuScreen {
         }
 
         if (allConnected) {
-            Sprite secondStop = pendingStops.get(1);
-            newVehicle.endTile = gameEngine.getMap().getTile(getArrivalX(secondStop), getArrivalY(secondStop));
+            hu.elte.sztech.azulejos.worldmap.BusStop secondStop = pendingStops.get(1);
+            newVehicle.endTile = gameEngine.getMap().getTile(secondStop.getX(), secondStop.getY());
             List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(newVehicle.startTile, newVehicle.endTile);
             if (!path.isEmpty()) newVehicle.path = path;
         } else {

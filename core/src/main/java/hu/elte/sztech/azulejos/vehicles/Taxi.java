@@ -17,7 +17,7 @@ public class Taxi extends Vehicle
     protected static final int DEFAULT_MAINTENANCECOST = 8;
 
     protected List<Passenger> passengers;
-    public List<Sprite> stops;
+    public List<BusStop> stops;
 
     private int currentStopIndex = 0;
     public Taxi(int gridX, int gridY)
