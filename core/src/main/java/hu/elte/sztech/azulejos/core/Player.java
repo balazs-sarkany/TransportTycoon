@@ -454,6 +454,21 @@ public class Player {
             return false;
         }
 
+        boolean hasValidNeighbor = false;
+        for (Tile neighbor : map.getNeighbors(tile)) {
+            if (neighbor.isOccupied()) {
+                Sprite occ = neighbor.getOccupant();
+                if (occ instanceof City || occ instanceof Facility || occ instanceof Forest) {
+                    hasValidNeighbor = true;
+                    break;
+                }
+            }
+        }
+        if (!hasValidNeighbor) {
+            System.out.println("No valid neighbor for bus stop");
+            return false;
+        }
+
         boolean roadBelow = hasRoadNeighbor(map, x, y - 1);
         boolean roadAbove = hasRoadNeighbor(map, x, y + 1);
         boolean roadRight = hasRoadNeighbor(map, x + 1, y);
