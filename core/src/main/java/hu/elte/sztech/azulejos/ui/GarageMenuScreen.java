@@ -25,13 +25,14 @@ import hu.elte.sztech.azulejos.worldmap.facilities.Materials;
 import hu.elte.sztech.azulejos.worldmap.facilities.Mine;
 import hu.elte.sztech.azulejos.worldmap.Forest;
 import hu.elte.sztech.azulejos.worldmap.Sprite;
+import hu.elte.sztech.azulejos.worldmap.BusStop;
 
 import java.util.List;
 import java.util.ArrayList;
 
 public class GarageMenuScreen {
 
-    public enum MenuState { CLOSED, MAIN, BUY, SELL, BUY_SELECT_FROM }
+    public enum MenuState { CLOSED, MAIN, BUY, SELL, BUY_SELECT_FROM, BUY_SELECT_STOPS }
     private MenuState state = MenuState.CLOSED;
 
     private final GameEngine gameEngine;
@@ -57,6 +58,8 @@ public class GarageMenuScreen {
 
     private String feedbackMsg   = "";
     private float  feedbackTimer = 0f;
+
+    private List<hu.elte.sztech.azulejos.worldmap.BusStop> pendingStops = new ArrayList<>();
 
     public GarageMenuScreen(GameEngine gameEngine) {
         this.gameEngine = gameEngine;
@@ -143,15 +146,17 @@ public class GarageMenuScreen {
             case BUY:             renderBuy(px, py);           break;
             case SELL:            renderSell(px, py);          break;
             case BUY_SELECT_FROM: renderFacilityList(px, py);  break;
+            case BUY_SELECT_STOPS: renderStopsList(px, py);    break;
         }
     }
 
     private String headerTitle() {
         switch (state) {
-            case BUY:             return "BUY VEHICLES";
-            case SELL:            return "SELL VEHICLES";
-            case BUY_SELECT_FROM: return "SELECT SOURCE";
-            default:              return "GARAGE MENU";
+            case BUY:               return "BUY VEHICLES";
+            case SELL:              return "SELL VEHICLES";
+            case BUY_SELECT_FROM:   return "SELECT SOURCE";
+            case BUY_SELECT_STOPS:  return "SELECT STOPS";
+            default:                return "GARAGE MENU";
         }
     }
 
@@ -361,6 +366,66 @@ public class GarageMenuScreen {
         drawCloseButton(px, py);
     }
 
+    private void renderStopsList(int px, int py) {
+        int sw = Gdx.graphics.getWidth(), sh = Gdx.graphics.getHeight();
+        int rowH   = 28;
+        int listY0 = py + PANEL_H - HEADER_H - 16;
+        int listX  = px + 16;
+        int listW  = PANEL_W - 32;
+
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, sw, sh);
+        batch.begin();
+        smallFont.setColor(Color.CYAN);
+        smallFont.draw(batch, "Selected: " + pendingStops.size() + " stops", px + 14, listY0 + 10);
+        batch.end();
+
+        List<hu.elte.sztech.azulejos.worldmap.BusStop> items = gameEngine.getPlayer().busStops;
+        int maxVisible = (PANEL_H - HEADER_H - 80) / rowH;
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        sr.begin(ShapeRenderer.ShapeType.Filled);
+        for (int i = 0; i < Math.min(items.size(), maxVisible); i++) {
+            int rowY = listY0 - (i + 1) * rowH;
+            sr.setColor(i % 2 == 0
+                ? new Color(0.15f, 0.15f, 0.25f, 0.9f)
+                : new Color(0.12f, 0.12f, 0.20f, 0.9f));
+            sr.rect(listX, rowY, listW, rowH - 4);
+        }
+        sr.end();
+        sr.begin(ShapeRenderer.ShapeType.Line);
+        sr.setColor(0.4f, 0.4f, 0.7f, 1f);
+        for (int i = 0; i < Math.min(items.size(), maxVisible); i++)
+            sr.rect(listX, listY0 - (i + 1) * rowH, listW, rowH - 4);
+        sr.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        batch.getProjectionMatrix().setToOrtho2D(0, 0, sw, sh);
+        batch.begin();
+        for (int i = 0; i < Math.min(items.size(), maxVisible); i++) {
+            int rowY = listY0 - (i + 1) * rowH;
+            hu.elte.sztech.azulejos.worldmap.BusStop s = items.get(i);
+            boolean selected = pendingStops.contains(s);
+            int stopOrder = pendingStops.indexOf(s);
+            String orderStr = stopOrder >= 0 ? " #" + (stopOrder + 1) : "";
+            String label = (i + 1) + ". BusStop [" + s.getX() + "," + s.getY() + "]" + orderStr;
+            smallFont.setColor(selected ? Color.GREEN : Color.WHITE);
+            smallFont.draw(batch, label, listX + 8, rowY + rowH - 10);
+            smallFont.setColor(Color.CYAN);
+            smallFont.draw(batch, "[ADD]", listX + listW - 80, rowY + rowH - 10);
+        }
+        if (pendingStops.size() >= 2) {
+            smallFont.setColor(Color.YELLOW);
+            smallFont.draw(batch, "[DONE]", px + PANEL_W / 2 - 20, py + 28);
+        }
+        font.setColor(Color.LIGHT_GRAY);
+        font.draw(batch, "< BACK", px + 14, py + 28);
+        batch.end();
+
+        drawCloseButton(px, py);
+    }
+
+
     private List<Sprite> getFilteredSources() {
         List<Sprite> filtered = new ArrayList<>();
         if (pendingVehicleIndex == 0) {
@@ -383,6 +448,7 @@ public class GarageMenuScreen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             if      (state == MenuState.MAIN)            close();
             else if (state == MenuState.BUY_SELECT_FROM) { resetPending(); state = MenuState.BUY; }
+            else if (state == MenuState.BUY_SELECT_STOPS) { pendingStops.clear(); state = MenuState.BUY; }
             else                                          state = MenuState.MAIN;
             return true;
         }
@@ -406,6 +472,7 @@ public class GarageMenuScreen {
             case BUY:             handleBuyClick(px, py, mx, my);   break;
             case SELL:            handleSellClick(px, py, mx, my);  break;
             case BUY_SELECT_FROM: handleFromClick(px, py, mx, my);  break;
+            case BUY_SELECT_STOPS: handleStopsClick(px, py, mx, my); break;
         }
         return true;
     }
@@ -466,6 +533,43 @@ public class GarageMenuScreen {
             int selectX = listX + listW - 80;
             if (mx >= selectX && mx <= listX + listW && my >= rowY && my <= rowY + rowH - 4) {
                 finalizeTruckPurchase(pendingVehicleIndex, BUY_PRICES[pendingVehicleIndex], facilities.get(i));
+                return;
+            }
+        }
+    }
+
+
+    private void handleStopsClick(int px, int py, int mx, int my) {
+        if (my >= py + 14 && my <= py + 30 && mx >= px + 14 && mx <= px + 90) {
+            pendingStops.clear(); state = MenuState.BUY; return;
+        }
+
+        // DONE gomb
+        if (pendingStops.size() >= 2) {
+            int doneX = px + PANEL_W / 2 - 20;
+            if (mx >= doneX && mx <= doneX + 60 && my >= py + 14 && my <= py + 30) {
+                finalizeBusTaxiRoute();
+                return;
+            }
+        }
+
+        List<hu.elte.sztech.azulejos.worldmap.BusStop> items = gameEngine.getPlayer().busStops;
+        int rowH       = 28;
+        int listY0     = py + PANEL_H - HEADER_H - 16;
+        int listX      = px + 16;
+        int listW      = PANEL_W - 32;
+        int maxVisible = (PANEL_H - HEADER_H - 80) / rowH;
+
+        for (int i = 0; i < Math.min(items.size(), maxVisible); i++) {
+            int rowY    = listY0 - (i + 1) * rowH;
+            int selectX = listX + listW - 80;
+            if (mx >= selectX && mx <= listX + listW && my >= rowY && my <= rowY + rowH - 4) {
+                hu.elte.sztech.azulejos.worldmap.BusStop s = items.get(i);
+                if (pendingStops.contains(s)) {
+                    pendingStops.remove(s);
+                } else {
+                    pendingStops.add(s);
+                }
                 return;
             }
         }
@@ -571,18 +675,66 @@ public class GarageMenuScreen {
      * Bus / Taxi vásárlás — nincs facility-választás, a garázs pozíciójára spawnolja.
      */
     private void finalizeBusTaxiPurchase(int vehicleIdx, int price) {
+        pendingStops.clear();
+        state = MenuState.BUY_SELECT_STOPS;
+    }
+
+    private void finalizeBusTaxiRoute() {
+        int price = BUY_PRICES[pendingVehicleIndex];
+
         Vehicle newVehicle;
-        if (vehicleIdx == 2) {
+        if (pendingVehicleIndex == 2) {
             newVehicle = new Bus((int) activeShop.getX(), (int) activeShop.getY());
         } else {
             newVehicle = new Taxi((int) activeShop.getX(), (int) activeShop.getY());
         }
 
         newVehicle.price = price;
+        hu.elte.sztech.azulejos.worldmap.BusStop firstStop = pendingStops.get(0);
+        int spawnX = firstStop.getX();
+        int spawnY = firstStop.getY();
+
+        newVehicle.gridX = spawnX;
+        newVehicle.gridY = spawnY;
+        newVehicle.startTile = gameEngine.getMap().getTile(spawnX, spawnY);
+
+        // stops beállítása a Bus/Taxi-nak
+        if (newVehicle instanceof Bus) {
+            ((Bus) newVehicle).stops = new ArrayList<>(pendingStops);
+        } else if (newVehicle instanceof Taxi) {
+            ((Taxi) newVehicle).stops = new ArrayList<>(pendingStops);
+        }
+
+        // ellenőrizzük hogy minden megálló elérhető-e
+        boolean allConnected = true;
+        for (int i = 0; i < pendingStops.size(); i++) {
+            hu.elte.sztech.azulejos.worldmap.BusStop from = pendingStops.get(i);
+            hu.elte.sztech.azulejos.worldmap.BusStop to = pendingStops.get((i + 1) % pendingStops.size());
+
+            hu.elte.sztech.azulejos.worldmap.Tile fromTile = gameEngine.getMap().getTile(from.getX(), from.getY());
+            hu.elte.sztech.azulejos.worldmap.Tile toTile = gameEngine.getMap().getTile(to.getX(), to.getY());
+            List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(fromTile, toTile);
+            if (path.isEmpty()) {
+                allConnected = false;
+                break;
+            }
+        }
+
+        if (allConnected) {
+            hu.elte.sztech.azulejos.worldmap.BusStop secondStop = pendingStops.get(0);
+            newVehicle.endTile = gameEngine.getMap().getTile(secondStop.getX(), secondStop.getY());
+            List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(newVehicle.startTile, newVehicle.endTile);
+            if (!path.isEmpty()) newVehicle.path = path;
+        } else {
+            showFeedback("NOT ALL STOPS CONNECTED!");
+            return;
+        }
+
         gameEngine.getPlayer().vehicles.add(newVehicle);
         Player.addMoney(-price);
-        showFeedback("BOUGHT: " + BUY_LABELS[vehicleIdx].split("\n")[0]);
+        showFeedback("BOUGHT: " + BUY_LABELS[pendingVehicleIndex].split("\n")[0]);
 
+        pendingStops.clear();
         resetPending();
         state = MenuState.MAIN;
     }
@@ -591,6 +743,7 @@ public class GarageMenuScreen {
     private void resetPending() {
         pendingVehicleIndex = -1;
         pendingFrom         = null;
+        pendingStops.clear();
     }
 
     private void drawCloseButton(int px, int py) {
