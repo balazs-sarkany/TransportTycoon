@@ -721,7 +721,7 @@ public class GarageMenuScreen {
         }
 
         if (allConnected) {
-            hu.elte.sztech.azulejos.worldmap.BusStop secondStop = pendingStops.get(1);
+            hu.elte.sztech.azulejos.worldmap.BusStop secondStop = pendingStops.get(0);
             newVehicle.endTile = gameEngine.getMap().getTile(secondStop.getX(), secondStop.getY());
             List<hu.elte.sztech.azulejos.worldmap.Tile> path = gameEngine.getMap().findShortestPath(newVehicle.startTile, newVehicle.endTile);
             if (!path.isEmpty()) newVehicle.path = path;

@@ -32,22 +32,34 @@ public class Bus extends Vehicle
         this.price = 1900;
     }
 
-    public void onBoarding()
-    {
-        int spaceLeft = capacity - passengers.size();
-        int boarded = Math.min(spaceLeft, 3);
-        for (int i = 0; i < boarded; i++)
-        {
-            passengers.add(new Passenger(null, null));
+    public void onBoarding() {
+        if (stops == null || currentStopIndex >= stops.size()) return;
+        BusStop currentStop = stops.get(currentStopIndex);
+        List<Passenger> waiting = currentStop.getWaitingPassengers();
+        Iterator<Passenger> it = waiting.iterator();
+        int boarded = 0;
+        while (it.hasNext() && passengers.size() < capacity) {
+            Passenger p = it.next();
+            if (stops.contains(p.getTarget())) {
+                passengers.add(p);
+                it.remove();
+                boarded++;
+            }
         }
-        System.out.println("Bus boarded " + boarded + " passengers.");
+        if (boarded > 0) System.out.println("Bus boarded " + boarded + " passengers.");
     }
 
-    public void offBoarding()
-    {
-        int droppedOff = passengers.size() / 2;
-        for (int i = 0; i < droppedOff; i++) {
-            passengers.remove(0);
+    public void offBoarding() {
+        if (stops == null || currentStopIndex >= stops.size()) return;
+        BusStop currentStop = stops.get(currentStopIndex);
+        Iterator<Passenger> it = passengers.iterator();
+        int droppedOff = 0;
+        while (it.hasNext()) {
+            Passenger p = it.next();
+            if (p.getTarget() == currentStop) {
+                it.remove();
+                droppedOff++;
+            }
         }
         if (droppedOff > 0) {
             int revenue = droppedOff * 5;

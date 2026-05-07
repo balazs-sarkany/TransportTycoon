@@ -204,6 +204,9 @@ public class GameScreen implements Screen
                     facility.produce(v, gameEngine.getGameTimer());
                 }
             }
+            for (BusStop bs : gameEngine.getPlayer().busStops) {
+                bs.update(v, gameEngine.getPlayer().busStops);
+            }
         }
 
         // ------ KEYDOWN / WASD----------
