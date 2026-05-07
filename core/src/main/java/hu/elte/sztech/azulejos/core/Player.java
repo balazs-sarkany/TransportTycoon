@@ -502,14 +502,12 @@ public class Player {
             com.badlogic.gdx.maps.tiled.TiledMapTile visualTop =
                 map.getTiledMap().getTileSets().getTile(firstGid + localIdTop);
 
-            // TODO DEBUG - ne torolje alola ki a masik layer grafikat, hanem ra tegye, illetve, megebszelni a sracokkal
-            // TODO - hogy hogy nezzen ki ha alulra rakjuk azt a fost
-            TiledMapTileLayer graphicsLayer = map.getGraphicsLayer();
+            TiledMapTileLayer busStopLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("BUS_STOP");
 
             if (visualBottom != null) {
                 TiledMapTileLayer.Cell cellBot = new TiledMapTileLayer.Cell();
                 cellBot.setTile(visualBottom);
-                graphicsLayer.setCell(vx2, vy2 + 1, cellBot);
+                busStopLayer.setCell(vx2, vy2 + 1, cellBot);
             } else {
                 System.err.println("BusStop bottom tile not found (gid=" + (firstGid + localIdBottom) + ")");
             }
@@ -517,16 +515,19 @@ public class Player {
             if (visualTop != null) {
                 TiledMapTileLayer.Cell cellTop = new TiledMapTileLayer.Cell();
                 cellTop.setTile(visualTop);
-                graphicsLayer.setCell(vx2, vy2, cellTop);
+                busStopLayer.setCell(vx2, vy2, cellTop);
             } else {
                 System.err.println("BusStop top tile not found (gid=" + (firstGid + localIdTop) + ")");
             }
         }
 
         busStop.setPosition(x, y);
+        busStop.setVisualPosition(vx2, vy2);
         tile.setOccupant(busStop);
         Tile tileAbove = map.getTile(x, y + 1);
         if (tileAbove != null) tileAbove.setOccupant(busStop);
+        Tile visualTileBot = map.getTile(vx2, vy2);
+        if (visualTileBot != null) visualTileBot.setOccupant(busStop);
         stock -= 150;
 
         this.busStops.add(busStop);

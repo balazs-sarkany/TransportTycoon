@@ -56,10 +56,9 @@ test:
 pages:
   stage: docs
   script:
-    - ./gradlew core:javadoc
+    - ./gradlew core:javadoc core:jacocoTestReport
     - cp -r core/build/docs/javadoc/ public/
-    - cp -r core/build/jacocoHtml/ public/
-    - mv public/jacocoHtml public/jacoco
+    - cp -r core/build/reports/jacoco/test/html/ public/jacoco
   artifacts:
     paths:
       - public

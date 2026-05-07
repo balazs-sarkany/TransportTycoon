@@ -148,9 +148,11 @@ public class FirstScreen implements Screen {
                 String name = nameField.getText().trim();
                 if (name.isEmpty()) return;
                 Gdx.input.setInputProcessor(null);
+                gameEngine.reset();
                 gameEngine.getGameTimer().reset();
                 gameEngine.getGameTimer().setStatus(TimeStat.NORMAL);
                 gameEngine.setScreen(new GameScreen(gameEngine.getMap(), gameEngine));
+
             }
         });
 
@@ -180,7 +182,7 @@ public class FirstScreen implements Screen {
 
     @Override public void pause()  {}
     @Override public void resume() {}
-    @Override public void hide()   {}
+    @Override public void hide()   { Gdx.input.setInputProcessor(null);}
 
     @Override
     public void dispose() {
