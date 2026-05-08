@@ -30,7 +30,7 @@ public class Taxi extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 1400;
-        this.maxAge = 17;
+        this.maxAge = 3; // 17
     }
 
     public void onBoarding() {
@@ -77,6 +77,13 @@ public class Taxi extends Vehicle
 
     @Override
     protected void onDestinationReached() {
+        if (inRepair) return;
+        if (targetRepairShop != null) {
+            targetRepairShop.entersRepairShop(this);
+            targetRepairShop = null;
+            return;
+        }
+
         if (needsRepair) {
             goToNearestRepairShop(GameEngine.currentMap);
             return;
@@ -86,6 +93,11 @@ public class Taxi extends Vehicle
 
         offBoarding();
         onBoarding();
+
+        if (needsRepair) {
+            goToNearestRepairShop(GameEngine.currentMap);
+            return;
+        }
 
         currentStopIndex = (currentStopIndex + 1) % stops.size();
         Sprite nextStop = stops.get(currentStopIndex);

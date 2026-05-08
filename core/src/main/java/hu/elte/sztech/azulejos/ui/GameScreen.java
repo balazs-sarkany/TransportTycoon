@@ -278,10 +278,19 @@ public class GameScreen implements Screen
         }
         gameEngine.getPlayer().vehicles.removeIf(vehicle -> vehicle.markedForRemoval);
 
+        if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
+            float speedMultiplier = 1f;
+            if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_2X) speedMultiplier = 2f;
+            else if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_4X) speedMultiplier = 4f;
+            for (RepairShop shop : gameEngine.getPlayer().repairShops) {
+                shop.update(v * speedMultiplier);
+            }
+        }
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
+            if (vehicle.inRepair) continue;
             TextureRegion region;
             if (vehicle instanceof BigTruck) region = bigTruckRegion;
             else if (vehicle instanceof SmallTruck) region = smallTruckRegion;

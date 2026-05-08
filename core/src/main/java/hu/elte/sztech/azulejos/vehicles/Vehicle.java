@@ -50,6 +50,8 @@ public abstract class Vehicle
 
     public boolean markedForRemoval = false;
 
+    public RepairShop targetRepairShop = null;
+
     public Vehicle(int gridX, int gridY)
     {
         this.gridX = gridX;
@@ -72,6 +74,8 @@ public abstract class Vehicle
                     isLoading = false;
                     loadingTimer = 0f;
                     onDestinationReached();
+
+                    if (needsRepair || targetRepairShop != null) return;
 
                     startTile = map.getTile((int)gridX, (int)gridY);
 
@@ -165,6 +169,7 @@ public abstract class Vehicle
         } else {
             this.path = shortestPath;
             this.endTile = map.getTile(nearest.getX(), nearest.getY());
+            this.targetRepairShop = nearest;
         }
     }
 

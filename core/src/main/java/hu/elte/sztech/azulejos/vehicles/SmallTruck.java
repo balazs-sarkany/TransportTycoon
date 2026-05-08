@@ -60,6 +60,13 @@ public class SmallTruck extends Vehicle
 
     @Override
     protected void onDestinationReached() {
+        if (inRepair) return;
+        if (targetRepairShop != null) {
+            targetRepairShop.entersRepairShop(this);
+            targetRepairShop = null;
+            return;
+        }
+
         if (needsRepair) {
             goToNearestRepairShop(GameEngine.currentMap);
             return;
@@ -69,6 +76,10 @@ public class SmallTruck extends Vehicle
             unload();
             age++;
             if (age >= maxAge) needsRepair = true;
+            if (needsRepair) {
+                goToNearestRepairShop(GameEngine.currentMap);
+                return;
+            }
             headingToCity = false;
             if (arrivalTile != null) endTile = arrivalTile;
         } else {

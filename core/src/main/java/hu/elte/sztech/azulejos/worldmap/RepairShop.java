@@ -19,8 +19,7 @@ public class RepairShop extends Facility {
         this.map = map;
     }
 
-    // MERGELVE A VEHICLES BRANCHEL NINCS ERROR
-    /*public void entersRepairShop(Vehicle v)
+    public void entersRepairShop(Vehicle v)
     {
         if (v != null)
         {
@@ -30,22 +29,20 @@ public class RepairShop extends Facility {
         }
     }
 
-    public void update(float delta)
-    {
-        for(Vehicle v : vehicles)
-        {
-            if (v.inRepair)
-            {
-                float remaining = v.remainingRepairTime - delta;
-                if (remaining <= 0)
-                {
-                    remaining = 0;
+    public void update(float delta) {
+        for (Vehicle v : new ArrayList<>(vehicles)) {
+            if (v.inRepair) {
+                v.remainingRepairTime -= delta;
+                if (v.remainingRepairTime <= 0) {
+                    v.remainingRepairTime = 0;
                     v.inRepair = false;
+                    v.age = 0;
+                    v.needsRepair = false;
+                    vehicles.remove(v);
                 }
-                v.remainingRepairTime = remaining;
             }
         }
-    }*/
+    }
 
     public void repairVehicle(Vehicle v)
     {
