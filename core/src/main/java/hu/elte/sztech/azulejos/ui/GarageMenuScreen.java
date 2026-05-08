@@ -133,7 +133,7 @@ public class GarageMenuScreen {
 
         if (!feedbackMsg.isEmpty()) {
             smallFont.setColor(feedbackTimer > 0 ? Color.YELLOW : Color.WHITE);
-            smallFont.draw(batch, feedbackMsg, px + 14, py + 22);
+            smallFont.draw(batch, feedbackMsg, px + 14, py + 60);
         }
 
         smallFont.setColor(Color.CYAN);
@@ -663,6 +663,13 @@ public class GarageMenuScreen {
             }
         }
 
+        for (Vehicle existing : gameEngine.getPlayer().vehicles) {
+            if ((int)existing.gridX == spawnX && (int)existing.gridY == spawnY) {
+                showFeedback("SPAWN POINT OCCUPIED!");
+                return;
+            }
+        }
+
         gameEngine.getPlayer().vehicles.add(newVehicle);
         Player.addMoney(-price);
         showFeedback("BOUGHT: " + BUY_LABELS[vehicleIdx].split("\n")[0]);
@@ -728,6 +735,15 @@ public class GarageMenuScreen {
         } else {
             showFeedback("NOT ALL STOPS CONNECTED!");
             return;
+        }
+
+        int busSpawnX = (int)newVehicle.gridX;
+        int busSpawnY = (int)newVehicle.gridY;
+        for (Vehicle existing : gameEngine.getPlayer().vehicles) {
+            if ((int)existing.gridX == busSpawnX && (int)existing.gridY == busSpawnY) {
+                showFeedback("SPAWN POINT OCCUPIED!");
+                return;
+            }
         }
 
         gameEngine.getPlayer().vehicles.add(newVehicle);
