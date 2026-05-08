@@ -109,83 +109,55 @@ public class Player {
     }
 
     public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles) {
-        System.out.println("roadTile = " + map.getRoadTile());
-        System.out.println("tiledMap = " + map.getTiledMap());
-
-        if (map.getTiledMap() != null) {
-            System.out.println("roadLayer = " + map.getTiledMap().getLayers().get("ROAD"));
-        }
-
-
         System.out.println("---- buildRoad(" + x + ", " + y + ") ----");
 
-        Tile tile = map.getTile(x, y);
-        if (tile == null) {
-            System.out.println("Tile is null");
-            return false;
-        }
-        System.out.println("Tile OK");
+        int size = 2; // 2x2 road
 
-        if (tile.hasLayer(LayerType.ROAD)) {
-            System.out.println("Already has road");
-            return false;
-        }
+        // 1) Minden tile ellenőrzése
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+                Tile tile = map.getTile(x + dx, y + dy);
 
-        if (!tile.buildable) {
-            System.out.println("Tile is Water!");
-            return false;
-        }
+                if (tile == null) {
+                    System.out.println("Tile out of bounds");
+                    return false;
+                }
 
-        // 1) Foglaltság ellenőrzése
-        int ftreecount = 0;
-        if (tile.isOccupied()) {
-            System.out.println("Tile is occupied by: " + tile.getOccupant().getClass().getSimpleName());
+                if (tile.hasLayer(LayerType.ROAD)) {
+                    System.out.println("Already has road at " + (x+dx) + "," + (y+dy));
+                    return false;
+                }
 
-            Sprite occ = tile.getOccupant();
+                if (!tile.buildable) {
+                    System.out.println("Tile " + (x+dx) + "," + (y+dy) + " is Water!");
+                    return false;
+                }
 
-            if (!(occ instanceof Forest)) {
-                System.out.println("Occupant is NOT Forest → cannot build");
-                return false;
-            }
-
-            Forest f = (Forest) occ;
-            System.out.println("Forest removable = " + f.isRemovable);
-
-            if (!f.isRemovable) {
-                System.out.println("Forest NOT removable → cannot build");
-                return false;
-            }
-            ftreecount = f.treeCount;
-
-            for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
-                for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
-                    Tile t = map.getTile(tx, ty);
-                    if (t != null) t.setOccupant(null); // ← minden tile-t töröl
-                    map.removeForestVisual(tx, ty);
+                if (tile.isOccupied()) {
+                    Sprite occ = tile.getOccupant();
+                    if (!(occ instanceof Forest)) {
+                        System.out.println("Occupant is NOT Forest → cannot build");
+                        return false;
+                    }
+                    Forest f = (Forest) occ;
+                    if (!f.isRemovable) {
+                        System.out.println("Forest NOT removable → cannot build");
+                        return false;
+                    }
                 }
             }
-            //debug
-            System.out.println("Forest x=" + f.getX() + " y=" + f.getY() +
-                " w=" + f.getWidth() + " h=" + f.getHeight());
-
-            for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
-                for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
-                    System.out.println("Removing tile " + tx + "," + ty);
-                    Tile t = map.getTile(tx, ty);
-                    if (t != null) t.setOccupant(null);
-                    map.removeForestVisual(tx, ty);
-                }
-            }
-            System.out.println("Removing forest...");
-            // tile.setOccupant(null);
-            map.getForests().remove(f);
-        } else {
-            System.out.println("Tile is NOT occupied");
         }
 
         // 2) Szomszédos út ellenőrzése
-        boolean hasRoad = map.hasNeighborRoad(tile);
-        System.out.println("Has neighbor road = " + hasRoad);
+        boolean hasRoad = false;
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+                Tile tile = map.getTile(x + dx, y + dy);
+                if (map.hasNeighborRoad(tile)) {
+                    hasRoad = true;
+                }
+            }
+        }
 
         if (!hasRoad) {
             System.out.println("No neighbor road → cannot build");
@@ -193,59 +165,72 @@ public class Player {
         }
 
         if (stock < 50) {
-            // TODO GAME OVER
             return false;
         }
-        // 3) Lerakjuk az utat
+
+        // 3) Lerakás
         System.out.println("Placing road...");
-        Road road = new Road();
-        road.layerType = LayerType.valueOf("ROAD");
-        tile.addLayer(road);
+        int totalTreeCount = 0;
 
-        if (map.getTiledMap() != null && map.getRoadTile() != null) {
-            TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
-            TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
-            cell.setTile(map.getRoadTile());
-            roadLayer.setCell(x, y, cell);
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+                Tile tile = map.getTile(x + dx, y + dy);
 
-            TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
-            forestLayer.setCell(x, y, null);
+                // Forest removal
+                if (tile.isOccupied()) {
+                    Sprite occ = tile.getOccupant();
+                    if (occ instanceof Forest) {
+                        Forest f = (Forest) occ;
+                        totalTreeCount += f.treeCount;
 
-//            TiledMapTileLayer graphicsLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("GRAPHICS");
-//            graphicsLayer.setCell(x, y, null);
+                        for (int tx = f.getX(); tx < f.getX() + f.getWidth(); tx++) {
+                            for (int ty = f.getY(); ty < f.getY() + f.getHeight(); ty++) {
+                                Tile t = map.getTile(tx, ty);
+                                if (t != null) t.setOccupant(null);
+                                map.removeForestVisual(tx, ty);
+                            }
+                        }
+                        map.getForests().remove(f);
+                    }
+                }
 
-            TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
-            terrainLayer.setCell(x, y, null);
+                Road road = new Road();
+                road.layerType = LayerType.ROAD;
+                tile.addLayer(road);
+
+                if (map.getTiledMap() != null && map.getRoadTile() != null) {
+                    TiledMapTileLayer roadLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("ROAD");
+                    TiledMapTileLayer.Cell cell = new TiledMapTileLayer.Cell();
+                    cell.setTile(map.getRoadTile());
+                    roadLayer.setCell(x + dx, y + dy, cell);
+
+                    TiledMapTileLayer forestLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("FOREST");
+                    forestLayer.setCell(x + dx, y + dy, null);
+
+                    TiledMapTileLayer terrainLayer = (TiledMapTileLayer) map.getTiledMap().getLayers().get("TERRAIN");
+                    terrainLayer.setCell(x + dx, y + dy, null);
+                }
+            }
         }
 
-
-
-        // VEHICLE shortest path finding after placing a road
+        // 4) Vehicle pathfinding (unchanged)
         for (Vehicle v : vehicles) {
             if (v.path != null && !v.path.isEmpty()) continue;
-            System.out.println("Vehicle endTile: " + (v.endTile != null ? v.endTile.getX() + ", " + v.endTile.getY() : "null"));
-            System.out.println("Vehicle startTile: " + (v.startTile != null ? v.startTile.getX() + ", " + v.startTile.getY() : "null"));
 
             Tile fromTile = map.getTile((int)v.gridX, (int)v.gridY);
-
             if (fromTile == null) continue;
 
             if (v instanceof BigTruck) {
                 BigTruck truck = (BigTruck) v;
                 String materialType = truck.material != null ? truck.material.getType().name() : null;
-                System.out.println("BigTruck materialType: " + materialType);
                 if (materialType == null) continue;
                 Factory nearestFactory = map.findNearestFactory(fromTile, materialType);
-                System.out.println("nearestFactory: " + (nearestFactory != null ? nearestFactory.getX() + ", " + nearestFactory.getY() : "null"));
                 if (nearestFactory != null) {
-                    if (truck.a instanceof Facility)
-                    {
+                    if (truck.a instanceof Facility) {
                         Facility f = (Facility) truck.a;
                         v.endTile = map.getTile(f.arrivalX, f.arrivalY);
                         if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
-                    }
-                    else if (truck.a instanceof Forest)
-                    {
+                    } else if (truck.a instanceof Forest) {
                         Forest f = (Forest) truck.a;
                         v.endTile = map.getTile(f.arrivalX, f.arrivalY);
                         if (v.arrivalTile == null) v.arrivalTile = map.getTile(f.arrivalX, f.arrivalY);
@@ -258,29 +243,24 @@ public class Player {
                 Tile nearestCity = map.findNearestCity(fromTile);
                 if (nearestCity != null) {
                     st.cityTile = nearestCity;
-
-                    if (st.a != null)
-                    {
+                    if (st.a != null) {
                         v.endTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
                         if (v.arrivalTile == null) v.arrivalTile = map.getTile(st.a.arrivalX, st.a.arrivalY);
                     }
                 }
             }
 
-
             if (v.endTile == null) continue;
 
             List<Tile> newPath = map.findShortestPath(fromTile, v.endTile);
             if (!newPath.isEmpty()) {
                 v.path = newPath;
-                // System.out.println("arrivalTile after buildRoad: " + (v.arrivalTile != null ? v.arrivalTile.getX() + ", " + v.arrivalTile.getY() : "null"));
                 v.startTile = fromTile;
             }
         }
 
-
         System.out.println("Road placed successfully!");
-        stock -= (50 + ftreecount * 10);
+        stock -= (150 + totalTreeCount * 10);
         return true;
     }
 
