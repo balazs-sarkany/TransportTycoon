@@ -1,5 +1,6 @@
 package hu.elte.sztech.azulejos.vehicles;
 
+import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.facilities.Material;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 import hu.elte.sztech.azulejos.worldmap.City;
@@ -30,6 +31,7 @@ public class SmallTruck extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 1700;
+        this.maxAge = 12;
     }
 
     private void pickup()
@@ -58,8 +60,15 @@ public class SmallTruck extends Vehicle
 
     @Override
     protected void onDestinationReached() {
+        if (needsRepair) {
+            goToNearestRepairShop(GameEngine.currentMap);
+            return;
+        }
+
         if (headingToCity) {
             unload();
+            age++;
+            if (age >= maxAge) needsRepair = true;
             headingToCity = false;
             if (arrivalTile != null) endTile = arrivalTile;
         } else {

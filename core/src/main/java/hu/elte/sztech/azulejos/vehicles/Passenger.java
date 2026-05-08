@@ -27,4 +27,6 @@ public class Passenger {
     public boolean reachedDestination(BusStop stop) {
         return stop == target;
     }
+
+    public void setTarget(BusStop target) { this.target = target; }
 }

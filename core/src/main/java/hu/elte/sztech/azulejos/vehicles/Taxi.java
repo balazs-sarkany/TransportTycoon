@@ -30,6 +30,7 @@ public class Taxi extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 1400;
+        this.maxAge = 17;
     }
 
     public void onBoarding() {
@@ -38,15 +39,18 @@ public class Taxi extends Vehicle
         List<Passenger> waiting = currentStop.getWaitingPassengers();
         Iterator<Passenger> it = waiting.iterator();
         int boarded = 0;
+        List<BusStop> otherStops = new ArrayList<>(stops);
+        otherStops.remove(currentStop);
         while (it.hasNext() && passengers.size() < capacity) {
             Passenger p = it.next();
-            if (stops.contains(p.getTarget())) {
-                passengers.add(p);
-                it.remove();
-                boarded++;
+            if (!otherStops.isEmpty()) {
+                p.setTarget(otherStops.get(new java.util.Random().nextInt(otherStops.size())));
             }
+            passengers.add(p);
+            it.remove();
+            boarded++;
         }
-        if (boarded > 0) System.out.println("Taxi boarded " + boarded + " passengers.");
+        if (boarded > 0) System.out.println("Bus boarded " + boarded + " passengers.");
     }
 
 
@@ -67,10 +71,17 @@ public class Taxi extends Vehicle
             Player.addMoney(revenue);
             System.out.println("Taxi dropped off " + droppedOff + " passengers. Profit: " + revenue);
         }
+        age++;
+        if (age >= maxAge) needsRepair = true;
     }
 
     @Override
     protected void onDestinationReached() {
+        if (needsRepair) {
+            goToNearestRepairShop(GameEngine.currentMap);
+            return;
+        }
+
         if (stops == null || stops.size() < 2) return;
 
         offBoarding();

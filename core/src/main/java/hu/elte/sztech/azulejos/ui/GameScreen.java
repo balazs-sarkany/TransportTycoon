@@ -276,6 +276,7 @@ public class GameScreen implements Screen
                 vehicle.move(v * speedMultiplier, map);
             }
         }
+        gameEngine.getPlayer().vehicles.removeIf(vehicle -> vehicle.markedForRemoval);
 
 
         batch.setProjectionMatrix(camera.combined);
