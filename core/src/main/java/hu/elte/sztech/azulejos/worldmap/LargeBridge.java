@@ -9,5 +9,6 @@ public class LargeBridge extends Bridge {
         this.maxLength = 3;   // 3×3
         this.speedLimit = 2f;
         this.isRemovable = true;
+        this.maxChain = 3 * 9;
     }
 }

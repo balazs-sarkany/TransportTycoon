@@ -13,8 +13,10 @@ import hu.elte.sztech.azulejos.worldmap.facilities.Farm;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
-
-
+import java.util.Queue;
+import java.util.LinkedList;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.PriorityQueue;
 import java.util.Comparator;
@@ -397,6 +399,34 @@ public class Map
             }
         }
         return false;
+    }
+
+    public int countConnectedBridges(Tile startTile, Class<? extends Bridge> bridgeType) {
+        Set<Tile> visited = new HashSet<>();
+        Queue<Tile> queue = new LinkedList<>();
+
+        for (Tile neighbor : getNeighbors(startTile)) {
+            TileLayer layer = neighbor.getLayer(LayerType.ROAD);
+            if (layer != null && bridgeType.isInstance(layer)) {
+                queue.add(neighbor);
+                visited.add(neighbor);
+            }
+        }
+
+        while (!queue.isEmpty()) {
+            Tile current = queue.poll();
+            for (Tile neighbor : getNeighbors(current)) {
+                if (!visited.contains(neighbor)) {
+                    TileLayer layer = neighbor.getLayer(LayerType.ROAD);
+                    if (layer != null && bridgeType.isInstance(layer)) {
+                        visited.add(neighbor);
+                        queue.add(neighbor);
+                    }
+                }
+            }
+        }
+
+        return visited.size();
     }
 
     public List<Forest> getForests() {

@@ -60,6 +60,7 @@ public class GameScreen implements Screen
     private GarageMenuScreen garageMenu;
 
     private boolean roadMode = false;
+    private boolean roadModeSmall = false;
     private boolean garageMode = false;
     private boolean busStopMode = false;
     private boolean bridgeMode1 = false;
@@ -385,8 +386,15 @@ public class GameScreen implements Screen
         batch.draw(roadTexture, btnX, btnY, 48, 48);
         batch.end();
 
+        //Small Road button
+        int btnSX = Gdx.graphics.getWidth() - 48 - 10 - 80;
+        int btnSY = 10;
+        batch.begin();
+        batch.draw(roadTexture, btnSX, btnSY, 48, 48);
+        batch.end();
+
         // GARAGE BUTTON
-        int btnGX = Gdx.graphics.getWidth() - 48 - 10 - 80;
+        int btnGX = Gdx.graphics.getWidth() - 48 - 10 - 170; // -80 eddig
         int btnGY = 10;
         batch.begin();
         batch.draw(garageTextrue, btnGX, btnGY, 60, 60);
@@ -422,7 +430,7 @@ public class GameScreen implements Screen
 
 
         // ----------- ACTIVE MODE HIGHLIGHT BORDERS -----------
-        if (roadMode || garageMode || busStopMode || bridgeMode1 || bridgeMode2 || bridgeMode3) {
+        if (roadMode || roadModeSmall ||garageMode || busStopMode || bridgeMode1 || bridgeMode2 || bridgeMode3) {
             shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
@@ -430,6 +438,7 @@ public class GameScreen implements Screen
             shapeRenderer.setColor(1f, 1f, 1f, 1f);
             int border = 3;
             if (roadMode)    shapeRenderer.rect(btnX  - border, btnY  - border, 48 + border * 2, 48 + border * 2);
+            if (roadModeSmall)    shapeRenderer.rect(btnSX  - border, btnSY  - border, 48 + border * 2, 48 + border * 2);
             if (garageMode)  shapeRenderer.rect(btnGX - border, btnGY - border, 60 + border * 2, 60 + border * 2);
             if (busStopMode) shapeRenderer.rect(btnBX - border, btnBY - border, 48 + border * 2, 48 + border * 2);
             if (bridgeMode1)
@@ -513,6 +522,7 @@ public class GameScreen implements Screen
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
             if (mx >= btnX && mx <= btnX + 48 && my >= btnY && my <= btnY + 48) {
                 roadMode = !roadMode;
+                roadModeSmall = false;
                 garageMode = false;
                 busStopMode = false;
                 bridgeMode1 = false;
@@ -543,7 +553,61 @@ public class GameScreen implements Screen
                     int tileX = (int)(world.x / GameEngine.TILE_SIZE);
                     int tileY = (int)(world.y / GameEngine.TILE_SIZE);
 
-                    boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles);
+                    int size = 2;
+
+                    boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles, size);
+
+                    if (success) {
+                        System.out.println("Road placed at " + tileX + ", " + tileY);
+                    } else {
+                        System.out.println("Cannot place road here.");
+                    }
+                }
+            }
+        } else {
+            roadPlaceTimer = 0f; // Reset timer when mouse is released
+        }
+
+        // ----------- ROAD MODE SMALL BUTTON PRESSED ----------------
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mx = Gdx.input.getX();
+            int my = Gdx.graphics.getHeight() - Gdx.input.getY();
+            if (mx >= btnSX && mx <= btnSX + 48 && my >= btnSY && my <= btnSY + 48) {
+                roadModeSmall = !roadModeSmall;
+                roadMode = false;
+                garageMode = false;
+                busStopMode = false;
+                bridgeMode1 = false;
+                bridgeMode2 = false;
+                bridgeMode3 = false;
+                System.out.println("ROAD MODE = " + roadModeSmall);
+            }
+
+        }
+
+        if (roadModeSmall && Gdx.input.isButtonPressed(Input.Buttons.LEFT)) {
+
+            int mx = Gdx.input.getX();
+            int my = Gdx.input.getY();
+            int myFlipped = Gdx.graphics.getHeight() - my;
+
+            boolean overButton = mx >= btnSX && mx <= btnSX + 48 && myFlipped >= btnSY && myFlipped <= btnSY + 48;
+            boolean overMinimap = mx >= MINIMAP_X && mx <= MINIMAP_X + MINIMAP_W &&
+                my >= MINIMAP_Y && my <= MINIMAP_Y + MINIMAP_H;
+
+            if (!overButton && !overMinimap) {
+                roadPlaceTimer -= Gdx.graphics.getDeltaTime();
+
+                if (roadPlaceTimer <= 0f) {
+                    roadPlaceTimer = ROAD_PLACE_INTERVAL;
+
+                    Vector3 world = camera.unproject(new Vector3(mx, my, 0));
+                    int tileX = (int)(world.x / GameEngine.TILE_SIZE);
+                    int tileY = (int)(world.y / GameEngine.TILE_SIZE);
+
+                    int size = 1;
+
+                    boolean success = gameEngine.getPlayer().buildRoad(map, tileX, tileY, gameEngine.getPlayer().vehicles, size);
 
                     if (success) {
                         System.out.println("Road placed at " + tileX + ", " + tileY);
@@ -564,6 +628,7 @@ public class GameScreen implements Screen
             if (mx >= btnBrX && mx <= btnBrX + 48 && my >= btnBrY && my <= btnBrY + 48) {
                 bridgeMode1 = !bridgeMode1;
                 roadMode = false;
+                roadModeSmall = false;
                 garageMode = false;
                 busStopMode = false;
                 bridgeMode2 = false;
@@ -615,6 +680,7 @@ public class GameScreen implements Screen
             if (mx >= btnMBrX && mx <= btnMBrX + 48 && my >= btnMBrY && my <= btnMBrY + 48) {
                 bridgeMode2 = !bridgeMode2;
                 roadMode = false;
+                roadModeSmall = false;
                 garageMode = false;
                 busStopMode = false;
                 bridgeMode1 = false;
@@ -666,6 +732,7 @@ public class GameScreen implements Screen
             if (mx >= btnLBrX && mx <= btnLBrX + 48 && my >= btnLBrY && my <= btnLBrY + 48) {
                 bridgeMode3 = !bridgeMode3;
                 roadMode = false;
+                roadModeSmall = false;
                 garageMode = false;
                 busStopMode = false;
                 bridgeMode2 = false;
@@ -717,6 +784,7 @@ public class GameScreen implements Screen
             if (mx >= btnGX && mx <= btnGX + 60 && my >= btnGY && my <= btnGY + 60) {
                 garageMode = !garageMode;
                 roadMode = false;
+                roadModeSmall = false;
                 busStopMode = false;
                 bridgeMode1 = false;
                 bridgeMode2 = false;
@@ -755,6 +823,7 @@ public class GameScreen implements Screen
             if (mx >= btnBX && mx <= btnBX + 48 && my >= btnBY && my <= btnBY + 48) {
                 busStopMode = !busStopMode;
                 roadMode = false;
+                roadModeSmall = false;
                 garageMode = false;
                 bridgeMode1 = false;
                 bridgeMode2 = false;
@@ -791,7 +860,7 @@ public class GameScreen implements Screen
             return;
         }
 
-        if (!roadMode && !garageMode && !busStopMode && !bridgeMode1 && !bridgeMode2 && !bridgeMode3
+        if (!roadMode && !roadModeSmall && !garageMode && !busStopMode && !bridgeMode1 && !bridgeMode2 && !bridgeMode3
             && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
 
             int mx = Gdx.input.getX();

@@ -6,6 +6,7 @@ public abstract class Bridge extends Road {
 
     public int cost;
     public int maxLength;
+    public int maxChain;
 
     @Override
     public void draw(java.awt.Graphics g) {

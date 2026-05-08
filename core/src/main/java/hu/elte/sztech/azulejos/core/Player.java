@@ -108,10 +108,8 @@ public class Player {
         return true;
     }
 
-    public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles) {
+    public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles, int size) {
         System.out.println("---- buildRoad(" + x + ", " + y + ") ----");
-
-        int size = 2; // 2x2 road
 
         // 1) Minden tile ellenőrzése
         for (int dx = 0; dx < size; dx++) {
@@ -164,7 +162,7 @@ public class Player {
             return false;
         }
 
-        if (stock < 50) {
+        if (stock < size * 70) {
             return false;
         }
 
@@ -260,7 +258,7 @@ public class Player {
         }
 
         System.out.println("Road placed successfully!");
-        stock -= (150 + totalTreeCount * 10);
+        stock -= (size * 70 + totalTreeCount * 10);
         return true;
     }
 
@@ -302,10 +300,22 @@ public class Player {
 
         for (int dx = 0; dx < size; dx++) {
             for (int dy = 0; dy < size; dy++) {
-
                 Tile t = map.getTile(x + dx, y + dy);
-                if (map.hasNeighborRoad(t)) {
-                    hasNeighbor = true;
+
+                for (Tile neighbor : map.getNeighbors(t)) {
+                    TileLayer layer = neighbor.getLayer(LayerType.ROAD);
+                    if (layer == null) continue;
+
+                    if (layer instanceof Bridge) {
+                        if (!bridge.getClass().isInstance(layer)) {
+                            System.out.println("Cannot place next to a different bridge type");
+                            return false;
+                        } else {
+                            hasNeighbor = true; // same bridge type is a valid connection
+                        }
+                    } else {
+                        hasNeighbor = true; // plain road is also valid
+                    }
                 }
             }
         }
@@ -313,6 +323,18 @@ public class Player {
         if (!hasNeighbor) {
             System.out.println("No neighbor road for ANY tile → cannot build");
             return false;
+        }
+
+        // 2.5) Bridge chain limit check
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+                Tile t = map.getTile(x + dx, y + dy);
+                int existingCount = map.countConnectedBridges(t, bridge.getClass());
+                if (existingCount >= bridge.maxChain) {
+                    System.out.println("Bridge chain limit reached (" + bridge.maxChain + ") for " + bridge.getClass().getSimpleName());
+                    return false;
+                }
+            }
         }
 
         // 3) Stock ellenőrzés

@@ -9,5 +9,6 @@ public class MediumBridge extends Bridge {
         this.maxLength = 2;   // 2×2
         this.speedLimit = 1.5f;
         this.isRemovable = true;
+        this.maxChain = 4 * 4;
     }
 }
