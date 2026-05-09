@@ -44,6 +44,7 @@ public class GameScreen implements Screen
     private OrthographicCamera minimapCamera;
     private BitmapFont font;
     private Texture roadTexture;
+    private Texture biggerRoadTexture;
     private Texture garageTextrue;
     private Texture busStopTexture;
     private Texture SmallBTexture;
@@ -128,6 +129,7 @@ public class GameScreen implements Screen
         generator.dispose();
 
         roadTexture = new Texture(Gdx.files.internal("road.png"));
+        biggerRoadTexture = new Texture(Gdx.files.internal("biggerRoad.jpeg"));
         garageTextrue = new Texture(Gdx.files.internal("garage.png"));
         busStopTexture = new Texture(Gdx.files.internal("busstop.png"));
         SmallBTexture = new Texture(Gdx.files.internal("SmallB.png"));
@@ -383,7 +385,7 @@ public class GameScreen implements Screen
         int btnX = Gdx.graphics.getWidth() - 48 - 10;
         int btnY = 10;
         batch.begin();
-        batch.draw(roadTexture, btnX, btnY, 48, 48);
+        batch.draw(biggerRoadTexture, btnX, btnY, 48, 48);
         batch.end();
 
         //Small Road button
@@ -935,6 +937,7 @@ public class GameScreen implements Screen
         mapRenderer.dispose();
         font.dispose();
         roadTexture.dispose();
+        biggerRoadTexture.dispose();
         garageTextrue.dispose();
         busStopTexture.dispose();
         spriteSheet.dispose();
