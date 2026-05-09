@@ -273,7 +273,7 @@ public class GameScreen implements Screen
                 float speedMultiplier = 1f;
                 if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_2X) speedMultiplier = 2f;
                 else if (gameEngine.getGameTimer().getStatus() == TimeStat.FAST_4X) speedMultiplier = 4f;
-                vehicle.move(v * speedMultiplier, map);
+                vehicle.move(v * speedMultiplier, map, gameEngine.getPlayer().vehicles);
             }
         }
         gameEngine.getPlayer().vehicles.removeIf(vehicle -> vehicle.markedForRemoval);

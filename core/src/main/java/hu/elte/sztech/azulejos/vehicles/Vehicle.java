@@ -58,7 +58,7 @@ public abstract class Vehicle
         this.gridY = gridY;
     }
 
-    public void move(float delta, Map map)
+    public void move(float delta, Map map, List<Vehicle> vehicles)
     {
         if (path == null || path.isEmpty()) {
             if (startTile != null && endTile != null) {
@@ -87,6 +87,35 @@ public abstract class Vehicle
                 }
             }
             return;
+        }
+
+        Tile nextTile = path.get(0);
+        for (Vehicle other : vehicles) {
+            if (other == this) continue;
+            if (other.inRepair) continue;
+            if (other.directionX != directionX || other.directionY != directionY) continue;
+
+            float distToOther = (float) Math.sqrt(
+                Math.pow(other.gridX - gridX, 2) +
+                    Math.pow(other.gridY - gridY, 2)
+            );
+
+            if (distToOther < 3.5f && distToOther > 0.1f) {
+                float dotProduct = (other.gridX - gridX) * directionX + (other.gridY - gridY) * directionY;
+                if (dotProduct <= 0) continue;
+
+                if (other.isLoading) return;
+
+                float otherEffectiveSpeed = other.speed * nextTile.getSpeedMultiplier();
+                float dx2 = nextTile.getX() - gridX;
+                float dy2 = nextTile.getY() - gridY;
+                float dist2 = (float) Math.sqrt(dx2 * dx2 + dy2 * dy2);
+                if (dist2 > 0.1f) {
+                    gridX += (dx2 / dist2) * otherEffectiveSpeed * delta;
+                    gridY += (dy2 / dist2) * otherEffectiveSpeed * delta;
+                }
+                return;
+            }
         }
 
         Tile target = path.get(0);
