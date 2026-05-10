@@ -6,7 +6,6 @@ import hu.elte.sztech.azulejos.core.Timer;
 
 public abstract class Facility extends Sprite {
 
-    //protected int price;
     protected int productionAmount;
     protected boolean connectedToCity;
     protected int capacity;

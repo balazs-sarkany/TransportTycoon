@@ -34,7 +34,7 @@ public class Forest extends Sprite {
 
     public void grow() {
         treeCount++;
-        production++; // EZ MIERT??
+        production++;
     }
 
     public void spread(Tile tile) {
@@ -51,8 +51,6 @@ public class Forest extends Sprite {
 
         if (spreadTimer < SPREAD_INTERVAL) return;
         spreadTimer = 0;
-
-         // 1/3 esély
         if (Math.random() > (1.0 / 3.0)) return;
 
         if (treeCount < maxTreeCount) {
@@ -60,12 +58,6 @@ public class Forest extends Sprite {
         } else {
             trySpread(map);
         }
-    }
-
-    public int extractMaterials(int amount) {
-        int taken = Math.min(currentLoad, amount);
-        currentLoad -= taken;
-        return taken;
     }
 
     private void trySpread(Map map) {
@@ -108,7 +100,6 @@ public class Forest extends Sprite {
                 if (!t.buildable) return false;
                 if (t.isOccupied()) return false;
                 if (t.hasLayer(LayerType.ROAD)) return false;
-                // később: folyó, város, épület stb.
             }
         }
         return true;
@@ -129,10 +120,4 @@ public class Forest extends Sprite {
             productionCounter = 0;
         }
     }
-
-
-    //To be continued
-    //MAX_TREES
-    //spreadChance
-    //growthRate
 }

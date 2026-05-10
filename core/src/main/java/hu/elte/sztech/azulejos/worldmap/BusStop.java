@@ -11,7 +11,6 @@ public class BusStop extends Sprite {
     public int id;
     public int cost;
 
-    // A vizuális bottom tile koordinátái (ide kerül a passenger ikon)
     private int visualX;
     private int visualY;
 
@@ -34,15 +33,13 @@ public class BusStop extends Sprite {
     public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
-        // alapértelmezés, felülírja setVisualPosition ha meghívják
         this.visualX = x;
         this.visualY = y;
     }
 
     /**
-     * Beállítja hova kerüljön a passenger ikon.
-     * buildBusStop-ban hívandó, vx2/vy2 a visual sprite koordinátája.
-     * A bottom tile = vx2, vy2+1 (mert vy2-re kerül a top, vy2+1-re a bottom).
+     * sets the position of the visual
+     * the bottom tile = vx2, vy2+1
      */
     public void setVisualPosition(int vx2, int vy2) {
         this.visualX = vx2;
@@ -70,18 +67,6 @@ public class BusStop extends Sprite {
             passengersWaiting.add(new Passenger(this, null));
         }
         System.out.println("BusStop #" + id + ": +" + count + " utas, összesen: " + passengersWaiting.size());
-    }
-
-    private void passengersLeaving(Passenger[] passengers) {
-        for (Passenger p : passengers) {
-            passengersWaiting.remove(p);
-        }
-    }
-
-    private void passengersArriving(Passenger[] passengers) {
-        for (Passenger p : passengers) {
-            passengersWaiting.add(p);
-        }
     }
 
     public List<Passenger> getWaitingPassengers() {

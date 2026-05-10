@@ -28,7 +28,6 @@ public class Map
     private List<City> cities = new ArrayList<>();
     private List<Facility> facilities = new ArrayList<>();
     private List<Forest> forests = new CopyOnWriteArrayList<>();
-    private List<Vehicle> vehicles = new ArrayList<>();
 
     private TiledMap tiledMap;
     private TiledMapTileLayer terrainLayer;
@@ -52,7 +51,7 @@ public class Map
         roadStaticLayer = (TiledMapTileLayer) tiledMap.getLayers().get("ROAD_STATIC");
 
         TiledMapTileSet tileset = tiledMap.getTileSets().getTileSet(2);
-        roadTile = tileset.getTile(2526); // vagy a ROAD tile ID-ja
+        roadTile = tileset.getTile(2526);
 
         forestTileSet = tiledMap.getTileSets().getTileSet(1);;
 
@@ -151,6 +150,12 @@ public class Map
         return new ArrayList<>();
     }
 
+    /**
+     * reconstructs the path they came to the target point
+     * @param cameFrom
+     * @param current
+     * @return
+     */
     private List<Tile> reconstructPath(java.util.Map<Tile, Tile> cameFrom, Tile current) {
         List<Tile> path = new ArrayList<>();
         while (cameFrom.containsKey(current)) {
@@ -161,18 +166,9 @@ public class Map
         return path;
     }
 
-    public boolean isConnected(Tile from, Tile to) {
-        return !findShortestPath(from, to).isEmpty();
-    }
-
     private float heuristic(Tile a, Tile b) {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
     }
-
-
-
-
-
 
     public TiledMap getTiledMap() {
         return tiledMap;
@@ -180,6 +176,9 @@ public class Map
     public int getWidth() { return width; }
     public int getHeight() { return height; }
 
+    /**
+     * initializes the tiles, reads isWater property
+     */
     private void initTiles() {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
@@ -209,6 +208,9 @@ public class Map
         }
     }
 
+    /**
+     * loads the objects, spawn points
+     */
     private void loadObjects() {
         MapLayer objectLayer = tiledMap.getLayers().get("OBJECTS");
 
@@ -453,7 +455,7 @@ public class Map
 
 
     public void removeForestVisual(int x, int y) {
-        if (forestVisualLayer == null) return;  // TESZT MÓD → nincs grafika
+        if (forestVisualLayer == null) return;
         forestVisualLayer.setCell(x, y, null);
     }
 
@@ -465,7 +467,7 @@ public class Map
             {75, 76}
         };
 
-        if (forestVisualLayer == null) return; // TESZT MÓD
+        if (forestVisualLayer == null) return;
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 2; col++) {

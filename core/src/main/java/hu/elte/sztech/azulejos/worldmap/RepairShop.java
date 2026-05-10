@@ -46,22 +46,4 @@ public class RepairShop extends Facility {
             }
         }
     }
-
-    public void repairVehicle(Vehicle v)
-    {
-        if (v == null) return;
-        v.inRepair = false;
-        v.repairCount++;
-        vehicles.remove(v);
-    }
-
-    public void buyVehicle(Vehicle v)
-    {
-        if (v == null) return;
-        this.vehicles.add(v);
-        if (map != null)
-        {
-            vehicles.add(v);
-        }
-    }
 }

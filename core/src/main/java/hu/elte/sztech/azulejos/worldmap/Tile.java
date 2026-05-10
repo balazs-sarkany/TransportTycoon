@@ -22,11 +22,7 @@ public class Tile extends Sprite {
 
         layers.add(layer);
     }
-
-    public void removeLayer(TileLayer layer) {
-        layers.remove(layer);
-    }
-
+    
     public TileLayer getLayer(LayerType type) {
         for (TileLayer layer : layers) {
             if (layer.getLayerType() == type) {
