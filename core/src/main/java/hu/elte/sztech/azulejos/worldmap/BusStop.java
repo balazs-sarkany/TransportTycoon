@@ -67,16 +67,7 @@ public class BusStop extends Sprite {
         if (free <= 0) return;
         int count = Math.min(rng.nextInt(MAX_SPAWN) + 1, free);
         for (int i = 0; i < count; i++) {
-            BusStop target;
-            int attempts = 0;
-            do {
-                target = allStops.get(rng.nextInt(allStops.size()));
-                attempts++;
-            } while (target == this && attempts < 10);
-
-            if (target == this) continue;
-
-            passengersWaiting.add(new Passenger(this, target));
+            passengersWaiting.add(new Passenger(this, null));
         }
         System.out.println("BusStop #" + id + ": +" + count + " utas, összesen: " + passengersWaiting.size());
     }

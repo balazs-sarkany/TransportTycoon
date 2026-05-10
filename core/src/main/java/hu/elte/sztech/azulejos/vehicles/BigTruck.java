@@ -1,5 +1,6 @@
 package hu.elte.sztech.azulejos.vehicles;
 
+import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.*;
 import hu.elte.sztech.azulejos.worldmap.facilities.*;
@@ -29,6 +30,7 @@ public class BigTruck extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 2100;
+        this.maxAge = 8;
     }
     private void pickup()
     {
@@ -61,11 +63,26 @@ public class BigTruck extends Vehicle
 
     @Override
     protected void onDestinationReached() {
-        //System.out.println("onDestinationReached - headingToFactory: " + headingToFactory);
-        //System.out.println("arrivalTile: " + (arrivalTile != null ? arrivalTile.getX() + ", " + arrivalTile.getY() : "null"));
-        //System.out.println("factoryTile: " + (factoryTile != null ? factoryTile.getX() + ", " + factoryTile.getY() : "null"));
+        if (inRepair) return;
+        if (targetRepairShop != null) {
+            targetRepairShop.entersRepairShop(this);
+            targetRepairShop = null;
+            return;
+        }
+
+        if (needsRepair) {
+            goToNearestRepairShop(GameEngine.currentMap);
+            return;
+        }
+
         if (headingToFactory) {
             unload();
+            age++;
+            if (age >= maxAge) needsRepair = true;
+            if (needsRepair) {
+                goToNearestRepairShop(GameEngine.currentMap);
+                return;
+            }
             headingToFactory = false;
             if (arrivalTile != null) endTile = arrivalTile;
         } else {

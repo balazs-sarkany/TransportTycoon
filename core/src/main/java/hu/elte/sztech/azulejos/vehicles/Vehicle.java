@@ -1,6 +1,6 @@
 package hu.elte.sztech.azulejos.vehicles;
 
-
+import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Tile;
 import hu.elte.sztech.azulejos.worldmap.*;
@@ -45,13 +45,20 @@ public abstract class Vehicle
     protected static final float LOADING_DURATION = 2f;
     protected boolean isLoading = false;
 
+    public boolean needsRepair = false;
+    public int maxAge = 20;
+
+    public boolean markedForRemoval = false;
+
+    public RepairShop targetRepairShop = null;
+
     public Vehicle(int gridX, int gridY)
     {
         this.gridX = gridX;
         this.gridY = gridY;
     }
 
-    public void move(float delta, Map map)
+    public void move(float delta, Map map, List<Vehicle> vehicles)
     {
         if (path == null || path.isEmpty()) {
             if (startTile != null && endTile != null) {
@@ -68,6 +75,8 @@ public abstract class Vehicle
                     loadingTimer = 0f;
                     onDestinationReached();
 
+                    if (needsRepair || targetRepairShop != null) return;
+
                     startTile = map.getTile((int)gridX, (int)gridY);
 
                     path = map.findShortestPath(startTile, endTile);
@@ -78,6 +87,35 @@ public abstract class Vehicle
                 }
             }
             return;
+        }
+
+        Tile nextTile = path.get(0);
+        for (Vehicle other : vehicles) {
+            if (other == this) continue;
+            if (other.inRepair) continue;
+            if (other.directionX != directionX || other.directionY != directionY) continue;
+
+            float distToOther = (float) Math.sqrt(
+                Math.pow(other.gridX - gridX, 2) +
+                    Math.pow(other.gridY - gridY, 2)
+            );
+
+            if (distToOther < 3.5f && distToOther > 0.1f) {
+                float dotProduct = (other.gridX - gridX) * directionX + (other.gridY - gridY) * directionY;
+                if (dotProduct <= 0) continue;
+
+                if (other.isLoading) return;
+
+                float otherEffectiveSpeed = other.speed * nextTile.getSpeedMultiplier();
+                float dx2 = nextTile.getX() - gridX;
+                float dy2 = nextTile.getY() - gridY;
+                float dist2 = (float) Math.sqrt(dx2 * dx2 + dy2 * dy2);
+                if (dist2 > 0.1f) {
+                    gridX += (dx2 / dist2) * otherEffectiveSpeed * delta;
+                    gridY += (dy2 / dist2) * otherEffectiveSpeed * delta;
+                }
+                return;
+            }
         }
 
         Tile target = path.get(0);
@@ -120,6 +158,48 @@ public abstract class Vehicle
     public int getSellPrice() {
         float ratio = Math.max(0.10f, 0.60f - age * 0.05f);
         return Math.max(1, Math.round(price * ratio));
+    }
+
+    protected void goToNearestRepairShop(Map map) {
+        List<RepairShop> shops = GameEngine.player.repairShops;
+        if (shops == null || shops.isEmpty()) {
+            // nincs garázs, eltűnik
+            markedForRemoval = true;
+            return;
+        }
+
+        Tile fromTile = map.getTile((int)gridX, (int)gridY);
+        RepairShop nearest = null;
+        List<Tile> shortestPath = null;
+
+        for (hu.elte.sztech.azulejos.worldmap.RepairShop shop : shops) {
+            // a garázs körüli tile-ok
+            for (int dx = -1; dx <= shop.getWidth(); dx++) {
+                for (int dy = -1; dy <= shop.getHeight(); dy++) {
+                    // csak a szélső tile-ok
+                    if (dx >= 0 && dx < shop.getWidth() && dy >= 0 && dy < shop.getHeight()) continue;
+                    Tile shopTile = map.getTile(shop.getX() + dx, shop.getY() + dy);
+                    if (shopTile == null) continue;
+                    if (!shopTile.hasLayer(LayerType.ROAD)) continue;
+                    List<Tile> path = map.findShortestPath(fromTile, shopTile);
+                    if (!path.isEmpty()) {
+                        if (shortestPath == null || path.size() < shortestPath.size()) {
+                            shortestPath = path;
+                            nearest = shop;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (nearest == null) {
+            // nincs elérhető garázs, eltűnik
+            markedForRemoval = true;
+        } else {
+            this.path = shortestPath;
+            this.endTile = map.getTile(nearest.getX(), nearest.getY());
+            this.targetRepairShop = nearest;
+        }
     }
 
 }
