@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"hu.elte.sztech.azulejos"},{"l":"hu.elte.sztech.azulejos.core"},{"l":"hu.elte.sztech.azulejos.lwjgl3"},{"l":"hu.elte.sztech.azulejos.ui"},{"l":"hu.elte.sztech.azulejos.vehicles"},{"l":"hu.elte.sztech.azulejos.worldmap"},{"l":"hu.elte.sztech.azulejos.worldmap.facilities"}];updateSearchResults();
