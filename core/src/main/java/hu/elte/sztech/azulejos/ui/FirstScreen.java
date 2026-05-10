@@ -10,11 +10,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -28,15 +24,19 @@ public class FirstScreen implements Screen {
     private Stage stage;
     private BitmapFont font;
     private BitmapFont boldFont;
+    private BitmapFont guideFont;
     private Texture logo;
     private Texture background;
     private Texture btnNormal;
     private Texture btnHover;
     private Texture btnDown;
     private Texture fieldTexture;
+    private Texture panelTexture;
+
     private Table root;
     private Table newGameTable;
     private TextField nameField;
+    private Table userGuideTable;
 
     public FirstScreen(GameEngine gameEngine) {
         this.gameEngine = gameEngine;
@@ -58,6 +58,13 @@ public class FirstScreen implements Screen {
         parameter.size = 14;
         font = generator.generateFont(parameter);
         generator.dispose();
+
+        FreeTypeFontGenerator guideGenerator = new FreeTypeFontGenerator(Gdx.files.internal("PressStart2P-Regular.ttf"));
+        FreeTypeFontGenerator.FreeTypeFontParameter guideParameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        guideParameter.size   = 11;
+        guideParameter.spaceY = 6;
+        guideFont = guideGenerator.generateFont(guideParameter);
+        guideGenerator.dispose();
 
         FreeTypeFontGenerator boldGenerator = new FreeTypeFontGenerator(Gdx.files.internal("PressStart2P-Regular.ttf"));
         FreeTypeFontGenerator.FreeTypeFontParameter boldParameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
@@ -93,7 +100,7 @@ public class FirstScreen implements Screen {
         Label.LabelStyle lblStyle   = new Label.LabelStyle(boldFont, Color.valueOf("CCCCFF"));
 
         TextButton newGameBtn    = new TextButton("New Game",    btnStyle);
-        TextButton savedGamesBtn = new TextButton("Saved Games", btnStyle);
+        TextButton savedGamesBtn = new TextButton("User Guide", btnStyle);
         TextButton exitBtn       = new TextButton("Exit",        btnStyle);
 
         root = new Table();
@@ -128,11 +135,71 @@ public class FirstScreen implements Screen {
         newGameTable.add(backBtn).width(400).height(70);
         newGameTable.setVisible(false);
         stage.addActor(newGameTable);
+        Label.LabelStyle guideStyle = new Label.LabelStyle(guideFont, Color.valueOf("DDDDFF"));
+        String guideText =
+            "Welcome to Puerto Sol!\n\n" +
+                "In this game, you can build your dream Spanish city and boost its economy! " +
+                "Here, we'll share some tips and tricks with you for a more enjoyable gameplay experience. :)\n\n" +
+                "In this world, there is no place for destruction, so be cautious of what and where you place things. " +
+                "Your goal is to connect cities to factories to start production, and to satisfy passengers by building " +
+                "bus stops and buying either taxis or buses. This will help you gather more money and ensure transportation for your townies.\n\n" +
+                "Think of your whole game as a body. In order to ensure your economic safety and your townies' happiness, " +
+                "you have to invest in buying more vehicles and maintaining your old ones. There are two types of materials: " +
+                "raw materials - for example, what comes out of a mine - and finished products that you have to deliver to the city. " +
+                "Of course, to not make it too simple for you, you have to explore which factory produces which materials.\n\n" +
+                "Bus stops can be placed in the city or next to the factories. Buying garages is a must if you don't want to lose " +
+                "your vehicles when they get too old. Build bridges to go over the river!\n\n" +
+                "And lastly... don't forget to enjoy the process and have fun! " +
+                "There is no saving, just living in the moment and believing in starting over. ;)\n\n" +
+                "xo, your developers";
 
+        Label guideLabel = new Label(guideText, guideStyle);
+        guideLabel.setWrap(true);
+        guideLabel.setAlignment(com.badlogic.gdx.utils.Align.left);
+
+        panelTexture = colorTexture(0.10f, 0.10f, 0.16f, 0.92f);
+        Table innerPanel = new Table();
+        innerPanel.background(new TextureRegionDrawable(panelTexture));
+        innerPanel.pad(20);
+        innerPanel.add(guideLabel).width(760).left().expand();
+
+        ScrollPane.ScrollPaneStyle scrollStyle = new ScrollPane.ScrollPaneStyle();
+        ScrollPane scroll = new ScrollPane(innerPanel, scrollStyle);
+        scroll.setFadeScrollBars(false);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setOverscroll(false, false);
+        scroll.setSmoothScrolling(true);
+
+        TextButton guideBackBtn = new TextButton("Back", btnStyle);
+
+        userGuideTable = new Table();
+        userGuideTable.setFillParent(true);
+        userGuideTable.top().center();
+        userGuideTable.add(new Image(logo)).width(400).height(200).padTop(15).padBottom(15).row();
+        userGuideTable.add(new Label("User Guide", titleStyle)).padBottom(15).row();
+        userGuideTable.add(scroll).width(820).height(310).padBottom(15).row();
+        userGuideTable.add(guideBackBtn).width(350).height(60);
+        userGuideTable.setVisible(false);
+        stage.addActor(userGuideTable);
+
+        guideBackBtn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                userGuideTable.setVisible(false);
+                root.setVisible(true);
+            }
+        });
         newGameBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) {
                 root.setVisible(false);
                 newGameTable.setVisible(true);
+            }
+        });
+
+        savedGamesBtn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                root.setVisible(false);
+                userGuideTable.setVisible(true);
+                stage.setScrollFocus(scroll);
             }
         });
 
