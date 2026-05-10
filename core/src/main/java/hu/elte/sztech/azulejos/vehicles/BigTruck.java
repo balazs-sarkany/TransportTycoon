@@ -30,7 +30,7 @@ public class BigTruck extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 2100;
-        this.maxAge = 3;
+        this.maxAge = 8;
     }
     private void pickup()
     {

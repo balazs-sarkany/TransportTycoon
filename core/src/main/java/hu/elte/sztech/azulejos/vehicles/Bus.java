@@ -30,7 +30,7 @@ public class Bus extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 1900;
-        this.maxAge = 15; // 15
+        this.maxAge = 12;
     }
 
     public void onBoarding() {

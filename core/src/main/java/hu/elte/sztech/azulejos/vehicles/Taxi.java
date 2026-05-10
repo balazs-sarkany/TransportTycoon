@@ -30,7 +30,7 @@ public class Taxi extends Vehicle
         this.capacity = DEFAULT_CAPACITY;
         this.maintenanceCost = DEFAULT_MAINTENANCECOST;
         this.price = 1400;
-        this.maxAge = 3; // 17
+        this.maxAge = 14;
     }
 
     public void onBoarding() {

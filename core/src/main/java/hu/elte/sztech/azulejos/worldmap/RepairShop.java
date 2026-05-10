@@ -1,5 +1,6 @@
 package hu.elte.sztech.azulejos.worldmap;
 
+import hu.elte.sztech.azulejos.core.Player;
 import hu.elte.sztech.azulejos.vehicles.Vehicle;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
 
@@ -35,6 +36,8 @@ public class RepairShop extends Facility {
                 v.remainingRepairTime -= delta;
                 if (v.remainingRepairTime <= 0) {
                     v.remainingRepairTime = 0;
+                    int repairCost = v.price / 20;
+                    Player.addMoney(-repairCost);
                     v.inRepair = false;
                     v.age = 0;
                     v.needsRepair = false;
