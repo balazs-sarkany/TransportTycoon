@@ -1,11 +1,8 @@
 package hu.elte.sztech.azulejos.core;
 
 import com.badlogic.gdx.Game;
-import hu.elte.sztech.azulejos.persistence.Database;
 import hu.elte.sztech.azulejos.ui.FirstScreen;
 import hu.elte.sztech.azulejos.ui.GameOverScreen;
-import hu.elte.sztech.azulejos.ui.GameScreen;
-import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Tile;
 import hu.elte.sztech.azulejos.worldmap.facilities.Facility;
@@ -24,6 +21,10 @@ public class GameEngine extends Game {
     public static final int treeRemoveCost = 2;
 
     public static Map currentMap;
+
+    /**
+     * creates all necessary vehicles and facilities
+     */
     @Override
     public void create() {
         map = new Map(100*TILE_SIZE, 70*TILE_SIZE);
@@ -113,15 +114,12 @@ public class GameEngine extends Game {
 
     public static Player player;
     private Timer gameTimer = new Timer();
-    private FirstScreen firstScreen;
-    private Database database;
     private Map map;
-    private boolean isGameOver;
-    private List<Vehicle> vehicles;
-    private GameScreen gameScreen;
-    private int WINDOW_WIDTH;
-    private int WINDOW_HEIGHT;
 
+
+    /**
+     * does the same as create, if we reach game over gets called to reset our engine
+     */
     public void reset() {
         player = new Player();
         gameTimer = new Timer();

@@ -26,18 +26,6 @@ public class Player {
         return stock;
     }
 
-    public void sellVehicle(Vehicle vehicle) {
-        // TODO
-    }
-
-    public void buyVehicle(Vehicle vehicle) {
-        // TODO
-    }
-
-    public void buildBridge(Bridge bridge) {
-        // TODO, build hova?
-
-    }
 
     public boolean buildRepairShop(Map map, int x, int y) {
         System.out.println("---- buildGarage(" + x + ", " + y + ") ----");
@@ -108,6 +96,15 @@ public class Player {
         return true;
     }
 
+    /**
+     * includes shortest path finding of vehicles
+     * @param map
+     * @param x
+     * @param y
+     * @param vehicles
+     * @param size
+     * @return
+     */
     public boolean buildRoad(Map map, int x, int y, List<Vehicle> vehicles, int size) {
         System.out.println("---- buildRoad(" + x + ", " + y + ") ----");
 
@@ -262,6 +259,15 @@ public class Player {
         return true;
     }
 
+    /**
+     * contains shhortest path finding of vehicles
+     * @param map
+     * @param x
+     * @param y
+     * @param vehicles
+     * @param bridge
+     * @return
+     */
     public boolean buildBridge(Map map, int x, int y, List<Vehicle> vehicles, Bridge bridge) {
 
         int size = bridge.maxLength; // 1, 2 vagy 3
