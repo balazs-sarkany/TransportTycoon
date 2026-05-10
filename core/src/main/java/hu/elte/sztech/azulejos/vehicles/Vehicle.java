@@ -18,9 +18,6 @@ public abstract class Vehicle
 
     public int directionX = 0;
     public int directionY = 0;
-
-    public boolean firstMove = true;
-
     public List<Tile> path;
 
     public int currentLoad;
@@ -148,10 +145,6 @@ public abstract class Vehicle
         }
     }
 
-    public void updateStatus()
-    {
-        // TODO
-    }
     protected void onDestinationReached() {
     }
 
@@ -163,7 +156,6 @@ public abstract class Vehicle
     protected void goToNearestRepairShop(Map map) {
         List<RepairShop> shops = GameEngine.player.repairShops;
         if (shops == null || shops.isEmpty()) {
-            // nincs garázs, eltűnik
             markedForRemoval = true;
             return;
         }
@@ -173,10 +165,8 @@ public abstract class Vehicle
         List<Tile> shortestPath = null;
 
         for (hu.elte.sztech.azulejos.worldmap.RepairShop shop : shops) {
-            // a garázs körüli tile-ok
             for (int dx = -1; dx <= shop.getWidth(); dx++) {
                 for (int dy = -1; dy <= shop.getHeight(); dy++) {
-                    // csak a szélső tile-ok
                     if (dx >= 0 && dx < shop.getWidth() && dy >= 0 && dy < shop.getHeight()) continue;
                     Tile shopTile = map.getTile(shop.getX() + dx, shop.getY() + dy);
                     if (shopTile == null) continue;
@@ -193,7 +183,6 @@ public abstract class Vehicle
         }
 
         if (nearest == null) {
-            // nincs elérhető garázs, eltűnik
             markedForRemoval = true;
         } else {
             this.path = shortestPath;

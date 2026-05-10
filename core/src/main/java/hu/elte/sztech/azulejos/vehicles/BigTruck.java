@@ -1,7 +1,6 @@
 package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.core.GameEngine;
-import hu.elte.sztech.azulejos.worldmap.City;
 import hu.elte.sztech.azulejos.worldmap.*;
 import hu.elte.sztech.azulejos.worldmap.facilities.*;
 
@@ -61,6 +60,9 @@ public class BigTruck extends Vehicle
         }
     }
 
+    /**
+     * necessary checks when reaching destination, such as needing repair
+     */
     @Override
     protected void onDestinationReached() {
         if (inRepair) return;

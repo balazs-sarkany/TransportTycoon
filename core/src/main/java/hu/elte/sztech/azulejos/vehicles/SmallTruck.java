@@ -58,6 +58,9 @@ public class SmallTruck extends Vehicle
         }
     }
 
+    /**
+     * necessary checks when reaching destination, such as needing repair
+     */
     @Override
     protected void onDestinationReached() {
         if (inRepair) return;

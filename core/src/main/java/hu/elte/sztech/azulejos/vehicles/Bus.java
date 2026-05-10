@@ -2,7 +2,6 @@ package hu.elte.sztech.azulejos.vehicles;
 
 import hu.elte.sztech.azulejos.core.GameEngine;
 import hu.elte.sztech.azulejos.core.Player;
-import hu.elte.sztech.azulejos.ui.GameScreen;
 import hu.elte.sztech.azulejos.worldmap.BusStop;
 import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.worldmap.Sprite;
@@ -74,6 +73,9 @@ public class Bus extends Vehicle
         if (age >= maxAge) needsRepair = true;
     }
 
+    /**
+     * necessary checks when reaching destination, such as needing repair
+     */
     @Override
     protected void onDestinationReached() {
         if (inRepair) return;

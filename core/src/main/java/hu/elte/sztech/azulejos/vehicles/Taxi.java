@@ -75,6 +75,9 @@ public class Taxi extends Vehicle
         if (age >= maxAge) needsRepair = true;
     }
 
+    /**
+     * necessary checks when reaching destination, such as needing repair
+     */
     @Override
     protected void onDestinationReached() {
         if (inRepair) return;
