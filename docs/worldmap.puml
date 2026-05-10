@@ -1,0 +1,264 @@
+@startuml
+abstract class hu.elte.sztech.azulejos.worldmap.TileLayer {
++ LayerType layerType
++ LayerType getLayerType()
++ {abstract}void draw(Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Map {
+- Tile[][] tiles
+- int width
+- List<City> cities
+- List<Facility> facilities
+- List<Forest> forests
+- TiledMap tiledMap
+- TiledMapTileLayer terrainLayer
+- TiledMapTileLayer forestVisualLayer
+- TiledMapTileLayer roadStaticLayer
+- TiledMapTile roadTile
+- TiledMapTile bridgeTile
+- TiledMapTileSet forestTileSet
+- Set<Integer> waterTileIds
+- Set<Integer> transitionTileIds
++ void load()
++ Tile getTile(int,int)
++ List<Tile> getNeighbors(Tile)
++ List<Tile> findShortestPath(Tile,Tile)
+- List<Tile> reconstructPath(java.util.Map<Tile,Tile>,Tile)
+- float heuristic(Tile,Tile)
++ TiledMap getTiledMap()
++ int getWidth()
++ int getHeight()
+- void initTiles()
+- void loadObjects()
++ boolean hasNeighborRoad(Tile)
++ int countConnectedBridges(Tile,Class<? extends Bridge>)
++ List<Forest> getForests()
++ TiledMapTile getRoadTile()
++ TiledMapTile getBridgeTile()
++ List<Facility> getFacilities()
++ List<City> getCities()
++ void removeForestVisual(int,int)
++ void placeForestVisual(int,int)
+- void loadWaterTileIds()
++ int getGarageFirstGid()
++ int getBusStopFirstGid()
++ Factory findNearestFactory(Tile,String)
++ Tile findNearestCity(Tile)
++ TiledMapTileLayer getGraphicsLayer()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.River {
++ boolean hasBridge
++ void draw(Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Road {
++ boolean isRemovable
++ float speedLimit
++ void draw(java.awt.Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.LargeBridge {
+}
+class hu.elte.sztech.azulejos.worldmap.RepairShop {
+- List<Vehicle> vehicles
+- Map map
+- float DEFAULT_REPAIR_TIME
++ void entersRepairShop(Vehicle)
++ void update(float)
+}
+
+
+abstract class hu.elte.sztech.azulejos.worldmap.Bridge {
++ int cost
++ int maxLength
++ int maxChain
++ void draw(java.awt.Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.City {
++ int productionValue
++ int paperStock
++ int vehiclePartsStock
++ Passenger[] passengers
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
+- void pay(int)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.facilities.Farm {
+}
+class hu.elte.sztech.azulejos.worldmap.facilities.Material {
++ int value
++ Sprite location
+- Materials type
++ Materials getType()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Forest {
++ int treeCount
++ int maxTreeCount
++ int production
++ boolean isRemovable
++ int removeCost
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
+- float spreadTimer
+- {static} float SPREAD_INTERVAL
++ String materialType
++ int currentLoad
+- float productionCounter
+- float productionInterval
++ int capacity
++ void grow()
++ void spread(Tile)
++ void update(float,Map)
+- void trySpread(Map)
+- boolean canSpreadTo(Map,int,int,int,int)
++ void produce(float,Timer)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Sprite {
+# int x
+# int y
+# int width
+# int height
+# Image image
+# Tile[] occupiedTiles
++ int getX()
++ int getY()
++ void setX(int)
++ void setY(int)
++ int getWidth()
++ int getHeight()
++ void setWidth(int)
++ void setHeight(int)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Tile {
++ boolean buildable
+- List<TileLayer> layers
+- Sprite occupant
++ void addLayer(TileLayer)
++ TileLayer getLayer(LayerType)
++ boolean hasLayer(LayerType)
++ Sprite getOccupant()
++ void setOccupant(Sprite)
++ boolean isOccupied()
++ float getSpeedMultiplier()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.MediumBridge {
+}
+enum hu.elte.sztech.azulejos.worldmap.LayerType {
++  TERRAIN
++  ROAD
++  BRIDGE
++  BUS_STOP
++  WATER
+}
+
+class hu.elte.sztech.azulejos.worldmap.BusStop {
++ int id
++ int cost
+- int visualX
+- int visualY
+- {static} float SPAWN_INTERVAL
+- {static} int MAX_SPAWN
+- {static} int MAX_WAITING
+- float spawnTimer
+- {static} Random rng
+- List<Passenger> passengersWaiting
++ void setPosition(int,int)
++ void setVisualPosition(int,int)
++ int getVisualX()
++ int getVisualY()
++ void update(float,List<BusStop>)
+- void spawnPassengers(List<BusStop>)
++ List<Passenger> getWaitingPassengers()
++ int getX()
++ int getY()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.facilities.Mine {
+}
+class hu.elte.sztech.azulejos.worldmap.facilities.Factory {
++ void receiveMaterials(int)
+}
+
+abstract class hu.elte.sztech.azulejos.worldmap.facilities.Facility {
+# int productionAmount
+# boolean connectedToCity
+# int capacity
+# int currentLoad
+# float productionCounter
+# float productionInterval
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
++ String materialType
++ String acceptedMaterial
++ void produce(float,Timer)
++ int extractMaterials(int)
+}
+
+
+enum hu.elte.sztech.azulejos.worldmap.facilities.Materials {
++  WOOD
++  IRON
++  MEAT
++  PAPER
++  VEHICLE_PARTS
++ int value
+}
+
+class hu.elte.sztech.azulejos.worldmap.SmallBridge {
+}
+
+
+hu.elte.sztech.azulejos.worldmap.TileLayer <|-- hu.elte.sztech.azulejos.worldmap.River
+hu.elte.sztech.azulejos.worldmap.TileLayer <|-- hu.elte.sztech.azulejos.worldmap.Road
+hu.elte.sztech.azulejos.worldmap.Bridge <|-- hu.elte.sztech.azulejos.worldmap.LargeBridge
+hu.elte.sztech.azulejos.worldmap.facilities.Facility <|-- hu.elte.sztech.azulejos.worldmap.RepairShop
+hu.elte.sztech.azulejos.worldmap.Road <|-- hu.elte.sztech.azulejos.worldmap.Bridge
+hu.elte.sztech.azulejos.worldmap.Sprite <|-- hu.elte.sztech.azulejos.worldmap.City
+hu.elte.sztech.azulejos.worldmap.facilities.Facility <|-- hu.elte.sztech.azulejos.worldmap.facilities.Farm
+hu.elte.sztech.azulejos.worldmap.Sprite <|-- hu.elte.sztech.azulejos.worldmap.Forest
+hu.elte.sztech.azulejos.worldmap.Sprite <|-- hu.elte.sztech.azulejos.worldmap.Tile
+hu.elte.sztech.azulejos.worldmap.Bridge <|-- hu.elte.sztech.azulejos.worldmap.MediumBridge
+hu.elte.sztech.azulejos.worldmap.Sprite <|-- hu.elte.sztech.azulejos.worldmap.BusStop
+hu.elte.sztech.azulejos.worldmap.facilities.Facility <|-- hu.elte.sztech.azulejos.worldmap.facilities.Mine
+hu.elte.sztech.azulejos.worldmap.facilities.Facility <|-- hu.elte.sztech.azulejos.worldmap.facilities.Factory
+hu.elte.sztech.azulejos.worldmap.Sprite <|-- hu.elte.sztech.azulejos.worldmap.facilities.Facility
+hu.elte.sztech.azulejos.worldmap.Bridge <|-- hu.elte.sztech.azulejos.worldmap.SmallBridge
+
+
+hu.elte.sztech.azulejos.worldmap.Map *-- City
+hu.elte.sztech.azulejos.worldmap.Map *-- Facility
+hu.elte.sztech.azulejos.worldmap.Map *-- Forest
+Material ..> Materials
+TileLayer ..> LayerType
+@enduml

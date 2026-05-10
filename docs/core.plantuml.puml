@@ -1,0 +1,72 @@
+@startuml
+class hu.elte.sztech.azulejos.core.Timer {
+- float elapsedSeconds
+- TimeStat status
++ void update(float)
++ String getFormattedTime()
++ long getTime()
++ TimeStat getStatus()
++ void setStatus(TimeStat)
++ void reset()
+}
+
+class hu.elte.sztech.azulejos.core.Player {
++ {static} int stock
++ List<Vehicle> vehicles
++ List<RepairShop> repairShops
++ List<BusStop> busStops
++ int getFunds()
++ boolean buildRepairShop(Map,int,int)
++ boolean buildRoad(Map,int,int,List<Vehicle>,int)
++ boolean buildBridge(Map,int,int,List<Vehicle>,Bridge)
++ boolean buildBusStop(Map,int,int,BusStop)
++ {static} void addMoney(int)
++ int countRepairShops()
+- boolean hasRoadNeighbor(Map,int,int)
+}
+
+
+class hu.elte.sztech.azulejos.core.GameEngine {
++ {static} int TILE_SIZE
++ {static} int treeRemoveCost
++ {static} Map currentMap
++ {static} Player player
+- Timer gameTimer
+- Map map
++ void create()
++ void reset()
++ void saveGame()
++ void loadGame()
+- void updateGame()
++ void gameOver()
+- void initializeEntities()
++ void changeSpeed()
++ Timer getGameTimer()
++ Player getPlayer()
++ Map getMap()
+}
+
+
+enum hu.elte.sztech.azulejos.core.TimeStat {
++  PAUSED
++  NORMAL
++  FAST_2X
++  FAST_4X
+}
+class hu.elte.sztech.azulejos.vehicles.Vehicle
+class hu.elte.sztech.azulejos.worldmap.RepairShop
+class hu.elte.sztech.azulejos.worldmap.BusStop
+class hu.elte.sztech.azulejos.worldmap.Map
+
+
+Player *-- Vehicle : includes
+Player *-- RepairShop : includes
+Player *-- BusStop : includes
+
+Timer ..> TimeStat : uses
+GameEngine *-- Timer
+GameEngine *-- Map : includes
+
+
+com.badlogic.gdx.Game <|-- hu.elte.sztech.azulejos.core.GameEngine
+@enduml

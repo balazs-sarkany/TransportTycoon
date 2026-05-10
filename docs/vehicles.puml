@@ -1,0 +1,140 @@
+@startuml
+class hu.elte.sztech.azulejos.vehicles.Bus {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# List<Passenger> passengers
++ List<BusStop> stops
+- int currentStopIndex
++ void onBoarding()
++ void offBoarding()
+# void onDestinationReached()
+}
+
+
+abstract class hu.elte.sztech.azulejos.vehicles.Vehicle {
++ float gridX
++ float gridY
++ Tile startTile
++ Tile endTile
++ int directionX
++ int directionY
++ List<Tile> path
++ int currentLoad
++ VehicleStatus status
++ int price
++ boolean inRepair
++ float remainingRepairTime
++ float speed
++ int maintenanceCost
++ int capacity
++ int age
++ int repairCount
++ Tile arrivalTile
+# float loadingTimer
+# {static} float LOADING_DURATION
+# boolean isLoading
++ boolean needsRepair
++ int maxAge
++ boolean markedForRemoval
++ RepairShop targetRepairShop
++ void move(float,Map,List<Vehicle>)
+# void onDestinationReached()
++ int getSellPrice()
+# void goToNearestRepairShop(Map)
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.SmallTruck {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# Material material
++ Facility a
+# City b
++ Tile cityTile
+- boolean headingToCity
+- void pickup()
+- void unload()
+# void onDestinationReached()
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.BigTruck {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
++ Material material
++ Sprite a
++ Factory b
+- boolean headingToFactory
++ Tile factoryTile
+- void pickup()
+- void unload()
+# void onDestinationReached()
++ void setDestinationFactory(Factory)
+}
+
+
+enum hu.elte.sztech.azulejos.vehicles.VehicleStatus {
++  MOVING
++  WAITING
++  IN_REPAIR
++  LOADING
++  UNLOADING
+}
+
+class hu.elte.sztech.azulejos.vehicles.Passenger {
+- BusStop currentStop
+- BusStop target
++ BusStop getTarget()
++ void setTarget(BusStop)
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.Taxi {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# List<Passenger> passengers
++ List<BusStop> stops
+- int currentStopIndex
++ void onBoarding()
++ void offBoarding()
+# void onDestinationReached()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.BusStop
+class hu.elte.sztech.azulejos.worldmap.Sprite
+class hu.elte.sztech.azulejos.worldmap.Material
+class hu.elte.sztech.azulejos.worldmap.Tile
+class hu.elte.sztech.azulejos.worldmap.City
+class hu.elte.sztech.azulejos.worldmap.RepairShop
+
+class hu.elte.sztech.azulejos.worldmap.facility.Facility
+
+
+hu.elte.sztech.azulejos.vehicles.Vehicle <|-- hu.elte.sztech.azulejos.vehicles.Bus
+hu.elte.sztech.azulejos.vehicles.Vehicle <|-- hu.elte.sztech.azulejos.vehicles.SmallTruck
+hu.elte.sztech.azulejos.vehicles.Vehicle <|-- hu.elte.sztech.azulejos.vehicles.BigTruck
+hu.elte.sztech.azulejos.vehicles.Vehicle <|-- hu.elte.sztech.azulejos.vehicles.Taxi
+
+Vehicle .left.> VehicleStatus : uses
+Passenger ..> BusStop : uses
+Bus *-- BusStop : includes
+Bus *-right- Passenger : includes
+Taxi *-left- Passenger : includes
+Taxi *-- BusStop : includes
+
+SmallTruck ...> City
+SmallTruck ...> Facility
+SmallTruck ...> Tile
+SmallTruck ...> Material
+
+BigTruck ...> City
+BigTruck ...> Facility
+BigTruck ...> Tile
+BigTruck ...> Material
+
+@enduml

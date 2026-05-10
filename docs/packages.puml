@@ -1,0 +1,573 @@
+@startuml
+class hu.elte.sztech.azulejos.core.Player {
++ {static} int stock
++ List<Vehicle> vehicles
++ List<RepairShop> repairShops
++ List<BusStop> busStops
++ int getFunds()
++ boolean buildRepairShop(Map,int,int)
++ boolean buildRoad(Map,int,int,List<Vehicle>,int)
++ boolean buildBridge(Map,int,int,List<Vehicle>,Bridge)
++ boolean buildBusStop(Map,int,int,BusStop)
++ {static} void addMoney(int)
++ int countRepairShops()
+- boolean hasRoadNeighbor(Map,int,int)
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.Bus {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# List<Passenger> passengers
++ List<BusStop> stops
+- int currentStopIndex
++ void onBoarding()
++ void offBoarding()
+# void onDestinationReached()
+}
+
+
+class hu.elte.sztech.azulejos.ui.FirstScreen {
+- GameEngine gameEngine
+- Stage stage
+- BitmapFont font
+- BitmapFont boldFont
+- BitmapFont guideFont
+- Texture logo
+- Texture background
+- Texture btnNormal
+- Texture btnHover
+- Texture btnDown
+- Texture fieldTexture
+- Texture panelTexture
+- Table root
+- Table newGameTable
+- TextField nameField
+- Table userGuideTable
+- Texture colorTexture(float,float,float,float)
++ void show()
++ void render(float)
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+abstract class hu.elte.sztech.azulejos.vehicles.Vehicle {
++ float gridX
++ float gridY
++ Tile startTile
++ Tile endTile
++ int directionX
++ int directionY
++ List<Tile> path
++ int currentLoad
++ VehicleStatus status
++ int price
++ boolean inRepair
++ float remainingRepairTime
++ float speed
++ int maintenanceCost
++ int capacity
++ int age
++ int repairCount
++ Tile arrivalTile
+# float loadingTimer
+# {static} float LOADING_DURATION
+# boolean isLoading
++ boolean needsRepair
++ int maxAge
++ boolean markedForRemoval
++ RepairShop targetRepairShop
++ void move(float,Map,List<Vehicle>)
+# void onDestinationReached()
++ int getSellPrice()
+# void goToNearestRepairShop(Map)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.RepairShop {
+- List<Vehicle> vehicles
+- Map map
+- float DEFAULT_REPAIR_TIME
++ void entersRepairShop(Vehicle)
++ void update(float)
+}
+
+
+abstract class hu.elte.sztech.azulejos.worldmap.Bridge {
++ int cost
++ int maxLength
++ int maxChain
++ void draw(java.awt.Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.City {
++ int productionValue
++ int paperStock
++ int vehiclePartsStock
++ Passenger[] passengers
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
+- void pay(int)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.facilities.Farm {
+}
+class hu.elte.sztech.azulejos.core.Timer {
+- float elapsedSeconds
+- TimeStat status
++ void update(float)
++ String getFormattedTime()
++ long getTime()
++ TimeStat getStatus()
++ void setStatus(TimeStat)
++ void reset()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Sprite {
+# int x
+# int y
+# int width
+# int height
+# Image image
+# Tile[] occupiedTiles
++ int getX()
++ int getY()
++ void setX(int)
++ void setY(int)
++ int getWidth()
++ int getHeight()
++ void setWidth(int)
++ void setHeight(int)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.BusStop {
++ int id
++ int cost
+- int visualX
+- int visualY
+- {static} float SPAWN_INTERVAL
+- {static} int MAX_SPAWN
+- {static} int MAX_WAITING
+- float spawnTimer
+- {static} Random rng
+- List<Passenger> passengersWaiting
++ void setPosition(int,int)
++ void setVisualPosition(int,int)
++ int getVisualX()
++ int getVisualY()
++ void update(float,List<BusStop>)
+- void spawnPassengers(List<BusStop>)
++ List<Passenger> getWaitingPassengers()
++ int getX()
++ int getY()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.facilities.Mine {
+}
+class hu.elte.sztech.azulejos.worldmap.facilities.Factory {
++ void receiveMaterials(int)
+}
+
+class hu.elte.sztech.azulejos.vehicles.BigTruck {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
++ Material material
++ Sprite a
++ Factory b
+- boolean headingToFactory
++ Tile factoryTile
+- void pickup()
+- void unload()
+# void onDestinationReached()
++ void setDestinationFactory(Factory)
+}
+
+
+enum hu.elte.sztech.azulejos.worldmap.facilities.Materials {
++  WOOD
++  IRON
++  MEAT
++  PAPER
++  VEHICLE_PARTS
++ int value
+}
+
+abstract class hu.elte.sztech.azulejos.worldmap.TileLayer {
++ LayerType layerType
++ LayerType getLayerType()
++ {abstract}void draw(Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.core.GameEngine {
++ {static} int TILE_SIZE
++ {static} int treeRemoveCost
++ {static} Map currentMap
++ {static} Player player
+- Timer gameTimer
+- Map map
++ void create()
++ void reset()
++ void saveGame()
++ void loadGame()
+- void updateGame()
++ void gameOver()
+- void initializeEntities()
++ void changeSpeed()
++ Timer getGameTimer()
++ Player getPlayer()
++ Map getMap()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Map {
+- Tile[][] tiles
+- int width
+- List<City> cities
+- List<Facility> facilities
+- List<Forest> forests
+- TiledMap tiledMap
+- TiledMapTileLayer terrainLayer
+- TiledMapTileLayer forestVisualLayer
+- TiledMapTileLayer roadStaticLayer
+- TiledMapTile roadTile
+- TiledMapTile bridgeTile
+- TiledMapTileSet forestTileSet
+- Set<Integer> waterTileIds
+- Set<Integer> transitionTileIds
++ void load()
++ Tile getTile(int,int)
++ List<Tile> getNeighbors(Tile)
++ List<Tile> findShortestPath(Tile,Tile)
+- List<Tile> reconstructPath(java.util.Map<Tile,Tile>,Tile)
+- float heuristic(Tile,Tile)
++ TiledMap getTiledMap()
++ int getWidth()
++ int getHeight()
+- void initTiles()
+- void loadObjects()
++ boolean hasNeighborRoad(Tile)
++ int countConnectedBridges(Tile,Class<? extends Bridge>)
++ List<Forest> getForests()
++ TiledMapTile getRoadTile()
++ TiledMapTile getBridgeTile()
++ List<Facility> getFacilities()
++ List<City> getCities()
++ void removeForestVisual(int,int)
++ void placeForestVisual(int,int)
+- void loadWaterTileIds()
++ int getGarageFirstGid()
++ int getBusStopFirstGid()
++ Factory findNearestFactory(Tile,String)
++ Tile findNearestCity(Tile)
++ TiledMapTileLayer getGraphicsLayer()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.River {
++ boolean hasBridge
++ void draw(Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Road {
++ boolean isRemovable
++ float speedLimit
++ void draw(java.awt.Graphics)
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.SmallTruck {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# Material material
++ Facility a
+# City b
++ Tile cityTile
+- boolean headingToCity
+- void pickup()
+- void unload()
+# void onDestinationReached()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.LargeBridge {
+}
+enum hu.elte.sztech.azulejos.vehicles.VehicleStatus {
++  MOVING
++  WAITING
++  IN_REPAIR
++  LOADING
++  UNLOADING
+}
+
+class hu.elte.sztech.azulejos.vehicles.Passenger {
+- BusStop currentStop
+- BusStop target
++ BusStop getTarget()
++ void setTarget(BusStop)
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.facilities.Material {
++ int value
++ Sprite location
+- Materials type
++ Materials getType()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Forest {
++ int treeCount
++ int maxTreeCount
++ int production
++ boolean isRemovable
++ int removeCost
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
+- float spreadTimer
+- {static} float SPREAD_INTERVAL
++ String materialType
++ int currentLoad
+- float productionCounter
+- float productionInterval
++ int capacity
++ void grow()
++ void spread(Tile)
++ void update(float,Map)
+- void trySpread(Map)
+- boolean canSpreadTo(Map,int,int,int,int)
++ void produce(float,Timer)
+}
+
+
+class hu.elte.sztech.azulejos.ui.GameOverScreen {
+- GameEngine gameEngine
+- Stage stage
+- BitmapFont font
+- BitmapFont boldFont
+- BitmapFont gameOverFont
+- Texture logo
+- Texture background
+- Texture btnNormal
+- Texture btnHover
+- Texture btnDown
+- Texture fieldTexture
+- Table root
+- TextField nameField
+- Texture colorTexture(float,float,float,float)
++ void show()
++ void render(float)
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.Tile {
++ boolean buildable
+- List<TileLayer> layers
+- Sprite occupant
++ void addLayer(TileLayer)
++ TileLayer getLayer(LayerType)
++ boolean hasLayer(LayerType)
++ Sprite getOccupant()
++ void setOccupant(Sprite)
++ boolean isOccupied()
++ float getSpeedMultiplier()
+}
+
+
+class hu.elte.sztech.azulejos.worldmap.MediumBridge {
+}
+enum hu.elte.sztech.azulejos.worldmap.LayerType {
++  TERRAIN
++  ROAD
++  BRIDGE
++  BUS_STOP
++  WATER
+}
+
+enum hu.elte.sztech.azulejos.core.TimeStat {
++  PAUSED
++  NORMAL
++  FAST_2X
++  FAST_4X
+}
+
+abstract class hu.elte.sztech.azulejos.worldmap.facilities.Facility {
+# int productionAmount
+# boolean connectedToCity
+# int capacity
+# int currentLoad
+# float productionCounter
+# float productionInterval
++ int spawnX
++ int spawnY
++ int spawnDirX
++ int spawnDirY
++ int arrivalX
++ int arrivalY
++ String materialType
++ String acceptedMaterial
++ void produce(float,Timer)
++ int extractMaterials(int)
+}
+
+
+class hu.elte.sztech.azulejos.vehicles.Taxi {
+# {static} float DEFAULT_SPEED
+# {static} int DEFAULT_CAPACITY
+# {static} int DEFAULT_MAINTENANCECOST
+# List<Passenger> passengers
++ List<BusStop> stops
+- int currentStopIndex
++ void onBoarding()
++ void offBoarding()
+# void onDestinationReached()
+}
+
+
+class hu.elte.sztech.azulejos.ui.GameScreen {
+- OrthogonalTiledMapRenderer mapRenderer
+- OrthographicCamera camera
+- SpriteBatch batch
+- ShapeRenderer shapeRenderer
+- Map map
+- {static} int MINIMAP_X
+- {static} int MINIMAP_Y
+- {static} int MINIMAP_W
+- int MINIMAP_H
+- FrameBuffer minimapFbo
+- TextureRegion minimapRegion
+- OrthographicCamera minimapCamera
+- BitmapFont font
+- Texture roadTexture
+- Texture biggerRoadTexture
+- Texture garageTextrue
+- Texture busStopTexture
+- Texture SmallBTexture
+- Texture MediumBTexture
+- Texture LargeBTexture
+- Texture passengerTex1
+- Texture passengerTex2
+- Texture passengerTex3
+- Texture passengerTex4
+- GameEngine gameEngine
+- GarageMenuScreen garageMenu
+- boolean roadMode
+- boolean roadModeSmall
+- boolean garageMode
+- boolean busStopMode
+- boolean bridgeMode1
+- boolean bridgeMode2
+- boolean bridgeMode3
+- Bridge selectedBridge
+- int uniqueID
+- Texture spriteSheet
+- TextureRegion bigTruckRegion
+- TextureRegion taxiRegion
+- TextureRegion busRegion
+- TextureRegion smallTruckRegion
+- long lastMaintenanceTime
+- float roadPlaceTimer
+- {static} float ROAD_PLACE_INTERVAL
+- float bridge1PlaceTimer
+- float bridge2PlaceTimer
+- float bridge3PlaceTimer
+- {static} float BRIDGE_PLACE_INTERVAL
+- void renderToMinimap()
++ void show()
++ void render(float)
++ Map getMap()
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+class hu.elte.sztech.azulejos.ui.GarageMenuScreen {
+- MenuState state
+- GameEngine gameEngine
+- RepairShop activeShop
+- SpriteBatch batch
+- ShapeRenderer sr
+- BitmapFont font
+- BitmapFont smallFont
+- {static} int PANEL_W
+- {static} int PANEL_H
+- {static} int HEADER_H
+- {static} float BG_A
+- {static} String[] BUY_LABELS
+- {static} int[] BUY_PRICES
+- int pendingVehicleIndex
+- Facility pendingFrom
+- String feedbackMsg
+- float feedbackTimer
+- List<hu.elte.sztech.azulejos.worldmap.BusStop> pendingStops
++ boolean isOpen()
++ void open(RepairShop)
++ void close()
++ boolean update(float)
+- void render()
+- String headerTitle()
+- void renderMain(int,int)
+- void renderBuy(int,int)
+- void renderSell(int,int)
+- void renderFacilityList(int,int)
+- void renderStopsList(int,int)
+- List<Sprite> getFilteredSources()
+- boolean handleInput()
+- void handleMainClick(int,int,int,int)
+- void handleBuyClick(int,int,int,int)
+- void handleFromClick(int,int,int,int)
+- void handleStopsClick(int,int,int,int)
+- void handleSellClick(int,int,int,int)
+- void finalizeTruckPurchase(int,int,Sprite)
+- void finalizeBusTaxiPurchase(int,int)
+- void finalizeBusTaxiRoute()
+- void resetPending()
+- void drawCloseButton(int,int)
+- void showFeedback(String)
++ void dispose()
+}
+
+
+enum hu.elte.sztech.azulejos.ui.MenuState {
++  CLOSED
++  MAIN
++  BUY
++  SELL
++  BUY_SELECT_FROM
++  BUY_SELECT_STOPS
+}
+
+class hu.elte.sztech.azulejos.worldmap.SmallBridge {
+}
+
+
+@enduml

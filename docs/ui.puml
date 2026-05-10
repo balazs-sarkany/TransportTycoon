@@ -1,0 +1,186 @@
+@startuml
+class hu.elte.sztech.azulejos.ui.GameOverScreen {
+- GameEngine gameEngine
+- Stage stage
+- BitmapFont font
+- BitmapFont boldFont
+- BitmapFont gameOverFont
+- Texture logo
+- Texture background
+- Texture btnNormal
+- Texture btnHover
+- Texture btnDown
+- Texture fieldTexture
+- Table root
+- TextField nameField
+- Texture colorTexture(float,float,float,float)
++ void show()
++ void render(float)
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+class hu.elte.sztech.azulejos.ui.FirstScreen {
+- GameEngine gameEngine
+- Stage stage
+- BitmapFont font
+- BitmapFont boldFont
+- BitmapFont guideFont
+- Texture logo
+- Texture background
+- Texture btnNormal
+- Texture btnHover
+- Texture btnDown
+- Texture fieldTexture
+- Texture panelTexture
+- Table root
+- Table newGameTable
+- TextField nameField
+- Table userGuideTable
+- Texture colorTexture(float,float,float,float)
++ void show()
++ void render(float)
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+class hu.elte.sztech.azulejos.ui.GameScreen {
+- OrthogonalTiledMapRenderer mapRenderer
+- OrthographicCamera camera
+- SpriteBatch batch
+- ShapeRenderer shapeRenderer
+- Map map
+- {static} int MINIMAP_X
+- {static} int MINIMAP_Y
+- {static} int MINIMAP_W
+- int MINIMAP_H
+- FrameBuffer minimapFbo
+- TextureRegion minimapRegion
+- OrthographicCamera minimapCamera
+- BitmapFont font
+- Texture roadTexture
+- Texture biggerRoadTexture
+- Texture garageTextrue
+- Texture busStopTexture
+- Texture SmallBTexture
+- Texture MediumBTexture
+- Texture LargeBTexture
+- Texture passengerTex1
+- Texture passengerTex2
+- Texture passengerTex3
+- Texture passengerTex4
+- GameEngine gameEngine
+- GarageMenuScreen garageMenu
+- boolean roadMode
+- boolean roadModeSmall
+- boolean garageMode
+- boolean busStopMode
+- boolean bridgeMode1
+- boolean bridgeMode2
+- boolean bridgeMode3
+- Bridge selectedBridge
+- int uniqueID
+- Texture spriteSheet
+- TextureRegion bigTruckRegion
+- TextureRegion taxiRegion
+- TextureRegion busRegion
+- TextureRegion smallTruckRegion
+- long lastMaintenanceTime
+- float roadPlaceTimer
+- {static} float ROAD_PLACE_INTERVAL
+- float bridge1PlaceTimer
+- float bridge2PlaceTimer
+- float bridge3PlaceTimer
+- {static} float BRIDGE_PLACE_INTERVAL
+- void renderToMinimap()
++ void show()
++ void render(float)
++ Map getMap()
++ void resize(int,int)
++ void pause()
++ void resume()
++ void hide()
++ void dispose()
+}
+
+
+class hu.elte.sztech.azulejos.ui.GarageMenuScreen {
+- MenuState state
+- GameEngine gameEngine
+- RepairShop activeShop
+- SpriteBatch batch
+- ShapeRenderer sr
+- BitmapFont font
+- BitmapFont smallFont
+- {static} int PANEL_W
+- {static} int PANEL_H
+- {static} int HEADER_H
+- {static} float BG_A
+- {static} String[] BUY_LABELS
+- {static} int[] BUY_PRICES
+- int pendingVehicleIndex
+- Facility pendingFrom
+- String feedbackMsg
+- float feedbackTimer
+- List<hu.elte.sztech.azulejos.worldmap.BusStop> pendingStops
++ boolean isOpen()
++ void open(RepairShop)
++ void close()
++ boolean update(float)
+- void render()
+- String headerTitle()
+- void renderMain(int,int)
+- void renderBuy(int,int)
+- void renderSell(int,int)
+- void renderFacilityList(int,int)
+- void renderStopsList(int,int)
+- List<Sprite> getFilteredSources()
+- boolean handleInput()
+- void handleMainClick(int,int,int,int)
+- void handleBuyClick(int,int,int,int)
+- void handleFromClick(int,int,int,int)
+- void handleStopsClick(int,int,int,int)
+- void handleSellClick(int,int,int,int)
+- void finalizeTruckPurchase(int,int,Sprite)
+- void finalizeBusTaxiPurchase(int,int)
+- void finalizeBusTaxiRoute()
+- void resetPending()
+- void drawCloseButton(int,int)
+- void showFeedback(String)
++ void dispose()
+}
+
+
+enum hu.elte.sztech.azulejos.ui.MenuState {
++  CLOSED
++  MAIN
++  BUY
++  SELL
++  BUY_SELECT_FROM
++  BUY_SELECT_STOPS
+}
+
+class hu.elte.sztech.azulejos.core.GameEngine
+class hu.elte.sztech.azulejos.worldmap.Map
+
+GameScreen *-right- GarageMenuScreen
+
+com.badlogic.gdx.Screen <|.. hu.elte.sztech.azulejos.ui.GameOverScreen
+com.badlogic.gdx.Screen <|.. hu.elte.sztech.azulejos.ui.FirstScreen
+com.badlogic.gdx.Screen <|.. hu.elte.sztech.azulejos.ui.GameScreen
+GameOverScreen *-- GameEngine
+FirstScreen *-- GameEngine
+GameScreen *-- GameEngine
+GarageMenuScreen *-- GameEngine
+GameScreen *-- Map
+
+GarageMenuScreen -up-> MenuState : uses
+@enduml
