@@ -89,6 +89,11 @@ public class GameScreen implements Screen
     private float bridge3PlaceTimer = 0f;
     private static final float BRIDGE_PLACE_INTERVAL = 0.08f;
 
+    /**
+     * generating the map, minimap, textures to the vehicles and passengers, buttons
+     * @param map - the map used in the game
+     * @param gameEngine - the game engine behind the game
+     */
     public GameScreen(Map map, GameEngine gameEngine) {
         this.map = map;
         this.gameEngine = gameEngine;
@@ -172,6 +177,12 @@ public class GameScreen implements Screen
         Gdx.input.setInputProcessor(null);
     }
 
+    /**
+     * contains bankruptcy check, maintenance cost
+     * all updates that are needed, forest, passengers, minimap, button highlight, camera position ...
+     * includes buttons, button handlers, the time
+     * @param v
+     */
     @Override
     public void render(float v) {
         // TIMER
@@ -193,7 +204,7 @@ public class GameScreen implements Screen
             return;
         }
 
-        // FOREST UPDATE
+        // ------- FOREST UPDATE -------------
         if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
             for (Forest f : map.getForests()) {
                 if (!f.isRemovable) {
@@ -269,7 +280,7 @@ public class GameScreen implements Screen
         mapRenderer.render();
 
 
-        // VEHICLES
+        // -------------- VEHICLES --------------------------
         for (Vehicle vehicle : gameEngine.getPlayer().vehicles) {
             if (gameEngine.getGameTimer().getStatus() != TimeStat.PAUSED) {
                 float speedMultiplier = 1f;
@@ -674,7 +685,7 @@ public class GameScreen implements Screen
             bridge1PlaceTimer = 0f;
         }
 
-// ----------- BRIDGE2 MODE BUTTON PRESSED ----------------
+        // ----------- BRIDGE2 MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();
@@ -726,7 +737,7 @@ public class GameScreen implements Screen
             bridge2PlaceTimer = 0f;
         }
 
-// ----------- BRIDGE3 MODE BUTTON PRESSED ----------------
+        // ----------- BRIDGE3 MODE BUTTON PRESSED ----------------
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             int mx = Gdx.input.getX();
             int my = Gdx.graphics.getHeight() - Gdx.input.getY();

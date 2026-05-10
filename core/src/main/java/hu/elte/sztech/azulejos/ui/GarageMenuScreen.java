@@ -698,14 +698,12 @@ public class GarageMenuScreen {
         newVehicle.gridY = spawnY;
         newVehicle.startTile = gameEngine.getMap().getTile(spawnX, spawnY);
 
-        // stops beállítása a Bus/Taxi-nak
         if (newVehicle instanceof Bus) {
             ((Bus) newVehicle).stops = new ArrayList<>(pendingStops);
         } else if (newVehicle instanceof Taxi) {
             ((Taxi) newVehicle).stops = new ArrayList<>(pendingStops);
         }
 
-        // ellenőrizzük hogy minden megálló elérhető-e
         boolean allConnected = true;
         for (int i = 0; i < pendingStops.size(); i++) {
             hu.elte.sztech.azulejos.worldmap.BusStop from = pendingStops.get(i);

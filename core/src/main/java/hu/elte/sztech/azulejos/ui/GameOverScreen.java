@@ -19,7 +19,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import hu.elte.sztech.azulejos.core.GameEngine;
-import hu.elte.sztech.azulejos.core.TimeStat;
 
 public class GameOverScreen implements Screen {
 
@@ -35,16 +34,12 @@ public class GameOverScreen implements Screen {
     private Texture btnDown;
     private Texture fieldTexture;
 
-    // New Game sub-table (same flow as FirstScreen)
     private Table root;
-    private Table newGameTable;
     private TextField nameField;
 
     public GameOverScreen(GameEngine gameEngine) {
         this.gameEngine = gameEngine;
     }
-
-    // ── helpers ──────────────────────────────────────────────────────────────
 
     private Texture colorTexture(float r, float g, float b, float a) {
         Pixmap p = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -55,8 +50,10 @@ public class GameOverScreen implements Screen {
         return t;
     }
 
-    // ── Screen lifecycle ─────────────────────────────────────────────────────
-
+    /**
+     * includes all the things that are shown in the game over screen
+     * ex. textures, fonts, styles and subscreens
+     */
     @Override
     public void show() {
         // Fonts
@@ -104,8 +101,6 @@ public class GameOverScreen implements Screen {
         fieldStyle.messageFont      = font;
 
         Label.LabelStyle gameOverStyle = new Label.LabelStyle(gameOverFont, Color.valueOf("FF4444"));
-        Label.LabelStyle titleStyle    = new Label.LabelStyle(boldFont,     Color.valueOf("CCCCFF"));
-        Label.LabelStyle lblStyle      = new Label.LabelStyle(boldFont,     Color.valueOf("CCCCFF"));
 
         // ── Main "Game Over" screen ───────────────────────────────────────
         TextButton backToMainBtn = new TextButton("Back to Main Menu", btnStyle);

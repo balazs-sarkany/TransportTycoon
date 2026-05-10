@@ -15,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import hu.elte.sztech.azulejos.core.GameEngine;
-import hu.elte.sztech.azulejos.worldmap.Map;
 import hu.elte.sztech.azulejos.core.TimeStat;
 
 public class FirstScreen implements Screen {
@@ -51,6 +50,10 @@ public class FirstScreen implements Screen {
         return t;
     }
 
+    /**
+     * includes all buttons and handlers
+     * includes subtables for the guide and the new game
+     */
     @Override
     public void show() {
         FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("PressStart2P-Regular.ttf"));
