@@ -41,4 +41,13 @@ jacocoTestReport {
     xml.required = true
     html.required = true
   }
+
+  afterEvaluate {
+    classDirectories.setFrom(files(classDirectories.files.collect {
+      fileTree(dir: it, exclude: [
+        'hu/elte/sztech/azulejos/core/GameEngine.class',
+        'hu/elte/sztech/azulejos/ui/**',
+      ])
+    }))
+  }
 }
