@@ -6,13 +6,13 @@ import hu.elte.sztech.azulejos.core.Timer;
 
 public abstract class Facility extends Sprite {
 
-    protected int productionAmount;
-    protected boolean connectedToCity;
-    protected int capacity;
-    protected int currentLoad;
+    public int productionAmount;
+    public boolean connectedToCity;
+    public int capacity;
+    public int currentLoad;
 
-    protected float productionCounter = 0f; // ido a termeles ota
-    protected float productionInterval = 1f; // milyen gyakran termel
+    public float productionCounter = 0f; // ido a termeles ota
+    public float productionInterval = 1f; // milyen gyakran termel
 
     public int spawnX = -1;
     public int spawnY = -1;

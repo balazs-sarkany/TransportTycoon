@@ -64,7 +64,7 @@ public class BigTruck extends Vehicle
      * necessary checks when reaching destination, such as needing repair
      */
     @Override
-    protected void onDestinationReached() {
+    public void onDestinationReached() {
         if (inRepair) return;
         if (targetRepairShop != null) {
             targetRepairShop.entersRepairShop(this);

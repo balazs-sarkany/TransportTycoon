@@ -1,8 +1,10 @@
 package hu.elte.sztech.azulejos;
 
+import java.rmi.server.UID;
+
 public class OtherTests {
-//    map.getNeighbors
-//    Tile System (addLayer, removeLayer, hasLayer)
-//    VehicleMovement
+//    UI everything
+//    GameEngine
+
 //    Ezek jöhetnek még
 }

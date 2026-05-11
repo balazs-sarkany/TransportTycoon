@@ -16,7 +16,7 @@ public class Taxi extends Vehicle
     protected static final int DEFAULT_CAPACITY = 4;
     protected static final int DEFAULT_MAINTENANCECOST = 8;
 
-    protected List<Passenger> passengers;
+    public List<Passenger> passengers;
     public List<BusStop> stops;
 
     private int currentStopIndex = 0;
@@ -79,7 +79,7 @@ public class Taxi extends Vehicle
      * necessary checks when reaching destination, such as needing repair
      */
     @Override
-    protected void onDestinationReached() {
+    public void onDestinationReached() {
         if (inRepair) return;
         if (targetRepairShop != null) {
             targetRepairShop.entersRepairShop(this);
